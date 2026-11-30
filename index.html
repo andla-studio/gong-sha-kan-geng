@@ -495,6 +495,72 @@ ${l.name}：「嗰度有咩問題呀？你睇清楚啲啦！」——你質問�
       });
     }
     var FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScTAriQkyswMsHBrsS2VoqS9nWpJRPZ91MhWoRVl9WceoL5dA/viewform';
+    var DONATE_URL = 'https://payme.hsbc/ea41e6a6747e4bd78035b6183244e6f2';
+    /* 標題畫面最底細掣列：將「俾意見」＋「捐錢」由主掣堆搬去最底，左右兩邊夾住中間兩行細字（十五日五章／AndLa工作室 出品，字本身唔郁，只係搬入中間格） */
+    function ensureBottomBar() {
+      try {
+        var ps = document.querySelectorAll('p');
+        var p1 = null, p2 = null;
+        for (var i = 0; i < ps.length; i++) {
+          var t = (ps[i].textContent || '').trim();
+          if (ps[i].offsetParent === null) continue;
+          if (t.indexOf('十五日五章') !== -1) p1 = ps[i];
+          else if (t.indexOf('AndLa工作室') !== -1) p2 = ps[i];
+        }
+        if (!p1 || !p2) return;
+        var bar = document.getElementById('gskg-bottombar-title');
+        if (bar && bar.contains(p1) && bar.contains(p2)) return;
+        if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+        bar = document.createElement('div');
+        bar.id = 'gskg-bottombar-title';
+        bar.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:20px';
+        var left = document.createElement('button');
+        left.type = 'button'; left.className = 'gskg-savebtn';
+        left.setAttribute('data-gskg-feedback', '');
+        left.style.cssText = 'background:#b3352c;color:#ffe9c9;flex:0 0 auto;min-width:84px;min-height:44px;padding:8px 10px;font-size:13px;white-space:nowrap';
+        left.textContent = '💬 俾意見';
+        var center = document.createElement('div');
+        center.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px';
+        var right = document.createElement('button');
+        right.type = 'button'; right.className = 'gskg-savebtn';
+        right.setAttribute('data-gskg-donate', '');
+        right.style.cssText = 'background:#8a6d2f;color:#ffe9c9;flex:0 0 auto;min-width:72px;min-height:44px;padding:8px 10px;font-size:13px;white-space:nowrap';
+        right.textContent = '☕ 捐錢';
+        bar.appendChild(left); bar.appendChild(center); bar.appendChild(right);
+        p1.parentNode.insertBefore(bar, p1);
+        p1.style.marginTop = '0'; p1.style.marginBottom = '0';
+        p2.style.marginTop = '0'; p2.style.marginBottom = '0';
+        center.appendChild(p1); center.appendChild(p2);
+      } catch (e) {}
+    }
+    /* 標題畫面移除「玩法簡介／睇開場／轉玩家檔案」三個掣（玩家話唔常用），慳位。
+       玩法簡介＋睇開場係同一行兩格，成行隱藏；轉玩家檔案單獨隱藏。
+       display:none，唔佔位、唔留空隙；interval 會重複執行，React 重 render 生返出嚟都會再隱藏。 */
+    function hideTitleExtras() {
+      try {
+        var btns = document.querySelectorAll('button');
+        var row = null;
+        for (var i = 0; i < btns.length; i++) {
+          var b = btns[i];
+          if (b.offsetParent === null) continue;
+          var t = (b.textContent || '').trim();
+          if (t.indexOf('玩法簡介') !== -1 || t.indexOf('睇開場') !== -1) {
+            if (b.style.display !== 'none') b.style.display = 'none';
+            if (b.parentNode && b.parentNode.tagName === 'DIV') row = b.parentNode;
+          } else if (t.indexOf('轉玩家檔案') !== -1) {
+            if (b.style.display !== 'none') b.style.display = 'none';
+          }
+        }
+        if (row) {
+          var kids = row.querySelectorAll('button');
+          var allHidden = kids.length > 0;
+          for (var j = 0; j < kids.length; j++) {
+            if (kids[j].style.display !== 'none') { allHidden = false; break; }
+          }
+          if (allHidden && row.style.display !== 'none') row.style.display = 'none';
+        }
+      } catch (e) {}
+    }
     function ensureSaveRow() {
       try {
         var btns = document.querySelectorAll('button');
@@ -518,14 +584,6 @@ ${l.name}：「嗰度有咩問題呀？你睇清楚啲啦！」——你質問�
           bindRow(row);
           titleBtn.parentNode.insertBefore(row, titleBtn.nextSibling);
         }
-        if (titleBtn && !document.getElementById('gskg-feedbackrow-title')) {
-          var fb = document.createElement('div');
-          fb.className = 'gskg-saverow'; fb.id = 'gskg-feedbackrow-title';
-          fb.innerHTML = '<button type="button" class="gskg-savebtn" data-gskg-feedback style="background:#b3352c;color:#ffe9c9">💬 俾意見</button>';
-          var fbAnchor = document.getElementById('gskg-saverow-title');
-          if (fbAnchor) fbAnchor.parentNode.insertBefore(fb, fbAnchor.nextSibling);
-          else titleBtn.parentNode.insertBefore(fb, titleBtn.nextSibling);
-        }
         if (pauseBtn && !document.getElementById('gskg-saverow-pause')) {
           var row2 = document.createElement('div');
           row2.className = 'gskg-saverow'; row2.id = 'gskg-saverow-pause';
@@ -541,6 +599,16 @@ ${l.name}：「嗰度有咩問題呀？你睇清楚啲啦！」——你質問�
           if (fbAnchor2) fbAnchor2.parentNode.insertBefore(fb2, fbAnchor2.nextSibling);
           else pauseBtn.parentNode.insertBefore(fb2, pauseBtn.nextSibling);
         }
+        if (pauseBtn && !document.getElementById('gskg-donationrow-pause')) {
+          var dn2 = document.createElement('div');
+          dn2.className = 'gskg-saverow'; dn2.id = 'gskg-donationrow-pause';
+          dn2.innerHTML = '<button type="button" class="gskg-savebtn" data-gskg-donate style="background:#8a6d2f;color:#ffe9c9">☕ 請我飲杯咖啡</button>';
+          var dnAnchor2 = document.getElementById('gskg-feedbackrow-pause');
+          if (dnAnchor2) dnAnchor2.parentNode.insertBefore(dn2, dnAnchor2.nextSibling);
+          else pauseBtn.parentNode.insertBefore(dn2, pauseBtn.nextSibling);
+        }
+        hideTitleExtras();
+        ensureBottomBar();
       } catch (e) {}
     }
     document.addEventListener('click', function (ev) {
@@ -550,6 +618,10 @@ ${l.name}：「嗰度有咩問題呀？你睇清楚啲啦！」——你質問�
     document.addEventListener('click', function (ev) {
       var b = ev.target && ev.target.closest ? ev.target.closest('[data-gskg-feedback]') : null;
       if (b) window.open(FEEDBACK_URL, '_blank');
+    }, true);
+    document.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-gskg-donate]') : null;
+      if (b) window.open(DONATE_URL, '_blank');
     }, true);
     /* 對講機撳掣：用 capture 階段接住（game 會截停 click 冒泡，普通 listener 收唔到） */
     document.addEventListener('click', function (ev) {
