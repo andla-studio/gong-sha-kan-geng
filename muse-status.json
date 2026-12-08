@@ -1,6 +1,6 @@
 {
   "status": "working",
-  "task": "修日期邊",
-  "detail": "驗證 PASS，但日期頂仲有 2px 淡影，郁低 6px 再驗。",
-  "updated_at": "2026-12-08T19:37:00+08:00"
+  "task": "等驗證",
+  "detail": "日期 2px 修好，等 scoped 驗證。",
+  "updated_at": "2026-12-08T19:41:00+08:00"
 }
