@@ -1,6 +1,6 @@
 {
   "status": "working",
-  "task": "等驗證",
-  "detail": "Cube v2.10.3 整好，等獨立驗證；pill 係重建，要真機對返。",
-  "updated_at": "2026-12-08T19:24:00+08:00"
+  "task": "修日期邊",
+  "detail": "驗證 PASS，但日期頂仲有 2px 淡影，郁低 6px 再驗。",
+  "updated_at": "2026-12-08T19:37:00+08:00"
 }
