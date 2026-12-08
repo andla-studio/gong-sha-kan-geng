@@ -1,6 +1,6 @@
 {
-  "status": "done",
-  "task": "俾咗新版",
-  "detail": "v2.10.5 驗證 PASS 已經交俾佢燒，拆走錄音 pill，狀態字聆聽中／說話中擺返頂部。",
-  "updated_at": "2026-12-08T21:41:00+08:00"
+  "status": "working",
+  "task": "溫度問題",
+  "detail": "Macropad 溫度介面睇唔到狀態，解釋要裝 LibreHardwareMonitor 先讀到溫度。",
+  "updated_at": "2026-12-08T21:52:00+08:00"
 }
