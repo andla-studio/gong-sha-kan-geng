@@ -1,6 +1,6 @@
 {
   "status": "working",
-  "task": "試溫度",
-  "detail": "COM7 確認喺度，係部 Macropad，依家再開程式試下；大修版整好，獨立驗證緊。",
-  "updated_at": "2026-12-09T18:15:00+08:00"
+  "task": "補 DLL",
+  "detail": "COM7 駁到，但缺 System.Memory.dll 令溫度讀唔到，要將解壓出嚟嘅 DLL 全部 copy 過去。",
+  "updated_at": "2026-12-09T18:17:00+08:00"
 }
