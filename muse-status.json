@@ -1,6 +1,6 @@
 {
   "status": "working",
-  "task": "試溫度",
-  "detail": "DLL 已擺好喺 macropad_com.py 隔離，依家用管理員身份開程式，睇下 P3/P4 溫度出唔出到。",
-  "updated_at": "2026-12-09T18:12:00+08:00"
+  "task": "駁唔到機",
+  "detail": "程式開到但搵唔到 COM7，部機可能未插好 USB 或者轉咗 COM port，叫佢打 --list-ports 睇下。",
+  "updated_at": "2026-12-09T18:14:00+08:00"
 }
