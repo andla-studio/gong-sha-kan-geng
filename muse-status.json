@@ -1,6 +1,6 @@
 {
-  "status": "idle",
-  "task": "等佢開機",
-  "detail": "等佢叉完電開舊 MacBook，影相俾我睇型號同年份。",
-  "updated_at": "2026-12-09T13:36:00+08:00"
+  "status": "working",
+  "task": "兩點提醒",
+  "detail": "提醒佢燒 Cube v2.10.5、Macropad 重開、裝 LHM、itch.io 上架。",
+  "updated_at": "2026-12-09T14:01:00+08:00"
 }
