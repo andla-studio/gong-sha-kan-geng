@@ -1,6 +1,6 @@
 {
-  "status": "done",
-  "task": "上架遊戲",
-  "detail": "《工廈看更》已上 itch.io 公開發布，Run game 驗證入到 Day 1。",
-  "updated_at": "2026-12-09T16:58:00+08:00"
+  "status": "working",
+  "task": "試背景",
+  "detail": "itch.io 搞掂，返去搞 Macropad：等佢跑 test_bg.py 240x160，睇下細圖拉唔拉大做全屏。",
+  "updated_at": "2026-12-09T16:59:00+08:00"
 }
