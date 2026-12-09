@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "改掣",
-  "detail": "佢問可唔可以改出廠掣功能。啱，呢個就係正路，查緊官方有冇方法唔經 Configurator 改掣。",
-  "updated_at": "2026-12-09T15:08:00+08:00"
+  "detail": "查到喇：可以用 ebf 協定經 COM7 改掣，唔使 Configurator。整咗測試，先改一粒掣試下。",
+  "updated_at": "2026-12-09T15:10:00+08:00"
 }
