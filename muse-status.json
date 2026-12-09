@@ -1,6 +1,6 @@
 {
   "status": "working",
-  "task": "測掣",
-  "detail": "Raw Input 都捉唔到掣，鍵盤／serial／HID 全部唔得。轉去研究點樣冚過出廠掣設定。",
-  "updated_at": "2026-12-09T15:07:00+08:00"
+  "task": "改掣",
+  "detail": "佢問可唔可以改出廠掣功能。啱，呢個就係正路，查緊官方有冇方法唔經 Configurator 改掣。",
+  "updated_at": "2026-12-09T15:08:00+08:00"
 }
