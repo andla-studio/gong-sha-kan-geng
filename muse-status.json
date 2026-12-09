@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "改掣",
-  "detail": "查到喇：可以用 ebf 協定經 COM7 改掣，唔使 Configurator。整咗測試，先改一粒掣試下。",
-  "updated_at": "2026-12-09T15:10:00+08:00"
+  "detail": "ebf 得咗！key 5 由 mute 變咗 f1。等佢用 key_test 驗證撳掣出唔出 f1。",
+  "updated_at": "2026-12-09T15:13:00+08:00"
 }
