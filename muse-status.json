@@ -1,6 +1,6 @@
 {
   "status": "working",
-  "task": "補 DLL",
-  "detail": "COM7 駁到，但缺 System.Memory.dll 令溫度讀唔到，要將解壓出嚟嘅 DLL 全部 copy 過去。",
-  "updated_at": "2026-12-09T18:17:00+08:00"
+  "task": "交新版",
+  "detail": "大修版同缺字測試都驗掂，而家交俾你換檔，記得停程式先再覆寫。",
+  "updated_at": "2026-12-09T18:22:00+08:00"
 }
