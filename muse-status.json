@@ -1,6 +1,6 @@
 {
   "status": "working",
-  "task": "駁唔到機",
-  "detail": "程式開到但搵唔到 COM7，部機可能未插好 USB 或者轉咗 COM port，叫佢打 --list-ports 睇下。",
-  "updated_at": "2026-12-09T18:14:00+08:00"
+  "task": "試溫度",
+  "detail": "COM7 確認喺度，係部 Macropad，依家再開程式試下；大修版整好，獨立驗證緊。",
+  "updated_at": "2026-12-09T18:15:00+08:00"
 }
