@@ -1,6 +1,6 @@
 {
-  "status": "working",
+  "status": "done",
   "task": "上架遊戲",
-  "detail": "電郵驗證咗，繼續上載《工廈看更》v1.2 去 itch.io：上載檔案、封面、描述、標籤、發布。",
-  "updated_at": "2026-12-09T16:51:00+08:00"
+  "detail": "《工廈看更》已上 itch.io 公開發布，Run game 驗證入到 Day 1。",
+  "updated_at": "2026-12-09T16:58:00+08:00"
 }
