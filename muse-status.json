@@ -1,6 +1,6 @@
 {
   "status": "working",
-  "task": "管理員重開",
-  "detail": "佢開咗管理員 PowerShell，叫佢先停舊程式，再喺 PowerShell 入面跑。",
-  "updated_at": "2026-12-09T14:33:00+08:00"
+  "task": "測掣",
+  "detail": "管理員身份都冇反應，俾佢一個按鍵測試程式，睇下電腦收唔收到 Macropad 訊號。",
+  "updated_at": "2026-12-09T14:35:00+08:00"
 }
