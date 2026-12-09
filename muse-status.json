@@ -1,6 +1,6 @@
 {
   "status": "working",
-  "task": "掣冇反應",
-  "detail": "佢撳曬啲掣都冇反應，叫佢用管理員身份重開 CMD 再跑程式。",
-  "updated_at": "2026-12-09T14:30:00+08:00"
+  "task": "管理員重開",
+  "detail": "佢開咗管理員 PowerShell，叫佢先停舊程式，再喺 PowerShell 入面跑。",
+  "updated_at": "2026-12-09T14:33:00+08:00"
 }
