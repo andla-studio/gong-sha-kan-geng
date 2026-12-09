@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "測掣",
-  "detail": "hid_test 開錯咗 Razer 鍵盤，唔係 Macropad。已改到鎖定 EezBotFun，等佢再試。",
-  "updated_at": "2026-12-09T14:58:00+08:00"
+  "detail": "佢跑緊仲係舊版 v1（開咗 Razer），唔係新版 v2。叫佢檢查 Downloads 有冇 hid_test (1).py。",
+  "updated_at": "2026-12-09T15:00:00+08:00"
 }
