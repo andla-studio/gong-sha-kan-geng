@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "測掣",
-  "detail": "確認咗：新版 v2 係 hid_test (1).py，舊版係 hid_test.py。叫佢跑新版。",
-  "updated_at": "2026-12-09T15:01:00+08:00"
+  "detail": "hidapi 開到但讀唔到，Windows 霸住咗。改用 Raw Input API，整咗 rawinput_test 俾佢試。",
+  "updated_at": "2026-12-09T15:02:00+08:00"
 }
