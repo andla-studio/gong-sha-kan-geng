@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "測掣",
-  "detail": "rawinput_test 有個錯字（HCURSOR），已修好，等佢重新下載再試。",
-  "updated_at": "2026-12-09T15:03:00+08:00"
+  "detail": "rawinput_test v1 CreateWindow 失敗 1400，係 ctypes 冇設 argtypes。已補返 v2，等佢再試。",
+  "updated_at": "2026-12-09T15:04:00+08:00"
 }
