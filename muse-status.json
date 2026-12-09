@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "測掣",
-  "detail": "佢講啱咗：畫面只係冚住，掣仲係出廠媒體掣。整咗自訂模式 serial 測試，等佢撳掣睇下。",
-  "updated_at": "2026-12-09T14:52:00+08:00"
+  "detail": "serial_custom_test.py 仲未落去個資料夾，叫佢先下載再用 Downloads 路徑跑。",
+  "updated_at": "2026-12-09T14:54:00+08:00"
 }
