@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "測掣",
-  "detail": "serial_custom_test.py 仲未落去個資料夾，叫佢先下載再用 Downloads 路徑跑。",
-  "updated_at": "2026-12-09T14:54:00+08:00"
+  "detail": "serial 冇資料，掣淨係送 HID 媒體鍵。改用 hidapi 直接讀，整咗 hid_test 俾佢試。",
+  "updated_at": "2026-12-09T14:56:00+08:00"
 }
