@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "測掣",
-  "detail": "rawinput_test v3 跑起咗，等佢撳掣睇下有冇 HID report。",
-  "updated_at": "2026-12-09T15:06:00+08:00"
+  "detail": "Raw Input 都捉唔到掣，鍵盤／serial／HID 全部唔得。轉去研究點樣冚過出廠掣設定。",
+  "updated_at": "2026-12-09T15:07:00+08:00"
 }
