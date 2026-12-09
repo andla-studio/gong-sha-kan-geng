@@ -1,6 +1,6 @@
 {
   "status": "working",
-  "task": "查背景",
-  "detail": "佢叫我自己去問 Gemini，問完再拆結論。開緊 Gemini 問緊背景做法，等埋我呢邊查嘅嘢一齊對。",
-  "updated_at": "2026-12-09T16:42:00+08:00"
+  "task": "上架遊戲",
+  "detail": "佢喺電腦開咗 itch.io dashboard，問可唔可以上架。宜家幫佢上傳《工廈看更》v1.2 去 itch.io。",
+  "updated_at": "2026-12-09T16:44:00+08:00"
 }
