@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "測掣",
-  "detail": "hidapi 開到但讀唔到，Windows 霸住咗。改用 Raw Input API，整咗 rawinput_test 俾佢試。",
-  "updated_at": "2026-12-09T15:02:00+08:00"
+  "detail": "rawinput_test 有個錯字（HCURSOR），已修好，等佢重新下載再試。",
+  "updated_at": "2026-12-09T15:03:00+08:00"
 }
