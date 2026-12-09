@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "測掣",
-  "detail": "rawinput_test v2 又有個錯字（LRESULT），已修好做 v3，等佢再試。",
-  "updated_at": "2026-12-09T15:05:00+08:00"
+  "detail": "rawinput_test v3 跑起咗，等佢撳掣睇下有冇 HID report。",
+  "updated_at": "2026-12-09T15:06:00+08:00"
 }
