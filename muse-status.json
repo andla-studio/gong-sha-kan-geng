@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "測掣",
-  "detail": "佢又打錯路徑，serial_key_test.py 搵唔到，叫佢用完整路徑跑。",
-  "updated_at": "2026-12-09T14:45:00+08:00"
+  "detail": "COM7 而家唔存在，電腦見唔到 Macropad 條 serial 線，叫佢查下有咩 COM port。",
+  "updated_at": "2026-12-09T14:46:00+08:00"
 }
