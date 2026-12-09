@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "測掣",
-  "detail": "主程式熄咗都係唔得，確認掣唔送 HID 訊號，改測 COM port 有冇掣資料。",
-  "updated_at": "2026-12-09T14:43:00+08:00"
+  "detail": "佢又打錯路徑，serial_key_test.py 搵唔到，叫佢用完整路徑跑。",
+  "updated_at": "2026-12-09T14:45:00+08:00"
 }
