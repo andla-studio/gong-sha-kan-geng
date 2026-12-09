@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "改掣",
-  "detail": "ebf 得咗！key 5 由 mute 變咗 f1。等佢用 key_test 驗證撳掣出唔出 f1。",
-  "updated_at": "2026-12-09T15:13:00+08:00"
+  "detail": "佢打漏咗 python，key_test.py 跑唔起。叫佢用完整指令再跑。",
+  "updated_at": "2026-12-09T15:14:00+08:00"
 }
