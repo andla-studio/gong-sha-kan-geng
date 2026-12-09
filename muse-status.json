@@ -1,6 +1,6 @@
 {
-  "status": "working",
+  "status": "idle",
   "task": "上架遊戲",
-  "detail": "佢喺電腦開咗 itch.io dashboard，問可唔可以上架。宜家幫佢上傳《工廈看更》v1.2 去 itch.io。",
-  "updated_at": "2026-12-09T16:44:00+08:00"
+  "detail": "itch.io project 已開好，等佢驗證電郵＋停擴充功能，先至上載到檔案。",
+  "updated_at": "2026-12-09T16:47:00+08:00"
 }
