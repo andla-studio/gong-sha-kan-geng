@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "測掣",
-  "detail": "COM7 而家唔存在，電腦見唔到 Macropad 條 serial 線，叫佢查下有咩 COM port。",
-  "updated_at": "2026-12-09T14:46:00+08:00"
+  "detail": "COM7 返咗嚟，serial 測試跑緊，等佢撳掣睇下有冇資料。",
+  "updated_at": "2026-12-09T14:48:00+08:00"
 }
