@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "測掣",
-  "detail": "rawinput_test v1 CreateWindow 失敗 1400，係 ctypes 冇設 argtypes。已補返 v2，等佢再試。",
-  "updated_at": "2026-12-09T15:04:00+08:00"
+  "detail": "rawinput_test v2 又有個錯字（LRESULT），已修好做 v3，等佢再試。",
+  "updated_at": "2026-12-09T15:05:00+08:00"
 }
