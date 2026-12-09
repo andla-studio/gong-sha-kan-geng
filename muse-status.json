@@ -1,6 +1,6 @@
 {
   "status": "working",
   "task": "測掣",
-  "detail": "佢打錯路徑，key_test.py 搵唔到，叫佢 cd 入資料夾先再跑。",
-  "updated_at": "2026-12-09T14:40:00+08:00"
+  "detail": "測試收到 print screen（鍵盤影相嗰粒），叫佢而家逐粒撳 Macropad 啲掣睇下有冇嘢印。",
+  "updated_at": "2026-12-09T14:41:00+08:00"
 }
