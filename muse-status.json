@@ -1,1 +1,6 @@
-{"detail":"三維測試場景","status":"working","task":"試三維","updated_at":"2026-12-10T22:19:00+08:00"}
+{
+  "status": "done",
+  "task": "改介面",
+  "detail": "介面已修",
+  "updated_at": "2026-12-10T23:48:00+08:00"
+}
