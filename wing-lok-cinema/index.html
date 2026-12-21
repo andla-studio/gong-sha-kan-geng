@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>永樂戲院・第一日 v14.4 驚嚇版</title>
+<title>永樂戲院・第一日 v14.5 暗夜版</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;display:flex;align-items:center;background:#020101;color:#e8d9b8;
@@ -9,7 +9,7 @@ html,body{margin:0;height:100%;display:flex;align-items:center;background:#02010
  margin:auto;overflow:hidden;background:#070403;box-shadow:0 0 80px #000}
 canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 #vig{position:absolute;inset:0;pointer-events:none;z-index:5;
- background:radial-gradient(ellipse at 50% 42%,transparent 46%,rgba(0,0,0,.55) 82%,rgba(0,0,0,.92) 100%)}
+ background:radial-gradient(ellipse at 50% 42%,transparent 34%,rgba(0,0,0,.72) 72%,rgba(0,0,0,.97) 100%)}
 #grain{position:absolute;inset:-40px;pointer-events:none;z-index:6;opacity:.07;
  background-image:radial-gradient(rgba(255,255,255,.6) .6px,transparent .9px),radial-gradient(rgba(0,0,0,.9) .6px,transparent .9px);
  background-size:3px 3px,4px 4px;animation:gr .5s steps(3) infinite}
@@ -59348,11 +59348,11 @@ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=PCFShadowMap;renderer.shadowMap.autoUpdate=false;
 renderer.info.autoReset=false; // __peakCalls = FULL frame (main+CCTV+shadow), reset per frame in loop
 renderer.shadowMap.needsUpdate=true;
-renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=0.92;
+renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=0.82;
 renderer.outputColorSpace=SRGBColorSpace;
 renderer.domElement.className='gl';stage.prepend(renderer.domElement);
 const scene=new Scene();scene.background=new Color(0x0a0605);
-scene.fog=new FogExp2(0x050303,0.034);
+scene.fog=new FogExp2(0x030202,0.046);
 const camera=new PerspectiveCamera(65,9/16,0.05,60);
 const CAM_MAIN={pos:new Vector3(0,1.70,.95),look:new Vector3(0,1.30,-2.6)}; // v14.4 ONE fixed camera: walk-in = counter, same angle/brightness
 const CAM_HOME=CAM_MAIN,CAM_COUNTER=CAM_MAIN,CAM_SCARE=CAM_MAIN;
@@ -59854,20 +59854,20 @@ let reflOpacity=0,cctvGhostHidden=false,posterState=0;
 window.__stepLog=[];
 
 /* ---------- lights ---------- */
-scene.add(new HemisphereLight(0xffe2b8,0x1a2233,.34));
-const key=new SpotLight(0xffd9a8,34,16,.66,.55,1.6);
-key.position.set(.4,3.15,.55);key.target.position.set(0,1.15,-.6);
+scene.add(new HemisphereLight(0xffe2b8,0x111826,.17));
+const key=new SpotLight(0xffd9a8,34,7,.40,.85,2.0);
+key.position.set(-.45,2.05,.55);key.target.position.set(-.15,1.05,-.75);
 key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0004;
 scene.add(key,key.target);
-const lobbyLight=new PointLight(0xffc98a,16,16,1.7);lobbyLight.position.set(-.3,2.95,-4.2);scene.add(lobbyLight);
+const lobbyLight=new PointLight(0xffc98a,16,6.5,2.2);lobbyLight.position.set(-.3,2.85,-4.6);scene.add(lobbyLight);
 const neonLight=new PointLight(0xff3524,10,12,1.8);neonLight.position.set(-.35,2.9,-8.4);scene.add(neonLight);
-const boothLamp=new PointLight(0xffbe78,5,4.5,1.8);boothLamp.position.set(-.58,1.62,.4);scene.add(boothLamp);
+const boothLamp=new PointLight(0xffbe78,5,2.1,2.2);boothLamp.position.set(-.58,1.55,-.15);scene.add(boothLamp);
 const ghostLight=new PointLight(0x7a86ff,0,5,1.8);ghostLight.position.set(0,2.1,.9);scene.add(ghostLight);
 const faceLight=new PointLight(0xffd2a0,1.55,4.2,1.6);faceLight.position.set(-.65,1.68,.3);scene.add(faceLight);
 scene.traverse(o=>{if(o.isLight)o.layers.enable(1);}); // lights serve main + CCTV subset
-const FACE_LIGHT_BASE=(TEST&&Q.get('fl'))?parseFloat(Q.get('fl')):.85; // v14.4 keep dark-corridor brightness at counter
+const FACE_LIGHT_BASE=(TEST&&Q.get('fl'))?parseFloat(Q.get('fl')):1.0; // v14.4 keep dark-corridor brightness at counter
 const FACE_PITCH_SCALE=(TEST&&Q.get('hp'))?parseFloat(Q.get('hp')):1;
-const LIGHTS_BASE={key:11,lobby:8.5,neon:8,booth:3.2}; // v14.4 counter not brighter than corridor
+const LIGHTS_BASE={key:4.4,lobby:2.8,neon:7.5,booth:2.7}; // v14.4 counter not brighter than corridor
 let lightDip=0; // 0..1 horror dip envelope driven by glitch/flicker events
 
 /* ---------- audio (all synthesized, starts on user gesture) ---------- */
@@ -60300,8 +60300,9 @@ async function loadLobby(loader){
     if(/FloorTiles/.test(nm)){m.color.multiply(new Color(.52,.48,.45));m.roughness=.46;} // floor sides too white
     else if(/CarpetRed/.test(nm)){m.color.multiply(new Color(1.25,.8,.8));m.roughness=1;}
     else if(/^Glass/.test(nm)&&!/Green/.test(nm)){m.transparent=true;m.opacity=.14;m.depthWrite=false;}
-    else if(/AtlasEmissive/.test(nm))m.emissiveIntensity=3.0;
+    else if(/AtlasEmissive/.test(nm)){m.emissiveIntensity=1.7;m.color.multiplyScalar(.45);}
     else if(/NeonGold/.test(nm)){m.emissive=new Color(0xff5a26);m.emissiveIntensity=2.6;}
+    if(m.emissive.getHex()===0&&!/Glass/.test(nm))m.color.multiplyScalar(.58); // v14.5 ceiling/counter albedo down
     /* plain opaque untextured non-emissive meshes merge by roughness/metalness
        bucket with material colour baked into vertex colours: 15 draws -> 4 */
     if(!m.map&&!m.emissiveMap&&!m.transparent&&m.emissive.getHex()===0)plain.push(o);else keep.push(o);});
@@ -60321,7 +60322,7 @@ async function loadLobby(loader){
   let merged=0;
   for(const key in buckets){const geo=mergeGeometries(buckets[key],false);
     if(!geo)continue;
-    const mesh=new Mesh(geo,new MeshStandardMaterial({vertexColors:true,side:DoubleSide,...bucketMat[key]}));
+    const mesh=new Mesh(geo,new MeshStandardMaterial({vertexColors:true,color:0x6b5d52,side:DoubleSide,...bucketMat[key]}));
     mesh.castShadow=false;mesh.receiveShadow=true;mesh.layers.enable(1);
     mesh.name='lobbyMerged_'+key;lobbyGrp.add(mesh);merged++;}
   const draws=keep.length+merged;
@@ -61240,8 +61241,8 @@ function endIntro(){if(phase!=='intro')return;
   $('hud').style.visibility='visible';$('tickets').style.visibility='visible';
   extGrp.visible=false;audGrp.visible=false;
   extLight.intensity=0;extNeonLight.intensity=0;audLight.intensity=0;audWarm.intensity=0;audGhostLight.intensity=0;
-  if(hemiRef){hemiRef.intensity=.34;hemiRef.color.set(0xffe2b8);hemiRef.groundColor.set(0x24304a);}
-  scene.background.set(0x050303);scene.fog.density=.034;
+  if(hemiRef){hemiRef.intensity=.17;hemiRef.color.set(0xffe2b8);hemiRef.groundColor.set(0x24304a);}
+  scene.background.set(0x030202);scene.fog.density=.046;
   hideIntroGuests();
   tlog('intro end t='+introT.toFixed(1));
   spawnGuest(0); // guest 1 already walking in behind the fading film (match cut)
@@ -61506,7 +61507,7 @@ function frame(now){requestAnimationFrame(frame);if(frozen){renderer.info.reset(
   key.intensity=LIGHTS_BASE.key*dipF;lobbyLight.intensity=LIGHTS_BASE.lobby*dipF*(nf*.4+.6);
   boothLamp.intensity=LIGHTS_BASE.booth*(1-lightDip*.45);
   faceLight.intensity=FACE_LIGHT_BASE*(1-lightDip*.28)*(phase==='scare'?.55:1);
-  lampBulbs.forEach((b,i)=>b.material.color.setScalar(0).offsetHSL(.09,.75,.62*dipF+.08));
+  lampBulbs.forEach((b,i)=>b.material.color.setScalar(0).offsetHSL(.09,.75,.30*dipF+.04));
 
   if(cur){
     if(phase!=='scare')cur.mixer.update(gdt); // scare: body frozen square-on, no listen-anim head turn
@@ -61623,9 +61624,9 @@ function frame(now){requestAnimationFrame(frame);if(frozen){renderer.info.reset(
     if(cctvGhost)cur.group.visible=false;
     cctvGhostHidden=cctvGhost;
     cctvScreenMat.map.offset.x=cctvGhost?rnd(-.02,.02):0;
-    renderer.toneMappingExposure=1.75;
+    renderer.toneMappingExposure=2.35;
     renderer.setRenderTarget(cctvRT);renderer.render(scene,cctvCam);
-    renderer.setRenderTarget(null);renderer.toneMappingExposure=0.92;
+    renderer.setRenderTarget(null);renderer.toneMappingExposure=0.82;
     cctvGrp.visible=true;refl.visible=true;
     if(cctvGhost)cur.group.visible=true;
   }else renderer.shadowMap.needsUpdate=true;
