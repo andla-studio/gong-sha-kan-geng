@@ -333,6 +333,9 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
 .real-entry .re-go{margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center}
 .real-entry .re-go svg{width:16px;height:16px;fill:#000}
 .player:fullscreen{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0;margin:0}
+.player.css-fullscreen{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important;z-index:9999!important;background:#000}
+.player.css-fullscreen video,.player.css-fullscreen iframe{width:100%;height:100%;object-fit:contain}
+.player.has-video .fs-btn{bottom:60px}
 .player:-webkit-full-screen{width:100%;height:100%;max-height:none;border-radius:0;margin:0}
 .pp-btn{width:40px;height:40px;min-height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
 .pp-btn svg{width:14px;height:14px;fill:#000}
@@ -804,6 +807,7 @@ function openDrama(i, autoplay, ep){
   document.body.style.overflow = "hidden";
 }
 function closeDrama(){
+  var cf=document.querySelector(".player.css-fullscreen"); if(cf) cf.classList.remove("css-fullscreen");
   var rv=document.getElementById("sheetVideo"); if(rv) rv.pause();
   stopPlay();
   $("overlay").classList.remove("open");
@@ -811,18 +815,28 @@ function closeDrama(){
   current = null;
 }
 $("overlay").addEventListener("click", function(e){ if(e.target===this) closeDrama(); });
-document.addEventListener("keydown", function(e){ if(e.key==="Escape" && current!==null) closeDrama(); });
+document.addEventListener("keydown", function(e){ if(e.key!=="Escape")return; var cf=document.querySelector(".player.css-fullscreen"); if(cf){cssFullscreen(cf);return;} if(current!==null) closeDrama(); });
 
-function toggleFs(id){var box=document.getElementById(id);if(!box)return;var fs=document.fullscreenElement||document.webkitFullscreenElement;if(fs){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}var req=box.requestFullscreen||box.webkitRequestFullscreen;if(req){var r=req.call(box);if(r&&r.catch)r.catch(function(){toast("呢部裝置唔支援全螢幕");});}else toast("呢部裝置唔支援全螢幕");}
-function playReal(){openDrama(0,true);}
-function toggleFullscreen(){
-  var box=document.getElementById("playerBox"); if(!box) return;
+function cssFullscreen(box){box.classList.toggle("css-fullscreen");document.body.style.overflow=box.classList.contains("css-fullscreen")?"hidden":"";}
+function enterFullscreen(box){
+  if(!box)return;
+  if(box.classList.contains("css-fullscreen")){cssFullscreen(box);return;}
   var fs=document.fullscreenElement||document.webkitFullscreenElement;
-  if(fs){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
+  if(fs){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+  var v=box.querySelector("video");
+  // iPhone Safari: element fullscreen unsupported, native video fullscreen works
+  if(v && typeof v.webkitEnterFullscreen==="function"){
+    try{ var pr=v.play(); if(pr&&pr.catch)pr.catch(function(){}); v.webkitEnterFullscreen(); return; }catch(e){}
+  }
   var req=box.requestFullscreen||box.webkitRequestFullscreen;
-  if(req){ var r=req.call(box); if(r&&r.catch) r.catch(function(){ toast("呢部裝置唔支援全螢幕"); }); }
-  else toast("呢部裝置唔支援全螢幕");
+  if(req){
+    try{ var r=req.call(box); if(r&&r.catch)r.catch(function(){cssFullscreen(box);}); return; }catch(e){}
+  }
+  cssFullscreen(box);
 }
+function toggleFs(id){enterFullscreen(document.getElementById(id));}
+function playReal(){openDrama(0,true);}
+function toggleFullscreen(){enterFullscreen(document.getElementById("playerBox"));}
 function renderSheet(autoplay){
   var d = dramas[current], c = CREATORS[d.creator];
   var eps = "";
