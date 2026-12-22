@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>永樂戲院・完整版 v15.3 規矩紙版</title>
+<title>永樂戲院・完整版 v15.4 線索加強版</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;background:#020101;color:#e8d9b8;
@@ -242,7 +242,7 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
       <button class="menubtn primary" id="startBtn">由第一晚開始</button>
       <button class="menubtn" id="continueBtn" style="display:none">繼續</button>
     </div>
-    <div class="credit">v15.3 規矩紙版（七晚・每晚新異變・23:00–05:00）<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
+    <div class="credit">v15.4 線索加強版（七晚・每晚新異變・23:00–05:00）<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
   </div>
   <div class="overlay" id="endOv">
     <h1 id="endTitle">收工</h1><div class="en">END OF SHIFT</div>
@@ -59574,7 +59574,7 @@ const rulesTex=ctex(384,512,(g,w,h)=>{g.fillStyle='#e2cda0';g.fillRect(0,0,w,h);
   g.fillStyle='#1c0f04';g.textAlign='center';g.font='bold 36px "Noto Serif TC",serif';
   g.fillText('永樂戲院',w/2,58);g.font='bold 42px "Noto Serif TC",serif';g.fillText('員工必看規矩',w/2,112);
   g.font='bold 31px "Noto Serif TC",serif';g.textAlign='left';
-  ['一、紅飛俾人，黑飛俾鬼','二、眼口擘大，唔係人','三、冇影冇倒影，唔係人','四、CCTV 見唔到，唔係人','五、燈閃唔好眨眼'].forEach((s,i)=>g.fillText(s,30,182+i*64));
+  ['一、紅飛俾人，黑飛俾鬼','二、眼口擘大，唔好派紅','三、地下有影，玻璃有人','四、電視要見到客人','五、燈閃企定，唔好急'].forEach((s,i)=>g.fillText(s,30,182+i*64));
   g.strokeStyle='#5a3d1c';g.lineWidth=3;g.strokeRect(8,8,w-16,h-16);
   g.fillStyle='rgba(120,20,16,.75)';g.beginPath();g.arc(w-52,h-48,26,0,7);g.fill();
   g.fillStyle='#e8d9b8';g.font='bold 23px "Noto Serif TC",serif';g.textAlign='center';g.fillText('永樂',w-52,h-40);});
@@ -59609,6 +59609,36 @@ const seatTex=ctex(448,600,(g,w,h)=>{g.fillStyle='#d8c49a';g.fillRect(0,0,w,h);
 const blobTex=ctex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,4,64,64,62);
   gr.addColorStop(0,'rgba(0,0,0,.88)');gr.addColorStop(.62,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');
   g.fillStyle=gr;g.fillRect(0,0,w,h);});
+/* v15.4 clue textures: elongated human floor shadow (head at texture top = far end),
+   warm floor light pool, booth-glass diagonal sheen */
+const shadowTex=ctex(256,512,(g,w,h)=>{g.clearRect(0,0,w,h);
+  const sil=(blur,alpha)=>{g.save();g.shadowColor='rgba(0,0,0,'+alpha+')';g.shadowBlur=blur;
+    g.fillStyle='rgba(0,0,0,'+alpha+')';
+    g.beginPath();g.ellipse(w/2,58,36,50,0,0,7);g.fill(); // head (far end)
+    g.beginPath();g.moveTo(w/2-26,96);g.quadraticCurveTo(w/2-88,128,w/2-80,210);
+    g.quadraticCurveTo(w/2-66,330,w/2-34,452);g.lineTo(w/2+34,452);
+    g.quadraticCurveTo(w/2+66,330,w/2+80,210);g.quadraticCurveTo(w/2+88,128,w/2+26,96);
+    g.closePath();g.fill(); // shoulders -> body tapering to feet
+    g.beginPath();g.ellipse(w/2-24,468,26,15,0,0,7);g.ellipse(w/2+24,468,26,15,0,0,7);g.fill(); // feet
+    g.restore();};
+  sil(26,.55);sil(12,.8);sil(4,.95);
+  g.globalCompositeOperation='destination-out';
+  const fd=g.createLinearGradient(0,0,0,h);
+  fd.addColorStop(0,'rgba(0,0,0,.55)');fd.addColorStop(.14,'rgba(0,0,0,0)');
+  fd.addColorStop(.9,'rgba(0,0,0,0)');fd.addColorStop(1,'rgba(0,0,0,.4)');
+  g.fillStyle=fd;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';});
+const poolTex=ctex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.save();g.translate(128,128);g.scale(1,.82);
+  const gr=g.createRadialGradient(0,0,6,0,0,126);
+  gr.addColorStop(0,'rgba(255,214,150,.98)');gr.addColorStop(.45,'rgba(255,182,104,.62)');
+  gr.addColorStop(.78,'rgba(220,120,60,.16)');gr.addColorStop(1,'rgba(220,120,60,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,128,0,7);g.fill();g.restore();});
+const sheenTex=ctex(512,256,(g,w,h)=>{g.clearRect(0,0,w,h);
+  const streak=(x,wd,a)=>{const gr=g.createLinearGradient(x,0,x+wd,h);
+    gr.addColorStop(0,'rgba(255,240,210,0)');gr.addColorStop(.5,'rgba(255,240,210,'+a+')');
+    gr.addColorStop(1,'rgba(255,240,210,0)');g.fillStyle=gr;
+    g.beginPath();g.moveTo(x,0);g.lineTo(x+wd,0);g.lineTo(x+wd-h*.55,h);g.lineTo(x-h*.55,h);
+    g.closePath();g.fill();};
+  streak(w*.58,150,.34);streak(w*.86,54,.22);streak(w*.18,40,.13);});
 const stainTex=ctex(128,256,(g,w,h)=>{g.clearRect(0,0,w,h);
   for(let i=0;i<7;i++){const x=rnd(14,w-14),len=rnd(90,240),wd=rnd(7,20);
     const gr=g.createLinearGradient(0,0,0,len);gr.addColorStop(0,'rgba(34,24,10,.72)');gr.addColorStop(1,'rgba(38,28,14,0)');
@@ -59921,17 +59951,17 @@ const neonChar=new Mesh(new PlaneGeometry(1.12,1.12),neonCharMat);
 neonChar.position.set(-.56,3.85,-12.4);scene.add(neonChar);
 
 /* ---------- v12 CCTV: CRT monitor showing the real lobby (2nd camera -> RT) ---------- */
-const cctvRT=new WebGLRenderTarget(320,240); // v14.6 higher res so guest/no-guest reads at a glance
+const cctvRT=new WebGLRenderTarget(384,288); // v15.4 higher res so guest/no-guest reads at a glance
 cctvRT.texture.colorSpace=SRGBColorSpace;
-const cctvCam=new PerspectiveCamera(38,320/240,.1,40);cctvCam.layers.set(1); // layer1 = CCTV subset only (lobby+guest+runner+blob+neon)
-cctvCam.position.set(2.6,3.0,1.2);cctvCam.lookAt(-.1,.95,-2.9); // guest at counter centred, bigger in frame // corridor view: carpet + walk-in
+const cctvCam=new PerspectiveCamera(34,384/288,.1,40);cctvCam.layers.set(1); // layer1 = CCTV subset only (lobby+guest+runner+blob+pools+neon)
+cctvCam.position.set(2.25,2.75,.75);cctvCam.lookAt(-.5,.95,-3.0); // guest centred in monitor // v15.4 guest bigger in frame, walk-in + counter both covered
 const cctvGrp=new Group();cctvGrp.position.set(.94,-.58,-2.85);cctvGrp.rotation.y=-.38;cctvGrp.scale.setScalar(1.08);scene.add(cctvGrp);
 const crtMat=new MeshStandardMaterial({color:0x35302a,roughness:.55,metalness:.15});
 {const poleGeo=new CylinderGeometry(.035,.035,1.95,10);poleGeo.translate(0,.98,0);
  const bodyGeo=new BoxGeometry(1.08,.86,.62);bodyGeo.translate(0,2.42,-.12);
  const crtBody=new Mesh(mergeGeometries([poleGeo.toNonIndexed(),bodyGeo.toNonIndexed()],false),crtMat);
  crtBody.receiveShadow=true;cctvGrp.add(crtBody);} // pole+body one draw
-const cctvScreenMat=new MeshBasicMaterial({map:cctvRT.texture,toneMapped:false});cctvScreenMat.color.setRGB(1.45,1.5,1.45); // v14.6 CCTV lift
+const cctvScreenMat=new MeshBasicMaterial({map:cctvRT.texture,toneMapped:false});cctvScreenMat.color.setRGB(1.72,1.78,1.72); // v15.4 CCTV brightness/contrast lift (scene itself stays dark)
 const cctvScreen=new Mesh(new PlaneGeometry(.98,.735),cctvScreenMat);
 cctvScreen.position.set(0,2.44,.232);cctvGrp.add(cctvScreen);
 // scanline / timestamp / REC overlay, redrawn 1x per second (or on ghost glitch change)
@@ -59948,9 +59978,10 @@ cctvOv.draw=function(ghost){this.ghost=ghost;
   for(let y=1;y<h;y+=3)g.fillRect(0,y,w,1);
   for(let i=0;i<(ghost?320:35);i++){g.fillStyle='rgba(255,255,255,'+rnd(.04,.2)+')';
     g.fillRect(rnd(0,w),rnd(0,h),rnd(1,3),1);}
-  if(ghost){for(let i=0;i<6;i++){g.fillStyle='rgba(180,255,220,'+rnd(.1,.3)+')';
-      g.fillRect(0,rnd(0,h),w,rnd(2,9));}
-    g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,rnd(0,h),w,rnd(8,26));}
+  if(ghost){for(let i=0;i<11;i++){g.fillStyle='rgba(190,255,225,'+rnd(.16,.42)+')';
+      g.fillRect(0,rnd(0,h),w,rnd(2,13));} // v15.4 thick interference bars: empty frame reads instantly
+    for(let i=0;i<4;i++){g.fillStyle='rgba(0,0,0,'+rnd(.4,.65)+')';g.fillRect(0,rnd(0,h),w,rnd(10,34));}
+    g.fillStyle='rgba(220,255,235,.5)';g.fillRect(0,rnd(0,h),w,3);}
   const vg=g.createRadialGradient(w/2,h/2,h*.34,w/2,h/2,h*.85);
   vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.32)');
   g.fillStyle=vg;g.fillRect(0,0,w,h);
@@ -59962,6 +59993,8 @@ cctvOv.draw=function(ghost){this.ghost=ghost;
   g.fillText(pad(Math.floor(gt/60))+':'+pad(Math.floor(gt%60))+':'+pad(Math.floor((cm%1)*60)),w-10,22);
   g.fillStyle='#ff3524';g.beginPath();g.arc(16,h-16,6,0,7);g.fill();
   g.fillStyle='rgba(255,220,210,.95)';g.textAlign='left';g.fillText('REC',28,h-10);
+  g.font='bold 15px sans-serif';g.fillStyle='rgba(210,255,225,.92)';g.textAlign='right';
+  g.fillText(window.__cctvZoomed?'撳縮返':'撳放大',w-10,h-10); // v15.4 tap-to-zoom hint on the monitor itself
   this.tex.needsUpdate=true;};
 cctvOv.draw(false);
 const cctvOvMesh=new Mesh(new PlaneGeometry(.98,.735),
@@ -59969,12 +60002,39 @@ const cctvOvMesh=new Mesh(new PlaneGeometry(.98,.735),
 cctvOvMesh.position.set(0,2.44,.238);cctvGrp.add(cctvOvMesh);
 /* CCTV knob/LED cut for draw budget (REC dot lives in the screen overlay) */
 /* ---------- v12 shadow blob + glass reflection ---------- */
-const blob=new Mesh(new PlaneGeometry(1.0,.72),
-  new MeshBasicMaterial({map:blobTex,transparent:true,opacity:0,depthWrite:false}));
-blob.rotation.x=-Math.PI/2;blob.position.y=.02;blob.renderOrder=2;blob.visible=false;scene.add(blob);
-const refl=new Mesh(new PlaneGeometry(.52,.9),
+const blob=new Mesh(new PlaneGeometry(1.3,3.2), // v15.4 long human silhouette shadow on the carpet
+  new MeshBasicMaterial({map:shadowTex,transparent:true,opacity:0,depthWrite:false}));
+blob.rotation.set(-1.12,0,-.38);blob.position.y=.22;blob.renderOrder=3;blob.visible=false;scene.add(blob); // long shadow back-right across pools, head in visible carpet band
+const refl=new Mesh(new PlaneGeometry(.34,.60), // v15.4 booth-glass reflection, left pane (in frame)
   new MeshBasicMaterial({map:REFL_TEX[0],transparent:true,opacity:0,depthWrite:false}));
-refl.position.set(.34,1.5,.2);refl.renderOrder=6;scene.add(refl);
+refl.position.set(-.27,1.50,-.45);refl.renderOrder=7;scene.add(refl);
+/* v15.4 small warm floor light pools down the carpet (1 instanced draw, also in CCTV layer):
+   a human shadow falls across lit carpet and reads in the dark; a ghost leaves the pool empty */
+const pools=new InstancedMesh(new PlaneGeometry(2.3,2.9),
+  new MeshBasicMaterial({map:poolTex,transparent:true,opacity:.78,blending:AdditiveBlending,depthWrite:false}),4);
+{const m4=new Matrix4(),q=new Quaternion().setFromEuler(new Euler(-Math.PI/2,0,0)),one=new Vector3(1,1,1);
+ [-4.2,-5.4,-6.6,-7.8].forEach((z,i)=>{m4.compose(new Vector3(.25,.028,z),q,one);pools.setMatrixAt(i,m4);});} // far pools sit in the carpet band visible over the counter
+pools.renderOrder=2;pools.layers.enable(1);scene.add(pools);
+/* v15.4 lit pool backdrop behind the guest (leaning glow): human shadow falls inside it,
+   ghost leaves the lit pool empty — readable at floor grazing angle */
+const poolGlow=new Mesh(new PlaneGeometry(2.3,1.9),
+  new MeshBasicMaterial({map:poolTex,transparent:true,opacity:.55,blending:AdditiveBlending,depthWrite:false}));
+poolGlow.rotation.set(-1.12,0,-.1);poolGlow.renderOrder=2;poolGlow.visible=false;scene.add(poolGlow);
+/* v15.4 booth-glass sheen layer: diagonal reflection streaks the guest reflection sits in */
+const glassSheen=new Mesh(new PlaneGeometry(1.6,1.0),
+  new MeshBasicMaterial({map:sheenTex,transparent:true,opacity:.18,blending:AdditiveBlending,depthWrite:false}));
+glassSheen.position.set(-.05,1.55,-.47);glassSheen.renderOrder=6;scene.add(glassSheen);
+/* v15.4 CCTV tap-to-zoom state (animated in frame loop) */
+const CCTV_HOME={x:.74,y:-.16,z:-2.95,ry:-.30,s:.72},CCTV_ZOOM={x:0,y:-1.74,z:-2.31,ry:0,s:1.35};
+let cctvZoom=0,cctvZoomTarget=0;window.__cctvZoomed=false;
+window.__cctvZoom=()=>({zoom:+cctvZoom.toFixed(2),target:cctvZoomTarget});
+window.__cctvRect=()=>{const r=stage.getBoundingClientRect(),pts=[];
+  for(const [lx,ly] of [[-.55,-.45],[.55,-.45],[-.55,.45],[.55,.45]]){
+    const v=new Vector3(lx,ly,0);cctvScreen.localToWorld(v);v.project(camera);
+    pts.push([(v.x*.5+.5)*r.width,(-v.y*.5+.5)*r.height]);}
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  return {x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys),
+    cx:(Math.min(...xs)+Math.max(...xs))/2,cy:(Math.min(...ys)+Math.max(...ys))/2};};
 let reflOpacity=0,cctvGhostHidden=false,posterState=0;
 window.__stepLog=[];
 
@@ -60072,6 +60132,15 @@ const AU={ctx:null,master:null,ambGain:null,
   o.frequency.exponentialRampToValueAtTime(760,t+.06);
   const og=c.createGain();og.gain.setValueAtTime(.05,t);og.gain.exponentialRampToValueAtTime(.001,t+.07);
   o.connect(og).connect(this.master);o.start(t);o.stop(t+.08);},
+ cctv(up){if(!this.ctx)return;const c=this.ctx,t=c.currentTime; // CRT click + static swell on zoom toggle
+  const src=c.createBufferSource();src.buffer=this.noiseBuf();
+  const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=.8;
+  f.frequency.setValueAtTime(up?900:2600,t);
+  f.frequency.exponentialRampToValueAtTime(up?2800:800,t+.22);
+  const g=c.createGain();g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(.10,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.26);
+  src.connect(f).connect(g).connect(this.master);src.start(t,Math.random());src.stop(t+.3);
+  this.click();},
  tear(){if(!this.ctx)return;const c=this.ctx,t=c.currentTime;
   const src=c.createBufferSource();src.buffer=this.noiseBuf();src.playbackRate.value=1.15;
   const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.1;
@@ -60299,7 +60368,7 @@ let canTop=null,canTopBase=null,doorPivot=null,doorSlit=null,stubsMesh=null,stub
 let fanSpeed=1,neonAmp=1,neonDim=1,ambientPoster=false,blackFade=0;
 const FAR_Z=GLASS_Z+(-3.72-GLASS_Z)*LOBBY_STRETCH; // -9.19
 { // hide every procedural lobby object; keep loop-referenced stubs + CCTV/blob/refl/neon/fan
-  const KEEP=new Set([cctvGrp,blob,refl,neon,neonChar,fan,fanShadow,sheen,reactiveBoard]);
+  const KEEP=new Set([cctvGrp,blob,refl,pools,poolGlow,glassSheen,neon,neonChar,fan,fanShadow,sheen,reactiveBoard]);
   for(const o of [...scene.children])if(!KEEP.has(o)&&!o.isLight)o.visible=false;
   // far-wall red neon above entrance (deep corridor end)
   neon.layers.enable(1);neonChar.layers.enable(1);blob.layers.enable(1);
@@ -60326,8 +60395,8 @@ const FAR_Z=GLASS_Z+(-3.72-GLASS_Z)*LOBBY_STRETCH; // -9.19
   posterCurl.position.set(.34,1.28,.075);posterCurl.rotation.set(-.25,0,-.5);
   posterCurl.visible=false;reactiveBoard.add(posterCurl);
   // CCTV CRT right foreground, clear of guest face/carpet centre
-  cctvGrp.position.set(.86,-.10,-2.95);cctvGrp.rotation.y=-.32;cctvGrp.scale.setScalar(.62);
-  refl.position.set(.34,1.48,.36);
+  cctvGrp.position.set(CCTV_HOME.x,CCTV_HOME.y,CCTV_HOME.z);cctvGrp.rotation.y=CCTV_HOME.ry;cctvGrp.scale.setScalar(CCTV_HOME.s); // v15.4 bigger monitor
+  refl.position.set(-.27,1.50,-.45);
   // carpet runner overlay: fleck so stretched red carpet is not flat solid colour
   const fleckTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#5d1019';g.fillRect(0,0,w,h);
     for(let i=0;i<5200;i++){const v=Math.random();
@@ -60342,8 +60411,8 @@ const FAR_Z=GLASS_Z+(-3.72-GLASS_Z)*LOBBY_STRETCH; // -9.19
   runner.rotation.x=-Math.PI/2;runner.position.set(-.18,.024,-4.5);runner.receiveShadow=true;
   runner.renderOrder=1;runner.layers.enable(1);scene.add(runner);
   // cast shadow on far wall (booth light throws guest shadow backwards)
-  wallBlob=new Mesh(new PlaneGeometry(1.15,1.95),
-    new MeshBasicMaterial({map:blobTex,transparent:true,opacity:0,depthWrite:false}));
+  wallBlob=new Mesh(new PlaneGeometry(1.55,2.7),
+    new MeshBasicMaterial({map:shadowTex,transparent:true,opacity:0,depthWrite:false}));
   wallBlob.position.set(-.28,1.32,FAR_Z+.09);wallBlob.renderOrder=1;wallBlob.visible=false;scene.add(wallBlob);
   /* ---- v14.2 enrichment layer (instanced/lean, mobile budget) ---- */
   const leanBoard=(tex,x,z,ry,w2,h2,y)=>{const grp=new Group();grp.position.set(x,0,z);grp.rotation.y=ry;scene.add(grp);
@@ -61102,14 +61171,14 @@ const GUEST_DEFS=[
   outfit:'oldman',hair:'sidepart',sx:.92,sy:.92,sz:.92,hunch:.1,hairColor:0x8a8074,tint:0xc8b898,walkTS:.86,x:.08,refl:'rgba(150,130,90,.92)'},
 ];
 /* ===== v15 七晚完整版：每晚新異變、規矩逐晚加、第五晚突然人多 ===== */
-const NIGHT_RULES=[
- '夜深眼攰，唔好望實客人對眼太耐。',
- '地下濕滑，客人行過，留意吓地下同玻璃。',
- '閉路電視有時慢半拍，唔好盡信，亦唔好唔信。',
- '熟客再嚟，未必係同一個人。',
- '人多嗰陣，更加唔好催客人講嘢。',
- '燈閃嗰陣，先企定，唔好急住派飛。',
- '最後一晚，邊個留低，邊個離開，由你決定。'];
+const NIGHT_RULES=[ // v15.4 clearer: each line says where to look, never says it outright
+ '望實對眼同個口，突然擘大撕開，唔好派紅飛。',
+ '地下應該有影，玻璃應該有人；冇，派黑飛。',
+ '右邊電視應該見到客人；見唔到，派黑飛。',
+ '熟客再嚟，望清楚個樣，未必係同一個人。',
+ '人多嗰陣逐個望：影、玻璃、電視，唔好催。',
+ '燈閃嗰陣企定望實，唔好急住派飛。',
+ '最後一晚，邊個留低邊個走，由你決定。'];
 const NIGHT_META=[
  {title:'第一晚',en:'NIGHT ONE',sub:'眼同口，唔好信。'},
  {title:'第二晚',en:'NIGHT TWO',sub:'影同倒影，唔會講大話。'},
@@ -61184,7 +61253,7 @@ async function loadAssets(){
     const model=cloneSkinned(bases[def.key]),group=new Group();group.add(model);group.visible=false;
     group.scale.set(def.sx,def.sy,def.sz);scene.add(group);
     const morphMeshes=[],mats=[];
-    model.traverse(o=>{if(o.isMesh){o.castShadow=!(def.ghost&&def.clue==='shadow');o.frustumCulled=false;o.layers.enable(1);
+    model.traverse(o=>{if(o.isMesh){o.castShadow=!def.ghost;o.frustumCulled=false;o.layers.enable(1);
       if(o.morphTargetDictionary)morphMeshes.push(o);
       const wasArr=Array.isArray(o.material);
       const ms=wasArr?o.material:[o.material];
@@ -61233,7 +61302,7 @@ function setTickets(on){$('tkRed').disabled=!on;$('tkBlack').disabled=!on;}
 function spawnGuest(i){guestIdx=i;const slot=nightSlots()[i];cur=guests[slot[0]];
   cur.ghost=!!slot[1];cur.clue=slot[2]||null;cur.lineNow=slot[3]||cur.line;
   cur.poster=night>=3&&(cur.ghost||slot[0]===5);
-  cur.model.traverse(o=>{if(o.isMesh)o.castShadow=!(cur.ghost&&cur.clue==='shadow');});
+  cur.model.traverse(o=>{if(o.isMesh)o.castShadow=!cur.ghost;}); // v15.4 every ghost casts nothing
   cur.group.visible=true;cur.setOpacity(1);
   cur.group.position.set(cur.x,cur.y||0,SPAWN_Z);cur.group.rotation.set(0,0,0);
   cur.group.scale.set(cur.sx,cur.sy,cur.sz);
@@ -61319,6 +61388,7 @@ function clearBoneDistort(g){for(const n of['Bip01_Head','Bip01_Neck','Bip01_Spi
   g.group.scale.set(g.sx,g.sy,g.sz);ghostLight.intensity=0;setGlitchFace(g,null,0);}
 
 function judge(isRed){if(phase!=='counter'||!cur)return;
+  cctvZoomTarget=0;window.__cctvZoomed=false;cctvOv.draw(cctvOv.ghost);
   setTickets(false);AU.tear();AU.ticket();
   const ok=isRed!==cur.ghost;
   tlog('judge guest='+guestIdx+' red='+isRed+' ok='+ok);
@@ -61385,6 +61455,8 @@ function revealEnding(){
   tlog('ending revealed night='+night+' correct='+correctCount+' hearts='+hearts+' clock='+fmtClock(clockMinutes));}
 function resetGame(){startNight(night,false);}
 function startNight(n,showCard=true){night=Math.min(7,Math.max(1,n));finalChoice=null;
+  cctvZoom=0;cctvZoomTarget=0;window.__cctvZoomed=false;
+  cctvGrp.position.set(CCTV_HOME.x,CCTV_HOME.y,CCTV_HOME.z);cctvGrp.rotation.y=CCTV_HOME.ry;cctvGrp.scale.setScalar(CCTV_HOME.s);
   NIGHT_GUESTS=nightSlots().length;SEG_MIN=NIGHT_MINUTES/NIGHT_GUESTS;
   $('hudNight').textContent=NIGHT_META[night-1].title+'・夜場';
   hearts=3;correctCount=0;guestIdx=-1;glitchT=-1;lightDip=0;resetAmbient();blackFade=0;$('scareBlack').style.opacity=0;
@@ -61598,6 +61670,15 @@ document.querySelectorAll('.menubtn,.bigbtn,#skipBtn').forEach(el=>
   el.addEventListener('click',()=>{AU.init();AU.resume();
     if(AU.master)AU.master.gain.value=soundOn?.9:0;AU.click();}));
 $('pauseBtn').addEventListener('click',()=>{AU.init();AU.resume();setPaused(true);});
+/* v15.4 tap the CCTV monitor to zoom in, tap again (anywhere on scene) to shrink back */
+stage.addEventListener('pointerdown',e=>{
+  if(!started||paused||!['walkin','counter','leave','angry'].includes(phase))return;
+  if(e.target.closest('button,input,.overlay'))return;
+  const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,rect=window.__cctvRect(),pad=20;
+  const hit=x>=rect.x0-pad&&x<=rect.x1+pad&&y>=rect.y0-pad&&y<=rect.y1+pad;
+  if(cctvZoomTarget===1||hit){cctvZoomTarget=cctvZoomTarget===1?0:1;
+    window.__cctvZoomed=cctvZoomTarget===1;AU.init();AU.resume();AU.cctv(!!cctvZoomTarget);
+    cctvOv.draw(cctvOv.ghost);tlog('cctv zoom='+cctvZoomTarget);}});
 $('resumeBtn').addEventListener('click',()=>setPaused(false));
 $('pSoundBtn').addEventListener('click',()=>{soundOn=!soundOn;saveSettings();syncPauseUI();
   if(AU.master)AU.master.gain.value=soundOn?.9:0;$('introVid').muted=!soundOn;});
@@ -61624,7 +61705,7 @@ $('tkRed').addEventListener('click',()=>judge(true));
 $('tkBlack').addEventListener('click',()=>judge(false));
 window.__v14=window.__v13=window.__v12=()=>({lobby:window.__lobby||null,clock:fmtClock(clockMinutes),guestIdx,clue:cur?cur.clue:null,ghost:cur?cur.ghost:null,
   posterState,blobVisible:blob.visible,blobOpacity:+blob.material.opacity.toFixed(2),
-  reflOpacity:+reflOpacity.toFixed(2),cctvGhostHidden,
+  reflOpacity:+reflOpacity.toFixed(2),cctvGhostHidden,cctvZoom:+cctvZoom.toFixed(2),
   auCtx:!!AU.ctx,auState:AU.ctx?AU.ctx.state:null,steps:window.__stepLog.slice(-8)});
 window.__judge=judge;window.__start=()=>$('startBtn').click();
 window.__v15=()=>({night,unlockedNight,completedNights,guests:NIGHT_GUESTS,correctCount,finalChoice,
@@ -61835,24 +61916,26 @@ function frame(now){requestAnimationFrame(frame);
   // v12 clues follow: blob shadow + glass reflection (human only), reactive poster
   if(cur&&cur.group.visible){
     const fade=cur.mats.length?cur.mats[0].opacity:1;
-    const noShadow=cur.ghost&&cur.clue==='shadow',noRefl=cur.ghost&&cur.clue==='refl';
+    const noShadow=cur.ghost,noRefl=cur.ghost; // v15.4 all ghosts: empty pool, empty glass
+    poolGlow.visible=true;poolGlow.position.set(cur.group.position.x+.55,.5,cur.group.position.z-2.05);
+    poolGlow.material.opacity=.72*dipF*fade;
     if(noShadow){blob.visible=false;blob.material.opacity=0;if(wallBlob)wallBlob.visible=false;}
-    else{blob.visible=true;
-      blob.position.set(cur.group.position.x-.08,.035,cur.group.position.z-1.15);
-      const bs=phase==='scare'?1.1:.95;blob.scale.set(bs,bs*1.55,1);
-      blob.material.opacity=.62*fade;
+    else{blob.visible=true; // long shadow stretches back-left across the light pools
+      blob.position.set(cur.group.position.x+.5,.08,cur.group.position.z-1.35);
+      blob.scale.setScalar(phase==='scare'?1.2:1.12);
+      blob.material.opacity=.95*fade;
       if(wallBlob){const wp=Math.min(1,Math.max(.15,(cur.group.position.z-SPAWN_Z)/(COUNTER_Z-SPAWN_Z)));
-        wallBlob.visible=true;wallBlob.position.x=cur.group.position.x-.28;
-        wallBlob.scale.setScalar(.75+.55*wp);wallBlob.material.opacity=.46*fade*(phase==='scare'?.5:1);}}
+        wallBlob.visible=true;wallBlob.position.x=cur.group.position.x-.62;
+        wallBlob.scale.setScalar(.8+.5*wp);wallBlob.material.opacity=.62*fade*(phase==='scare'?.5:1);}}
       const prox=Math.min(1,Math.max(.12,(cur.group.position.z-SPAWN_Z)/(COUNTER_Z-SPAWN_Z)));
-      reflOpacity=noRefl?0:.21*prox*fade*(phase==='scare'?.35:1);
-      const rs=Math.min(1.02,Math.max(.42,2.5/(Math.abs(cur.group.position.z)+2.3)));
+      reflOpacity=noRefl?0:.52*prox*fade*(phase==='scare'?.35:1); // v15.4 readable in the glass sheen
+      const rs=Math.min(1.05,Math.max(.75,2.5/(Math.abs(cur.group.position.z)+2.3)));
       refl.scale.set(rs,rs,1);
-      refl.position.set(cur.group.position.x*.5+.34,1.48+Math.sin(t*2.1)*.012,.36);
+      refl.position.set(cur.group.position.x*.4-.23,1.50+Math.sin(t*2.1)*.012,-.45);
     posterState=(night>=3&&(ambientPoster||(cur.poster&&cur.group.position.z>-3.2)))?1:0; // unreliable: some ghosts + one human, late
     reactive.draw(posterState);
-  }else{blob.visible=false;if(wallBlob)wallBlob.visible=false;reflOpacity=0;}
-  refl.material.opacity=reflOpacity;
+  }else{blob.visible=false;poolGlow.visible=false;if(wallBlob)wallBlob.visible=false;reflOpacity=0;}
+  refl.material.opacity=reflOpacity*(1-cctvZoom); // glass layer fades while CCTV zoomed
   if(phase==='intro'){const v=$('introVid');introT=v.currentTime||0;
     introAct=introT<4.02?1:introT<10.12?2:introT<17.20?3:4;
     if(introT>=INTRO_DUR-1.15){endIntro();} // v14.3 seamless: fade into game while last booth shot still plays, no pause/black/click
@@ -61861,7 +61944,13 @@ function frame(now){requestAnimationFrame(frame);
     if(li<0)$('introSub').style.opacity=0;
     else{const L=INTRO_LINES[li],lk=(introT-L.t0)/(L.t1-L.t0);
       $('introSub').style.opacity=(lk<.06?lk/.06:lk>.94?Math.max(0,(1-lk)/.06):1).toFixed(2);}}
-  else{
+  pools.material.opacity=.85*dipF;glassSheen.material.opacity=.18*(0.55+0.45*dipF)*(1-cctvZoom);
+  if(cctvZoom!==cctvZoomTarget){ // v15.4 CCTV zoom glide (sound fired on tap)
+    const step=dt*3.4;cctvZoom+=Math.sign(cctvZoomTarget-cctvZoom)*Math.min(step,Math.abs(cctvZoomTarget-cctvZoom));
+    const e=cctvZoom*cctvZoom*(3-2*cctvZoom),L=(a,b)=>a+(b-a)*e;
+    cctvGrp.position.set(L(CCTV_HOME.x,CCTV_ZOOM.x),L(CCTV_HOME.y,CCTV_ZOOM.y),L(CCTV_HOME.z,CCTV_ZOOM.z));
+    cctvGrp.rotation.y=L(CCTV_HOME.ry,CCTV_ZOOM.ry);cctvGrp.scale.setScalar(L(CCTV_HOME.s,CCTV_ZOOM.s));}
+  if(phase!=='intro'){
   // camera: v14.4 fixed main shot whole night (walk-in = counter); shake only on scare/angry
   camBlend=0;
   camera.position.copy(CAM_MAIN.pos);
@@ -61872,15 +61961,15 @@ function frame(now){requestAnimationFrame(frame);
   if(testCam){camera.position.set(testCam.x,testCam.y,testCam.z);camera.lookAt(testCam.lx,testCam.ly,testCam.lz);}}
   if(blackFade>0&&phase!=='scare'){blackFade=Math.max(0,blackFade-dt*1.8);$('scareBlack').style.opacity=blackFade;}
   frameNo++;
-  const cctvGhost=!!(cur&&cur.ghost&&cur.clue==='cctv'&&cur.group.visible);
+  const cctvGhost=!!(cur&&cur.ghost&&cur.group.visible); // v15.4 all ghosts absent on CCTV
   const sec=Math.floor(clockMinutes*2); // CCTV timestamp follows game clock
-  if(cctvGhost!==cctvOv.ghost||sec!==cctvOv.lastSec){cctvOv.lastSec=sec;cctvOv.draw(cctvGhost);}
+  if(cctvGhost!==cctvOv.ghost||sec!==cctvOv.lastSec||(cctvGhost&&frameNo%6===0)){cctvOv.lastSec=sec;cctvOv.draw(cctvGhost);} // ghost bars roll
   if(frameNo%3===0&&phase!=='intro'){ // CCTV ~10fps subset render; shadow pass runs on other frames
     cctvGrp.visible=false;refl.visible=false;
     if(cctvGhost)cur.group.visible=false;
     cctvGhostHidden=cctvGhost;
-    cctvScreenMat.map.offset.x=cctvGhost?rnd(-.035,.035):0;
-    renderer.toneMappingExposure=3.6;const _fogD=scene.fog.density;scene.fog.density=.016; // v14.6 CCTV contrast lift
+    cctvScreenMat.map.offset.x=cctvGhost?rnd(-.06,.06):0;
+    renderer.toneMappingExposure=4.5;const _fogD=scene.fog.density;scene.fog.density=.012; // v15.4 CCTV contrast lift
     renderer.setRenderTarget(cctvRT);renderer.render(scene,cctvCam);
     renderer.setRenderTarget(null);renderer.toneMappingExposure=0.86;scene.fog.density=_fogD;
     cctvGrp.visible=true;refl.visible=true;
