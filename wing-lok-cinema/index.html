@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>永樂戲院・完整版 v15.4 線索加強版</title>
+<title>永樂戲院・完整版 v15.5 CCTV上置版</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;background:#020101;color:#e8d9b8;
@@ -242,7 +242,7 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
       <button class="menubtn primary" id="startBtn">由第一晚開始</button>
       <button class="menubtn" id="continueBtn" style="display:none">繼續</button>
     </div>
-    <div class="credit">v15.4 線索加強版（七晚・每晚新異變・23:00–05:00）<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
+    <div class="credit">v15.5 CCTV上置版（七晚・每晚新異變・23:00–05:00）<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
   </div>
   <div class="overlay" id="endOv">
     <h1 id="endTitle">收工</h1><div class="en">END OF SHIFT</div>
@@ -60025,7 +60025,7 @@ const glassSheen=new Mesh(new PlaneGeometry(1.6,1.0),
   new MeshBasicMaterial({map:sheenTex,transparent:true,opacity:.18,blending:AdditiveBlending,depthWrite:false}));
 glassSheen.position.set(-.05,1.55,-.47);glassSheen.renderOrder=6;scene.add(glassSheen);
 /* v15.4 CCTV tap-to-zoom state (animated in frame loop) */
-const CCTV_HOME={x:.74,y:-.16,z:-2.95,ry:-.30,s:.72},CCTV_ZOOM={x:0,y:-1.74,z:-2.31,ry:0,s:1.35};
+const CCTV_HOME={x:.74,y:-.16,z:-2.95,ry:-.30,s:.72},CCTV_ZOOM={x:0,y:-.34,z:-2.55,ry:0,s:1.08};
 let cctvZoom=0,cctvZoomTarget=0;window.__cctvZoomed=false;
 window.__cctvZoom=()=>({zoom:+cctvZoom.toFixed(2),target:cctvZoomTarget});
 window.__cctvRect=()=>{const r=stage.getBoundingClientRect(),pts=[];
