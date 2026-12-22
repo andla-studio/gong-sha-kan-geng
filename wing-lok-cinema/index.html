@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>永樂戲院・完整版 v15.6 公平線索版</title>
+<title>永樂戲院・完整版 v15.7 海報修復版</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;background:#020101;color:#e8d9b8;
@@ -217,7 +217,7 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 gtag('js',new Date());gtag('config','G-Q7BVEYJQ6X',{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});
 window.__wlT0=Date.now();window.__wlNightT0=null;window.__wlSent={};
-window.__wlEv=function(name,params){try{var p=Object.assign({game:'wing_lok_cinema',game_version:'v15.6'},params||{});gtag('event',name,p);(window.__wlLog=window.__wlLog||[]).push([name,p]);}catch(e){}};
+window.__wlEv=function(name,params){try{var p=Object.assign({game:'wing_lok_cinema',game_version:'v15.7'},params||{});gtag('event',name,p);(window.__wlLog=window.__wlLog||[]).push([name,p]);}catch(e){}};
 window.__wlDur=function(){return Math.round((Date.now()-window.__wlT0)/1000);};
 setInterval(function(){if(document.visibilityState==='visible'&&window.__wlStarted)__wlEv('play_heartbeat',{duration_seconds:__wlDur(),duration_minutes:Math.round(__wlDur()/6)/10,night_number:window.__wlNight||0});},60000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&window.__wlStarted&&!window.__wlSent.end){window.__wlSent.end=1;__wlEv('play_duration',{duration_seconds:__wlDur(),duration_minutes:Math.round(__wlDur()/6)/10,night_number:window.__wlNight||0});}});
@@ -59679,7 +59679,7 @@ const REFL_TEX=[reflectionTex('rgba(150,38,28,.92)'),reflectionTex('rgba(84,94,1
    and the pupil turns out toward the player */
 const reactive={state:-1,canvas:document.createElement('canvas'),img:new Image(),ready:false,_drawnReady:false};
 reactive.canvas.width=512;reactive.canvas.height=768;
-reactive.tex=new CanvasTexture(reactive.canvas);reactive.tex.colorSpace=SRGBColorSpace;reactive.tex.anisotropy=4;
+reactive.tex=new CanvasTexture(reactive.canvas);reactive.tex.colorSpace=SRGBColorSpace;reactive.tex.anisotropy=8;
 reactive.draw=function(st){if(st===this.state&&this._drawnReady===this.ready)return;
   this.state=st;this._drawnReady=this.ready;
   const g=this.canvas.getContext('2d'),w=512,h=768;
@@ -59793,19 +59793,24 @@ const crackTex=ctex(256,384,(g,w,h)=>{g.clearRect(0,0,w,h);
  // back-wall posters beside the doors, side-wall posters for depth / CCTV view
 const posters=[['午夜場','今晚 11:45','#3a1420','#0d0508',0],['夜總會','歌舞昇平？','#2c1e08','#0d0803',2],
                ['殭屍夜','唔好回頭望','#1c1030','#07040f',3],['霧夜琴聲','邊個喺度彈琴？','#10222e','#05090e',1]];
-function imgTex(b64){const img=new Image();const t=new CanvasTexture(document.createElement('canvas'));
-  t.colorSpace=SRGBColorSpace;t.anisotropy=4;img.onload=()=>{t.image=img;t.needsUpdate=true;};
+function imgTex(b64){const img=new Image(),cv=document.createElement('canvas');cv.width=512;cv.height=768;
+  const t=new CanvasTexture(cv);t.colorSpace=SRGBColorSpace;t.anisotropy=8;
+  img.onload=()=>{cv.getContext('2d').drawImage(img,0,0,512,768);t.needsUpdate=true;};
   img.src='data:image/jpeg;base64,'+b64;return t;}
 const POSTER_TEX={bride:imgTex(POSTER_B64.bride),midnight:imgTex(POSTER_B64.midnight),
   nightclub:imgTex(POSTER_B64.nightclub),zombie:imgTex(POSTER_B64.zombie)};
-function posterBoard(x,z,rotY,p,texOverride=null,scale=1){
-  const grp=new Group();grp.position.set(x,0,z);grp.rotation.y=rotY;grp.scale.setScalar(scale);scene.add(grp);
-  {const fr=new Mesh(rboxGeo(1.1,2.78,.09,.04),M.darkWood);
-   fr.position.set(0,1.39,0);fr.castShadow=true;fr.receiveShadow=true;grp.add(fr);} // bevelled frame pillar
+function posterBoard(x,z,rotY,p,texOverride=null,scale=1,yOff=0){
+  const grp=new Group();grp.position.set(x,yOff,z);grp.rotation.y=rotY;grp.scale.setScalar(scale);scene.add(grp);
+  {const fg=rboxGeo(1.10,1.62,.07,.04);fg.translate(0,1.86,0); // frame hugs poster, no tall black pillar
+   const parts=[fg];
+   for(const lx of[-.42,.42]){const leg=rboxGeo(.09,1.10,.07,.03);leg.translate(lx,.55,-.01);parts.push(leg);}
+   const bs=rboxGeo(1.02,.08,.36,.03);bs.translate(0,.04,.04);parts.push(bs);
+   const fr=new Mesh(mergeGeometries(parts.map(g=>g.index?g.toNonIndexed():g),false),M.darkWood);
+   fr.castShadow=true;fr.receiveShadow=true;grp.add(fr);}
   const ptex=texOverride||(p&&p.isTexture?p:posterTex(p[0],p[1],p[2],p[3],p[4]));
-  const pl=new Mesh(roundedRectGeo(.94,1.5,.035),
-    new MeshStandardMaterial({map:ptex,emissive:0xffffff,emissiveMap:ptex,emissiveIntensity:.44,roughness:.42}));
-  pl.position.set(0,1.86,.045);grp.add(pl);grp.userData.plane=pl;
+  const pl=new Mesh(roundedRectGeo(1.0,1.5,.02), // exact 2:3 poster aspect, full art no crop/stretch
+    new MeshStandardMaterial({map:ptex,emissive:0xffffff,emissiveMap:ptex,emissiveIntensity:.85,roughness:.5,fog:false}));
+  pl.position.set(0,1.86,.058);grp.add(pl);grp.userData.plane=pl; // .023 in front of frame face: no occlusion/z-fight
   /* crack overlay cut for draw budget (reactive poster art carries the board) */
   return grp;}
 const reactiveBoard=posterBoard(-1.72,-6.6,.44,null,reactive.tex,.98);            // reactive 鬼新娘 (left, near)
@@ -60398,15 +60403,15 @@ const FAR_Z=GLASS_Z+(-3.72-GLASS_Z)*LOBBY_STRETCH; // -9.19
   fan.position.set(-.55,3.02,-4.9);fan.scale.setScalar(.42);
   fanShadow.position.set(-.55,.03,-4.6);fanShadow.scale.setScalar(.75);
   // poster boards along corridor (v13.1 angled stands): reactive left-mid = guest-2 event board
-  reactiveBoard.position.set(-1.00,0,-3.75);reactiveBoard.rotation.y=.34;reactiveBoard.scale.setScalar(.80);
+  reactiveBoard.position.set(-1.02,0,-4.35);reactiveBoard.rotation.y=.32;reactiveBoard.scale.setScalar(.72); // v15.7 full poster inside frame, no screen-edge crop
   reactiveBoard.userData.baseRotY=.36;reactiveBoard.userData.plane.material.map=reactive.tex;reactiveBoard.userData.plane.material.emissiveMap=reactive.tex;reactiveBoard.userData.plane.material.needsUpdate=true;
-  rightBoard=posterBoard(1.20,-5.7,-.38,POSTER_TEX.midnight,null,.85); // 午夜場 right-mid (real poster art)
-  __mergeFrames.push(posterBoard(-1.72,-7.8,.44,POSTER_TEX.nightclub,null,.88).children[0]); // 夜總會 left-far (static frame merged)
-  __mergeFrames.push(posterBoard(1.60,-8.7,-.30,POSTER_TEX.zombie,null,.86).children[0]);    // 殭屍夜 right-far, by doors
+  rightBoard=posterBoard(-.08,-8.70,0,POSTER_TEX.midnight,null,.64,.42); // below CCTV, full art visible // clear of CCTV/tool shelf // 午夜場 right-mid (real poster art)
+  __mergeFrames.push(posterBoard(-.72,-8.70,.06,POSTER_TEX.nightclub,null,.64,.42).children[0]); // 夜總會 left-far (static frame merged)
+  __mergeFrames.push(posterBoard(.50,-8.70,-.06,POSTER_TEX.zombie,null,.64,.42).children[0]);    // 殭屍夜 right-far, by doors
   // poster corner curl flap on reactive board (guest-2 event: corner lifts by itself)
   posterCurl=new Mesh(new PlaneGeometry(.30,.34,4,4),
     new MeshStandardMaterial({color:0xe6d2ac,roughness:.9,side:DoubleSide}));
-  posterCurl.position.set(.34,1.28,.075);posterCurl.rotation.set(-.25,0,-.5);
+  posterCurl.position.set(.36,1.24,.085);posterCurl.rotation.set(-.25,0,-.5);
   posterCurl.visible=false;reactiveBoard.add(posterCurl);
   // CCTV CRT right foreground, clear of guest face/carpet centre
   cctvGrp.position.set(CCTV_HOME.x,CCTV_HOME.y,CCTV_HOME.z);cctvGrp.rotation.y=CCTV_HOME.ry;cctvGrp.scale.setScalar(CCTV_HOME.s); // v15.4 bigger monitor
