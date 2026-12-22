@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>永樂戲院・完整版 v15.7 海報修復版</title>
+<title>永樂戲院・完整版 v15.8 恐怖氣氛版</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;background:#020101;color:#e8d9b8;
@@ -217,7 +217,7 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 gtag('js',new Date());gtag('config','G-Q7BVEYJQ6X',{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});
 window.__wlT0=Date.now();window.__wlNightT0=null;window.__wlSent={};
-window.__wlEv=function(name,params){try{var p=Object.assign({game:'wing_lok_cinema',game_version:'v15.7'},params||{});gtag('event',name,p);(window.__wlLog=window.__wlLog||[]).push([name,p]);}catch(e){}};
+window.__wlEv=function(name,params){try{var p=Object.assign({game:'wing_lok_cinema',game_version:'v15.8'},params||{});gtag('event',name,p);(window.__wlLog=window.__wlLog||[]).push([name,p]);}catch(e){}};
 window.__wlDur=function(){return Math.round((Date.now()-window.__wlT0)/1000);};
 setInterval(function(){if(document.visibilityState==='visible'&&window.__wlStarted)__wlEv('play_heartbeat',{duration_seconds:__wlDur(),duration_minutes:Math.round(__wlDur()/6)/10,night_number:window.__wlNight||0});},60000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&window.__wlStarted&&!window.__wlSent.end){window.__wlSent.end=1;__wlEv('play_duration',{duration_seconds:__wlDur(),duration_minutes:Math.round(__wlDur()/6)/10,night_number:window.__wlNight||0});}});
@@ -59799,6 +59799,7 @@ function imgTex(b64){const img=new Image(),cv=document.createElement('canvas');c
   img.src='data:image/jpeg;base64,'+b64;return t;}
 const POSTER_TEX={bride:imgTex(POSTER_B64.bride),midnight:imgTex(POSTER_B64.midnight),
   nightclub:imgTex(POSTER_B64.nightclub),zombie:imgTex(POSTER_B64.zombie)};
+window.__posterMats=[];
 function posterBoard(x,z,rotY,p,texOverride=null,scale=1,yOff=0){
   const grp=new Group();grp.position.set(x,yOff,z);grp.rotation.y=rotY;grp.scale.setScalar(scale);scene.add(grp);
   {const fg=rboxGeo(1.10,1.62,.07,.04);fg.translate(0,1.86,0); // frame hugs poster, no tall black pillar
@@ -59810,7 +59811,7 @@ function posterBoard(x,z,rotY,p,texOverride=null,scale=1,yOff=0){
   const ptex=texOverride||(p&&p.isTexture?p:posterTex(p[0],p[1],p[2],p[3],p[4]));
   const pl=new Mesh(roundedRectGeo(1.0,1.5,.02), // exact 2:3 poster aspect, full art no crop/stretch
     new MeshStandardMaterial({map:ptex,emissive:0xffffff,emissiveMap:ptex,emissiveIntensity:.85,roughness:.5,fog:false}));
-  pl.position.set(0,1.86,.058);grp.add(pl);grp.userData.plane=pl; // .023 in front of frame face: no occlusion/z-fight
+  pl.position.set(0,1.86,.058);grp.add(pl);grp.userData.plane=pl;window.__posterMats.push(pl.material); // .023 in front of frame face: no occlusion/z-fight
   /* crack overlay cut for draw budget (reactive poster art carries the board) */
   return grp;}
 const reactiveBoard=posterBoard(-1.72,-6.6,.44,null,reactive.tex,.98);            // reactive 鬼新娘 (left, near)
@@ -60017,6 +60018,17 @@ cctvOv.draw(false);
 const cctvOvMesh=new Mesh(new PlaneGeometry(.98,.735),
   new MeshBasicMaterial({map:cctvOv.tex,transparent:true,depthWrite:false,toneMapped:false}));
 cctvOvMesh.position.set(0,2.44,.238);cctvGrp.add(cctvOvMesh);
+const cctvGhostMesh=new Mesh(new PlaneGeometry(.98,.735), // v15.8 CCTV delay ghosting (ghost/between only, human feed stays clear)
+  new MeshBasicMaterial({map:cctvRT.texture,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+cctvGhostMesh.position.set(.018,2.452,.234);cctvGrp.add(cctvGhostMesh);
+const handTex=ctex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h); // fogged handprint on booth glass
+  const fog=(x,y,r,a)=>{const gr=g.createRadialGradient(x,y,2,x,y,r);gr.addColorStop(0,'rgba(220,228,230,'+a+')');gr.addColorStop(1,'rgba(220,228,230,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
+  fog(128,150,62,.55);for(let i=0;i<5;i++)fog(78+i*25,72-Math.abs(i-2)*10,17,.6);fog(58,132,20,.45);});
+const handMesh=new Mesh(new PlaneGeometry(.62,.62),
+  new MeshBasicMaterial({map:handTex,transparent:true,opacity:0,depthWrite:false}));
+handMesh.position.set(-.52,1.62,-.44);handMesh.renderOrder=7;scene.add(handMesh);
+window.__horrorFx={posterFlicker:0,corridorOff:0,neonCharOff:0,cctvGhost:0,hand:0,log:[]};
+window.__horrorLog=window.__horrorFx.log;
 /* CCTV knob/LED cut for draw budget (REC dot lives in the screen overlay) */
 /* ---------- v12 shadow blob + glass reflection ---------- */
 const blob=new Mesh(new PlaneGeometry(1.3,3.2), // v15.4 long human silhouette shadow on the carpet
@@ -60096,8 +60108,8 @@ const AU={ctx:null,master:null,ambGain:null,
   buzz.connect(bf).connect(bg).connect(this.ambGain);buzz.start();this._buzzGain=bg;
   // rain outside the doors: highpassed noise, slow swell
   const rain=c.createBufferSource();rain.buffer=this.noiseBuf();rain.loop=true;rain.playbackRate.value=.7;
-  const rf=c.createBiquadFilter();rf.type='highpass';rf.frequency.value=1400;
-  const rg=c.createGain();rg.gain.value=.009;
+  const rf=c.createBiquadFilter();rf.type='lowpass';rf.frequency.value=620; // v15.8 rain heard through walls/doors
+  const rg=c.createGain();rg.gain.value=.016;
   rain.connect(rf).connect(rg).connect(this.ambGain);rain.start();this._rainGain=rg;
   const rlfo=c.createOscillator();rlfo.frequency.value=.07;const rlg=c.createGain();rlg.gain.value=.002;
   rlfo.connect(rlg).connect(rg.gain);rlfo.start();
@@ -60106,12 +60118,19 @@ const AU={ctx:null,master:null,ambGain:null,
     const mo=c.createOscillator();mo.type='sine';mo.frequency.value=fq;
     const mg=c.createGain();mg.gain.value=gv;mo.connect(mg).connect(this.ambGain);mo.start();}
   const proj=c.createBufferSource();proj.buffer=this.noiseBuf();proj.loop=true;proj.playbackRate.value=1.4;
-  const pf=c.createBiquadFilter();pf.type='bandpass';pf.frequency.value=2100;pf.Q.value=2.6;
+  const pf=c.createBiquadFilter();pf.type='bandpass';pf.frequency.value=1750;pf.Q.value=4.2; // v15.8 projector click rhythm
   const pg=c.createGain();pg.gain.value=.009;
   proj.connect(pf).connect(pg).connect(this.ambGain);proj.start();this._projGain=pg;
   const plfo=c.createOscillator();plfo.type='square';plfo.frequency.value=10;
   const plg=c.createGain();plg.gain.value=.007;plfo.connect(plg).connect(pg.gain);plfo.start();
-  // occasional seat creak from the dark auditorium
+   // v15.8 adaptive music, 3 layers, follows NIGHT only (never guest identity):
+   // 1) low drone = room pressure
+   this._droneGain=c.createGain();this._droneGain.gain.value=.006;this._droneGain.connect(this.ambGain);
+   for(const fq of [41,55.3]){const o=c.createOscillator();o.type='sine';o.frequency.value=fq;o.connect(this._droneGain);o.start();}
+   // 2) occasional detuned piano note + 3) muffled old Cantonese film murmur from auditorium
+   const pianoLoop=()=>{this._pianoTimer=setTimeout(()=>{this.pianoNote();pianoLoop();},(this._night>=5?14000:22000)+Math.random()*20000);};pianoLoop();
+   const filmLoop=()=>{this._filmTimer=setTimeout(()=>{this.filmMurmur();filmLoop();},16000+Math.random()*24000);};filmLoop();
+   // occasional seat creak from the dark auditorium
   const creakLoop=()=>{this._creakTimer=setTimeout(()=>{this.creak();creakLoop();},26000+Math.random()*30000);};
   creakLoop();
   // ceiling fan whoosh: bandpassed noise breathing at blade rate
@@ -60132,7 +60151,28 @@ const AU={ctx:null,master:null,ambGain:null,
   const ramp=(g,v)=>{if(g)g.gain.linearRampToValueAtTime(v,t+.8);};
   ramp(this._projGain,on?.010:.009);ramp(this._rainGain,on?.010:.009);
   ramp(this._streetGain,on?.002:.002);ramp(this._buzzGain,on?.0012:.0012);},
- creak(){if(!this.ctx)return;const c=this.ctx,t=c.currentTime;
+  setNight(n){this._night=n;if(!this.ctx)return;const t=this.ctx.currentTime;
+   if(this._droneGain)this._droneGain.gain.linearRampToValueAtTime(.004+n*.0016,t+2); // later nights, more pressure
+   window.__musicNight=n;},
+  hush(dur=.6,depth=.08){if(!this.ctx||!this.ambGain)return;const t=this.ctx.currentTime,g=this.ambGain.gain,base=(typeof bgVol==='undefined'?.7:bgVol);
+   g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(base*depth,t+.06);
+   g.setValueAtTime(base*depth,t+Math.max(.07,dur));g.linearRampToValueAtTime(base,t+dur+.45);
+   (window.__hushLog=window.__hushLog||[]).push({dur:+dur.toFixed(2),depth});},
+  speechDuck(){this.hush(2.6,.45);}, // guest speaks: bed drops under the line
+  pianoNote(){if(!this.ctx)return;const c=this.ctx,t=c.currentTime;
+   const base=[220,261.6,311.1,349.2][Math.floor(Math.random()*4)]*(Math.random()<.5?.5:1);
+   for(const [mul,gv] of [[1,.05],[2.01,.018],[2.99,.007]]){const o=c.createOscillator();o.type='triangle';
+    o.frequency.value=base*mul*1.006; // slightly detuned, old piano in empty hall
+    const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gv,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t+3.4);o.connect(g).connect(this.ambGain);o.start(t);o.stop(t+3.5);}},
+  filmMurmur(){if(!this.ctx)return;const c=this.ctx;let t=c.currentTime+.05; // muffled syllable-like old film dialogue, unintelligible
+   const n=3+Math.floor(Math.random()*4);
+   for(let i=0;i<n;i++){const o=c.createOscillator();o.type='sawtooth';const f0=95+Math.random()*70;
+    o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f0*(0.85+Math.random()*.4),t+.16);
+    const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=480+Math.random()*260;bp.Q.value=2.4;
+    const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.012,t+.04);
+    g.gain.linearRampToValueAtTime(0,t+.19);o.connect(bp).connect(g).connect(this.ambGain);o.start(t);o.stop(t+.22);t+=.21+Math.random()*.14;}},
+  creak(){if(!this.ctx)return;const c=this.ctx,t=c.currentTime;
   const o=c.createOscillator();o.type='sawtooth';
   o.frequency.setValueAtTime(140+Math.random()*60,t);
   o.frequency.exponentialRampToValueAtTime(88,t+.32);
@@ -60192,7 +60232,7 @@ const AU={ctx:null,master:null,ambGain:null,
  step(vol,ghost=false){window.__stepLog.push({ghost,vol:+vol.toFixed(3)});
   if(!this.ctx)return;const c=this.ctx,t=c.currentTime;
   const one=(at,v,fq)=>{const s=c.createBufferSource();s.buffer=this.noiseBuf();s.playbackRate.value=rnd(.7,.9);
-    const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=fq;
+    const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=fq*(0.45+Math.min(1,vol*3)); // v15.8 far steps muffled, near steps clear
     const g=c.createGain();g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+.16);
     s.connect(f).connect(g).connect(this.master);s.start(at,rnd(0,1.5));s.stop(at+.2);};
   if(ghost){one(t+.17,vol*.4,520);one(t+.35,vol*.32,460);} // no step of its own: an extra pair behind
@@ -60224,7 +60264,14 @@ const AU={ctx:null,master:null,ambGain:null,
     s.frequency.setValueAtTime(fr,t);s.frequency.linearRampToValueAtTime(fr*.94,t+1.3);
     const sg=c.createGain();sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(.016,t+.3);
     sg.gain.linearRampToValueAtTime(0,t+1.45);s.connect(sg).connect(this.master);s.start(t);s.stop(t+1.5);});},
- scare(delay=.28){if(!this.ctx)return;const c=this.ctx,t=c.currentTime,hit=t+delay;
+scare(delay=.28){const variant=(this._scareVar=((this._scareVar||0)+1)%3);window.__scareVariant=variant;
+   (window.__scareLog=window.__scareLog||[]).push({variant,delay});
+   if(!this.ctx)return;const c=this.ctx,t=c.currentTime,hit=t+delay;
+   // v15.8 premonition during the silence: breath swell / reverse-riser, variant-coloured
+   {const o=c.createOscillator();o.type=variant===1?'triangle':'sine';
+    o.frequency.setValueAtTime(variant===2?620:180,t);o.frequency.exponentialRampToValueAtTime(variant===2?90:520,hit);
+    const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,hit-.02);g.gain.linearRampToValueAtTime(0,hit+.03);
+    o.connect(g).connect(this.master);o.start(t);o.stop(hit+.05);}
   /* v14.4: burst of silence first (ambience ducked to near-zero), then every
      layer attacks on the SAME frame the scare image pops; gains peak ~0.12s
      after hit, matching the image scale-up, then decay into silence. */
@@ -60243,13 +60290,13 @@ const AU={ctx:null,master:null,ambGain:null,
   const bus=c.createGain();bus.gain.value=1;bus.connect(shaper);bus.connect(verb);
   // scream: detuned saw cluster, formant bandpass sweep, tearing pitch fall
   const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.15;
-  bp.frequency.setValueAtTime(850,hit);bp.frequency.exponentialRampToValueAtTime(2500,hit+.13);
+  bp.frequency.setValueAtTime([850,640,1050][variant],hit);bp.frequency.exponentialRampToValueAtTime([2500,1900,3200][variant],hit+.13);
   bp.frequency.exponentialRampToValueAtTime(650,hit+.95);
   const sg=c.createGain();sg.gain.setValueAtTime(0,hit);
   sg.gain.linearRampToValueAtTime(.62,hit+.11);sg.gain.setValueAtTime(.55,hit+.34);
   sg.gain.exponentialRampToValueAtTime(.001,hit+1.12);
   bp.connect(sg).connect(bus);
-  [[659,1],[698,.8],[988,.55],[1319,.38]].forEach(([fr,gv])=>{
+  [[659,1],[698,.8],[988,.55],[1319,.38]].map(([f,g])=>[f*[1,.89,1.12][variant],g]).forEach(([fr,gv])=>{
     const o=c.createOscillator();o.type='sawtooth';
     o.frequency.setValueAtTime(fr*.82,hit);o.frequency.exponentialRampToValueAtTime(fr*1.62,hit+.13);
     o.frequency.exponentialRampToValueAtTime(fr*.48,hit+1.02);
@@ -60264,7 +60311,7 @@ const AU={ctx:null,master:null,ambGain:null,
   ns.connect(nf).connect(ng).connect(bus);ns.start(hit,Math.random());ns.stop(hit+.9);
   // low-frequency impact, peak aligned with image scale peak
   const boom=c.createOscillator();boom.type='sine';
-  boom.frequency.setValueAtTime(118,hit);boom.frequency.exponentialRampToValueAtTime(26,hit+.75);
+  boom.frequency.setValueAtTime([118,96,138][variant],hit);boom.frequency.exponentialRampToValueAtTime(26,hit+.75);
   const bg=c.createGain();bg.gain.setValueAtTime(.95,hit);
   bg.gain.exponentialRampToValueAtTime(.001,hit+1.05);
   boom.connect(bg).connect(this.master);boom.start(hit);boom.stop(hit+1.1);
@@ -61576,8 +61623,12 @@ function spawnGuest(i){guestIdx=i;const slot=nightSlots()[i];cur=guests[slot[0]]
   reactive.draw(0);posterState=0;resetAmbient();lightDip=0; // v15.6 fair: clear prior guest's ambient state
   cur.auxGlitch=cur.ghost; // v15.6 every ghost: personal anomaly (N1 rule), variant rotates eyes/mouth/body
   phase='walkin';phaseT=0;glitchT=-1;setTickets(false);setSub('','');
+  if(night===1&&cur.ghost)triggerGlitch(false,null,true,0); // N1: eyes/mouth/head anomaly visible whole walk-in + counter
   updateHUD();tlog('spawn '+i+' ghost='+cur.ghost);}
-function arriveCounter(){phase='counter';phaseT=0;
+let arriveDur=.9;
+function beginArrive(){phase='arrive';phaseT=0;arriveDur=TEST?.25:rnd(.8,1.5);setTickets(false);setSub('','');
+  AU.hush(arriveDur,.06);tlog('arrive silence '+arriveDur.toFixed(2));} // last footstep stops, silence, then speaks
+function arriveCounter(){phase='counter';phaseT=0;AU.speechDuck();
   playAction(cur,'listen',cur.ghost?.42:.8,.45);
   cur.actions.listen.time=cur.ghost?6.0:2.0;
   setSub(cur.name,cur.lineNow||cur.line);setTickets(true);
@@ -61586,11 +61637,13 @@ function arriveCounter(){phase='counter';phaseT=0;
 window.__glitchLog=[];let glitchVariant='body',glitchCycle=0;
 const GLITCH_VARIANTS=['eyes','mouth','body'];
 function triggerGlitch(big=false,forceVariant=null,noDuck=false,warn=.35){if(glitchT!==-1||!cur)return; // -warn..0 warning, >=0 active
-  glitchT=-warn;glitchBig=big; // 0.35s warning: lights dip + sound hushes, then it hits
+  glitchT=-warn;glitchBig=big;glitchDur=big?1.5:GLITCH_DUR[night-1];
   glitchVariant=forceVariant||GLITCH_VARIANTS[glitchCycle++%3];
   window.__glitchLog.push({guest:guestIdx,name:cur.name,variant:glitchVariant,big});
-  if(AU.duck&&!noDuck)AU.duck();tlog('glitch warn '+glitchVariant+' guest='+guestIdx);}
-let glitchBig=false;
+  /* v15.8 Anders: anomaly keeps normal background sound, no music dip, no screen light change */
+  tlog('glitch warn '+glitchVariant+' guest='+guestIdx);}
+let glitchBig=false,glitchDur=1.5;
+const GLITCH_DUR=[999,4.5,3.2,2.2,1.8,1.4,1.2]; // N1 sustained whole visit, later nights shorter flashes = harder
 function resetGlitchPose(g){for(const n of['AK_21_EyeWideLeft','AK_22_EyeWideRight','AK_25_JawOpen',
   'AK_46_MouthStretchLeft','AK_47_MouthStretchRight','AK_01_BrowDownLeft','AK_02_BrowDownRight',
   'AA_VI_10_aa','AK_34_MouthLowerDownLeft','AK_35_MouthLowerDownRight','AK_48_MouthUpperUpLeft',
@@ -61631,8 +61684,7 @@ function applyGlitch(g,e,t){ // e: 0..1 envelope, ~1.5s; variant: eyes|mouth|bod
   if(clL){_e.set(0,0,.38*e*vB);clL.quaternion.multiply(_q.setFromEuler(_e));}
   if(clR){_e.set(0,0,-.3*e*vB);clR.quaternion.multiply(_q.setFromEuler(_e));}
   g.group.scale.set(g.sx*(1-.04*e*vB),g.sy*(1+.1*e*vB),g.sz);
-  lightDip=Math.max(lightDip,e*.82);
-  ghostLight.intensity=e*2.2;
+  /* v15.8 Anders: anomaly does NOT change screen light; music hush only, dark scene stays consistent */
 }
 function applyFacePose(g,amt){ // counter-pitch neck+head so the face meets the camera (no IK)
   const head=g.bones['Bip01_Head'],neck=g.bones['Bip01_Neck'];
@@ -61648,11 +61700,16 @@ function clearBoneDistort(g){for(const n of['Bip01_Head','Bip01_Neck','Bip01_Spi
   if(g.bones[n])g.bones[n].scale.set(1,1,1);
   g.group.scale.set(g.sx,g.sy,g.sz);ghostLight.intensity=0;setGlitchFace(g,null,0);}
 
+let pendingJudge=null;
 function judge(isRed){if(phase!=='counter'||!cur)return;
   cctvZoomTarget=0;window.__cctvZoomed=false;cctvOv.draw(cctvOv.ghost);
   setTickets(false);AU.tear();AU.ticket();
   const ok=isRed!==cur.ghost;__wlEv(ok?'ticket_correct':'ticket_wrong',{night_number:night,guest_is_ghost:cur.ghost?1:0});
-  tlog('judge guest='+guestIdx+' red='+isRed+' ok='+ok);
+  const delay=TEST?.45:rnd(.35,.7);pendingJudge={isRed,ok,delay};phase='judgePause';phaseT=0;
+  AU.hush(delay,.05);setSub('','');tlog('judge silence '+delay.toFixed(2)+' guest='+guestIdx+' ok='+ok);
+  window.__judgeSilence=delay;}
+function applyJudge(){if(!pendingJudge||!cur)return;const{isRed,ok}=pendingJudge;pendingJudge=null;
+  tlog('judge result guest='+guestIdx+' red='+isRed+' ok='+ok);
   if(ok){correctCount++;phase='leave';phaseT=0;
     setSub(cur.name,cur.ghost?'……多謝……':'唔該晒。');
     playAction(cur,'walk',(cur.walkSp||1.2)*1.25/(WALK_CYCLE_DIST/WALK_DUR),.3);
@@ -61715,7 +61772,7 @@ function revealEnding(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>eo.style.opacity=1));
   __wlEv('ending_reached',{night_number:night,correct_count:correctCount,hearts_left:hearts,night_duration_seconds:window.__wlNightT0?Math.round((Date.now()-window.__wlNightT0)/1000):0,duration_seconds:__wlDur()});tlog('ending revealed night='+night+' correct='+correctCount+' hearts='+hearts+' clock='+fmtClock(clockMinutes));}
 function resetGame(){startNight(night,false);}
-function startNight(n,showCard=true){night=Math.min(7,Math.max(1,n));window.__wlNight=night;window.__wlNightT0=Date.now();__wlEv('night_reached',{night_number:night});finalChoice=null;
+function startNight(n,showCard=true){night=Math.min(7,Math.max(1,n));AU.setNight(night);window.__horrorFx.hand=0;window.__wlNight=night;window.__wlNightT0=Date.now();__wlEv('night_reached',{night_number:night});finalChoice=null;
   cctvZoom=0;cctvZoomTarget=0;window.__cctvZoomed=false;
   cctvGrp.position.set(CCTV_HOME.x,CCTV_HOME.y,CCTV_HOME.z);cctvGrp.rotation.y=CCTV_HOME.ry;cctvGrp.scale.setScalar(CCTV_HOME.s);
   curSlots=NIGHT_SLOTS[night-1].map(x=>[...x]);NIGHT_GUESTS=nightSlots().length;SEG_MIN=NIGHT_MINUTES/NIGHT_GUESTS;
@@ -61933,7 +61990,7 @@ document.querySelectorAll('.menubtn,.bigbtn,#skipBtn').forEach(el=>
 $('pauseBtn').addEventListener('click',()=>{AU.init();AU.resume();setPaused(true);});
 /* v15.4 tap the CCTV monitor to zoom in, tap again (anywhere on scene) to shrink back */
 stage.addEventListener('pointerdown',e=>{
-  if(!started||paused||!['walkin','counter','leave','angry'].includes(phase))return;
+  if(!started||paused||!['walkin','counter','arrive','judgePause','leave','angry'].includes(phase))return;
   if(e.target.closest('button,input,.overlay'))return;
   const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,rect=window.__cctvRect(),pad=20;
   const hit=x>=rect.x0-pad&&x<=rect.x1+pad&&y>=rect.y0-pad&&y<=rect.y1+pad;
@@ -62144,12 +62201,12 @@ function frame(now){requestAnimationFrame(frame);
        of stalling. Before judging the target holds a 2-min reserve (creeping
        to segment-end-0.6 on a long observe), so 05:00 can never arrive before
        guest 8 is judged. Spawn never snaps the clock. */
-    const judged=(phase==='leave'||phase==='scare'||phase==='angry'||phase==='between');
+    const judged=(phase==='leave'||phase==='scare'||phase==='angry'||phase==='between'||phase==='judgePause');
     const segEnd=Math.min(NIGHT_MINUTES,(guestIdx+1)*SEG_MIN);
     const target=judged?segEnd:segEnd-2;
     let remain;
     if(phase==='walkin')remain=Math.max(0,(COUNTER_Z-cur.group.position.z)/Math.max(.4,cur.walkSp||1.2))+3.0;
-    else if(phase==='counter')remain=Math.max(1.4,4.5-phaseT);
+    else if(phase==='counter'||phase==='arrive'||phase==='judgePause')remain=Math.max(1.4,4.5-phaseT);
     else if(phase==='leave')remain=Math.max(.5,4.2-phaseT)+(TEST?.25:1);
     else if(phase==='scare')remain=Math.max(.4,1.68-phaseT)+(TEST?.25:1);
     else remain=Math.max(.15,(TEST?.25:1)-phaseT); // between
@@ -62168,17 +62225,29 @@ function frame(now){requestAnimationFrame(frame);
   // neon flicker + occasional lobby light dip
   const nf=((Math.sin(t*47)>-.92&&Math.random()>.012*neonAmp)?1:rnd(.25,.6))*neonDim;
   neonMat.opacity=nf;neonLight.intensity=LIGHTS_BASE.neon*nf*(1-lightDip*.7);
-  const ghostNear=!!(cur&&cur.ghost&&cur.poster&&cur.group.visible&&cur.group.position.z>-3.2); // lights react only sometimes
-  const charDrop=((ghostNear&&night>=6)?.16:.045)*neonAmp;
-  neonCharMat.opacity=(Math.random()<charDrop)?rnd(.05,.3):1;
-  if(ghostNear&&night>=6&&Math.random()<.05)lightDip=Math.max(lightDip,rnd(.35,.6));
+  const ghostNear=!!(cur&&cur.ghost&&cur.poster&&cur.group.visible&&cur.group.position.z>-3.2);
+  /* v15.8 C light pack, local only, fairness: effects run between guests or for
+     N6 ghosts; a human at the counter sees a completely normal scene. */
+  const fx=window.__horrorFx,fxAllowed=(phase==='between'&&night>=3)||ghostNear;
+  if(fxAllowed&&Math.random()<dt*.55){const kind=['poster','corridor','neonchar','hand'][Math.floor(Math.random()*4)];
+    if(kind==='poster')fx.posterFlicker=.55;else if(kind==='corridor')fx.corridorOff=.4;
+    else if(kind==='neonchar')fx.neonCharOff=rnd(.6,1.2);else fx.hand=Math.min(.85,fx.hand+.5);
+    fx.log.push({kind,night,phase});tlog('horrorFx '+kind);}
+  fx.posterFlicker=Math.max(0,fx.posterFlicker-dt);fx.corridorOff=Math.max(0,fx.corridorOff-dt);
+  fx.neonCharOff=Math.max(0,fx.neonCharOff-dt);
+  if(phase==='walkin'||phase==='counter')fx.hand=Math.max(0,fx.hand-dt*.25); // handprint fades before judgement
+  const posterF=fx.posterFlicker>0?(Math.random()<.5?.18:.95):1;
+  for(const m of window.__posterMats)m.emissiveIntensity=.85*posterF;
+  neonCharMat.opacity=fx.neonCharOff>0?0:1; // one neon character dies, rest stay lit
+  handMesh.material.opacity=fx.hand*.8;
   sheen.material.opacity=.05*nf;if(window.__neonGlow)window.__neonGlow.material.opacity=.5*nf;
   if(AU._buzzGain)AU._buzzGain.gain.value=.004+.005*nf;
   flickerT-=dt;
   if(flickerT<0){flickerT=rnd(2.5,7)*(night>=6?.45:1);if(phase==='counter'&&cur&&cur.ghost&&night>=6&&Math.random()<.9)lightDip=Math.max(lightDip,.8);} // v15.6 light flicker only after N6 rule
   lightDip=Math.max(0,lightDip-dt*1.4);
   const dipF=1-lightDip*.78;
-  key.intensity=LIGHTS_BASE.key*dipF;lobbyLight.intensity=LIGHTS_BASE.lobby*dipF*(nf*.4+.6);
+  const corrF=window.__horrorFx.corridorOff>0?.04:1; // corridor light dies .4s, booth stays
+  key.intensity=LIGHTS_BASE.key*dipF*corrF;lobbyLight.intensity=LIGHTS_BASE.lobby*dipF*(nf*.4+.6)*corrF;
   boothLamp.intensity=LIGHTS_BASE.booth*(1-lightDip*.45);
   faceLight.intensity=FACE_LIGHT_BASE*(1-lightDip*.28)*(phase==='scare'?.55:1);
   lampBulbs.forEach((b,i)=>b.material.color.setScalar(0).offsetHSL(.09,.75,.30*dipF+.04));
@@ -62189,7 +62258,9 @@ function frame(now){requestAnimationFrame(frame);
       if(cur.bones[bn]&&cur.restLocal[bn])cur.bones[bn].quaternion.copy(cur.restLocal[bn]);
     updateExtras(cur);
     if(cur.hunch&&(phase==='walkin'||phase==='counter')){for(const bn of['Bip01_Spine1','Bip01_Spine2']){const b=cur.bones[bn];if(b){_e.set(0,0,cur.hunch/2);b.quaternion.multiply(_q.setFromEuler(_e));}}}
-    if(phase==='walkin'){
+    if(phase==='arrive'){if(phaseT>=arriveDur)arriveCounter();}
+    else if(phase==='judgePause'){if(phaseT>=(pendingJudge?pendingJudge.delay:.5))applyJudge();}
+    else if(phase==='walkin'){
       const sp=cur.walkSp||1.2;
       cur.group.position.z+=sp*gdt;
       cur.group.position.x+=(0-cur.group.position.x)*Math.min(1,gdt*1.1);
@@ -62198,9 +62269,9 @@ function frame(now){requestAnimationFrame(frame);
         const d=Math.max(1,2.05-cur.group.position.z);
         AU.step(Math.min(.3,4.5/(d*d*.35+2)),cur.ghost&&night>=5&&(cur.clue==='refl'||cur.clue==='shadow'));} // footstep clue from N5
       stepPhase=ph;
-      if(cur.group.position.z>=COUNTER_Z){cur.group.position.z=COUNTER_Z;arriveCounter();}
+      if(cur.group.position.z>=COUNTER_Z){cur.group.position.z=COUNTER_Z;beginArrive();}
     }else if(phase==='counter'){
-      if(cur.ghost&&glitchT<0&&now>nextGlitchAt&&(cur.clue==='eyes'||cur.auxGlitch))triggerGlitch(false);
+      if(cur.ghost&&glitchT<0&&now>nextGlitchAt&&(cur.clue==='eyes'||cur.auxGlitch))triggerGlitch(false,null,true,.12);
       // subtle speech jaw for humans while subtitle shows
       if(!cur.ghost&&phaseT<3.2)cur.morph('AK_25_JawOpen',.16+.13*Math.sin(t*9)*Math.sin(t*2.3));
       else if(glitchT<0)cur.morph('AK_25_JawOpen',0);
@@ -62235,17 +62306,17 @@ function frame(now){requestAnimationFrame(frame);
       else{nextOrEnd();}
     }
     // glitch envelope: 0.35s warn (dip+hush) then 1.5s plateau
-    if(glitchT>=-0.35&&glitchT<0&&cur){glitchT+=gdt;lightDip=Math.max(lightDip,.8);
-      if(glitchT>=0){if(glitchVariant!=='scare')AU.glitch();tlog('glitch hit '+glitchVariant);}}
-    else if(glitchT>=0&&cur){glitchT+=gdt;const p=glitchT/1.5;window.__glitchE=p<.14?p/.14:p>.78?Math.max(0,(1-p)/.22):1;
-      const e=p<.14?p/.14:p>.78?Math.max(0,(1-p)/.22):1;
+    if(glitchT>=-0.35&&glitchT<0&&cur){glitchT+=gdt;/* no light dip on anomaly */
+      if(glitchT>=0){tlog('glitch hit '+glitchVariant);}} // normal background sound, no dip/sting on anomaly
+    else if(glitchT>=0&&cur){glitchT+=gdt;const p=glitchT/glitchDur;
+      const e=glitchDur>10?Math.min(1,glitchT/.5):(p<.14?p/.14:p>.78?Math.max(0,(1-p)/.22):1);window.__glitchE=e;
       applyGlitch(cur,e,t);
       if(p>=1){glitchT=-1;window.__glitchE=0;resetGlitchPose(cur);clearBoneDistort(cur);
         nextGlitchAt=now+(TEST?900:rnd(3200,5600));tlog('glitch end');}}
     if(phase==='walkin'){cur.group.rotation.y=0;
       const prox=Math.min(1,Math.max(0,(cur.group.position.z-SPAWN_Z)/(COUNTER_Z-SPAWN_Z)));
       applyFacePose(cur,.55+.45*prox);}
-    else if(phase==='counter'){cur.group.rotation.y=0;applyFacePose(cur,1);}
+    else if(phase==='counter'||phase==='arrive'||phase==='judgePause'){cur.group.rotation.y=0;applyFacePose(cur,1);}
     else if(phase==='scare'||phase==='angry')
       applyFacePose(cur,Math.min(1,phaseT/(phase==='scare'?.3:.7)));
     if(phase==='counter'||phase==='scare'||phase==='angry'||glitchT>=-0.35)updateExtras(cur); // re-anchor after distort/pose
@@ -62298,7 +62369,9 @@ function frame(now){requestAnimationFrame(frame);
   if(testCam){camera.position.set(testCam.x,testCam.y,testCam.z);camera.lookAt(testCam.lx,testCam.ly,testCam.lz);}}
   if(blackFade>0&&phase!=='scare'){blackFade=Math.max(0,blackFade-dt*1.8);$('scareBlack').style.opacity=blackFade;}
   frameNo++;
-  const cctvGhost=!!(cur&&cur.ghost&&night>=3&&cur.group.visible); // v15.6 fair gate: CCTV clue only from N3 (rule 四), before that ghosts appear normally
+  const cctvGhost=!!(cur&&cur.ghost&&night>=3&&cur.group.visible);
+  window.__horrorFx.cctvGhost=(cctvGhost||(phase==='between'&&night>=3))?.22:0;
+  cctvGhostMesh.material.opacity=window.__horrorFx.cctvGhost; // delay afterimage; human feed clear // v15.6 fair gate: CCTV clue only from N3 (rule 四), before that ghosts appear normally
   const sec=Math.floor(clockMinutes*2); // CCTV timestamp follows game clock
   if(cctvGhost!==cctvOv.ghost||sec!==cctvOv.lastSec||(cctvGhost&&frameNo%6===0)){cctvOv.lastSec=sec;cctvOv.draw(cctvGhost);} // ghost bars roll
   if(frameNo%3===0&&phase!=='intro'){ // CCTV ~10fps subset render; shadow pass runs on other frames
