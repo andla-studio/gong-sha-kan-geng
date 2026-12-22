@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>永樂戲院・完整版 v15.2 全屏版</title>
+<title>永樂戲院・完整版 v15.3 規矩紙版</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;background:#020101;color:#e8d9b8;
@@ -50,9 +50,97 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .overlay h1{margin:0;font-size:clamp(24px,7.5vw,38px);letter-spacing:.22em;text-indent:.22em;color:#f3dfa9;
  text-shadow:0 0 26px rgba(255,90,40,.55),0 0 70px rgba(255,40,20,.35)}
 .overlay .en{letter-spacing:.55em;text-indent:.55em;color:rgba(156,127,76,.9);font-size:clamp(9px,2.4vw,11px);margin:7px 0 16px}
-.rules{text-align:left;font-size:clamp(11.5px,3.3vw,14px);line-height:1.85;color:rgba(217,198,154,.94);
- border:1px solid rgba(217,198,154,.26);padding:11px 16px;background:rgba(20,12,6,.48);max-width:88%;backdrop-filter:blur(3px)}
-.rules b{color:#f0dfae}.rules .r{color:#e0705c}.rules .k{color:#9d968a}
+/* v15.3 同一張舊規矩紙(照Anders批准預覽圖CSS重現):每晚重現同一張,逐晚加一行紅筆;
+   傾斜/圖釘/膠紙/茶漬位置每晚固定,夜數越深越黃越多痕;紙高固定,行數多時字自動收細 */
+.rules{--stain:.14;--fold:.18;
+ position:relative;text-align:left;font-size:clamp(13px,3.7vw,15px);line-height:1.92;color:#33240f;
+ font-family:"Kaiti TC","STKaiti","DFKai-SB","KaiTi","Noto Serif TC",serif;
+ padding:30px 24px 22px;width:min(90%,362px);max-width:92%;
+ min-height:min(48dvh,442px);max-height:62dvh;transform:rotate(-1deg);
+ filter:drop-shadow(0 16px 24px rgba(0,0,0,.82)) drop-shadow(0 3px 7px rgba(0,0,0,.65))}
+.rules.n2{--stain:.20;--fold:.24}
+.rules.n3{--stain:.26;--fold:.30}
+.rules.n4{--stain:.32;--fold:.36;font-size:clamp(12.5px,3.5vw,14px);line-height:1.8}
+.rules.n5{--stain:.38;--fold:.42;font-size:clamp(12.5px,3.5vw,14px);line-height:1.76}
+.rules.n6{--stain:.44;--fold:.48;font-size:clamp(12px,3.3vw,13.5px);line-height:1.68;padding-top:26px}
+.rules.n7{--stain:.50;--fold:.54;font-size:clamp(12px,3.3vw,13.5px);line-height:1.64;padding-top:24px;padding-bottom:18px}
+@media (max-height:720px){.rules{overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .rules::-webkit-scrollbar{display:none}}
+.rules::before{content:"";position:absolute;inset:0;z-index:-1;background-color:#d8bc84;
+ clip-path:polygon(1.4% .8%,16% 0,41% .6%,66% .1%,87% .8%,99.2% 2%,100% 20%,99.3% 46%,100% 70%,99.1% 95%,95% 99.3%,73% 100%,52% 99.2%,29% 100%,8% 99.1%,.7% 97.2%,0 73%,.8% 48%,0 25%,.6% 4.5%);
+ background:
+  radial-gradient(ellipse 92% 54% at 52% 10%,rgba(255,226,158,.66),rgba(255,214,140,.18) 48%,transparent 70%),
+  radial-gradient(circle at 85% 14%,rgba(122,76,22,calc(var(--stain)*.38)) 0 25px,rgba(104,58,14,calc(var(--stain)*1.9)) 27px,rgba(104,58,14,calc(var(--stain)*.9)) 30px,transparent 34px),
+  radial-gradient(ellipse 58% 36% at 2% 98%,rgba(96,54,12,calc(var(--stain)*1.7)),transparent 72%),radial-gradient(ellipse 26px 17px at 14% 84%,rgba(96,54,12,calc(var(--stain)*.85)),transparent 72%),radial-gradient(ellipse 20px 13px at 90% 66%,rgba(96,54,12,calc(var(--stain)*.75)),transparent 72%),radial-gradient(ellipse 16px 11px at 76% 40%,rgba(96,54,12,calc(var(--stain)*.55)),transparent 72%),radial-gradient(ellipse 18px 12px at 8% 38%,rgba(96,54,12,calc(var(--stain)*.65)),transparent 72%),
+  radial-gradient(ellipse 40% 26% at 98% 92%,rgba(110,66,18,calc(var(--stain)*.9)),transparent 74%),
+  radial-gradient(ellipse 44% 24% at 92% 4%,rgba(122,76,22,calc(var(--stain)*.8)),transparent 72%),
+  radial-gradient(ellipse 34% 20% at 18% 62%,rgba(130,84,26,calc(var(--stain)*.5)),transparent 76%),
+  linear-gradient(112deg,transparent 30%,rgba(255,246,218,.16) 42%,rgba(96,60,18,.13) 52%,transparent 64%),
+  linear-gradient(158deg,transparent 68%,rgba(255,246,218,.13) 79%,rgba(96,60,18,.15) 88%,transparent 97%),
+  linear-gradient(90deg,transparent 49.2%,rgba(92,60,20,var(--fold)) 49.9%,rgba(255,248,224,.32) 50.5%,transparent 51.3%),
+  linear-gradient(178deg,transparent 61.4%,rgba(92,60,20,calc(var(--fold)*.85)) 62%,rgba(255,248,224,.24) 62.6%,transparent 63.4%),
+  linear-gradient(24deg,transparent 81%,rgba(92,60,20,calc(var(--fold)*.6)) 81.7%,transparent 82.8%),
+  repeating-linear-gradient(0deg,rgba(96,64,24,.028) 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(93deg,rgba(255,250,230,.03) 0 1px,transparent 1px 5px),
+  linear-gradient(160deg,#e8d09c 0%,#dbbc7e 36%,#c8a668 70%,#ab854c 100%);
+ box-shadow:inset 0 0 42px rgba(92,54,12,.5),inset 0 0 9px rgba(76,44,8,.55),inset 0 -18px 28px rgba(92,54,12,.34)}
+.rules::after{content:"";position:absolute;top:-8px;left:-24px;width:118px;height:34px;z-index:2;
+ transform:rotate(-38deg);pointer-events:none;
+ clip-path:polygon(3% 14%,96% 0,100% 76%,93% 100%,5% 90%,0 36%);
+ background:repeating-linear-gradient(90deg,rgba(255,255,240,.05) 0 2px,transparent 2px 6px),
+  linear-gradient(180deg,rgba(198,164,96,.74),rgba(168,132,68,.6) 55%,rgba(142,108,52,.68));
+ box-shadow:0 3px 7px rgba(0,0,0,.42);opacity:.94}
+.rules .paper-title{display:block;text-align:center;margin:4px 0 14px;padding:10px 0 12px;
+ border-top:2px solid rgba(60,40,16,.62);border-bottom:2px solid rgba(60,40,16,.62);
+ box-shadow:0 -4px 0 -3px rgba(60,40,16,.4),0 4px 0 -3px rgba(60,40,16,.4)}
+.rules .paper-title::before{content:"";position:absolute;top:9px;left:50%;width:19px;height:19px;z-index:3;
+ transform:translateX(-50%);border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle at 34% 30%,#f4e3b2 0 18%,#b08d4e 42%,#6e5226 74%,#3d2c12 100%);
+ box-shadow:0 3px 6px rgba(0,0,0,.55),inset 0 -2px 4px rgba(0,0,0,.5)}
+.rules .paper-brand,.rules .paper-head{display:block;font-weight:700;color:#241605;
+ text-shadow:1px 1px 0 rgba(110,72,26,.35)}
+.rules .paper-brand{font-size:1.62em;letter-spacing:.14em;text-indent:.14em;line-height:1.32}
+.rules .paper-head{font-size:1.5em;letter-spacing:.1em;text-indent:.1em;line-height:1.36}
+.rules.n6 .paper-brand,.rules.n7 .paper-brand{font-size:1.45em}
+.rules.n6 .paper-head,.rules.n7 .paper-head{font-size:1.34em}
+.rules .rule-line{display:block;padding:2px 2px 2px 2.3em;text-indent:-2.3em;transform-origin:0 50%}
+.rules .rule-line:nth-child(odd){transform:rotate(-.16deg)}
+.rules .rule-line:nth-child(even){transform:rotate(.12deg)}
+.rules .old-line{color:rgba(42,29,14,.94)}
+.rules .aged-line{color:rgba(66,46,28,.88)}
+.rules .r,.rules .k{position:relative;display:inline-block;padding:0 4px;margin:0 1px;font-weight:700;text-indent:0}
+.rules .r{color:#a51d11}
+.rules .k{color:#171008}
+.rules .r::after,.rules .k::after{content:"";position:absolute;inset:-2px -3px;pointer-events:none;
+ border:1.6px solid rgba(184,28,16,.72);border-radius:52% 46% 55% 45%/62% 54% 46% 40%;transform:rotate(-2.5deg)}
+.rules .k::after{transform:rotate(2deg);border-color:rgba(184,28,16,.6)}
+.rules .new-line{color:#b8160c;font-weight:700;letter-spacing:.01em;
+ text-shadow:0 0 7px rgba(255,52,26,.38),0 1px 0 rgba(150,8,2,.26);
+ text-decoration:underline solid rgba(184,22,12,.72) 2px;text-underline-offset:5px;
+ animation:inkwet 2.6s ease-out 1}
+@keyframes inkwet{0%{opacity:.72;text-shadow:0 0 13px rgba(255,64,32,.72),0 1px 1px rgba(150,8,2,.4)}
+ 55%{opacity:1}100%{opacity:1;text-shadow:0 0 7px rgba(255,52,26,.38),0 1px 0 rgba(150,8,2,.26)}}
+.rules .new-tag{display:inline-block;margin-left:8px;padding:0 5px;font-size:.78em;line-height:1.35;color:#c9180c;
+ border:1.6px solid rgba(201,24,12,.85);border-radius:50% 44% 54% 46%/60% 52% 48% 42%;
+ transform:rotate(7deg) translateY(-1px);text-decoration:none;text-indent:0;
+ text-shadow:0 0 6px rgba(255,52,26,.48)}
+#endText .newrule.paper-strip{position:relative;display:block;margin:16px auto 2px;max-width:94%;
+ padding:18px 17px 13px;text-align:left;transform:rotate(-.8deg);
+ font-family:"Kaiti TC","STKaiti","DFKai-SB","KaiTi","Noto Serif TC",serif;
+ font-size:1.04em;line-height:1.68;color:#b81408;font-weight:700;
+ text-shadow:0 0 6px rgba(255,52,26,.32);
+ background:radial-gradient(ellipse 95% 80% at 50% 8%,rgba(255,226,158,.58),transparent 62%),
+  radial-gradient(circle at 90% 88%,transparent 20px,rgba(118,70,20,.26) 22px,transparent 28px),
+  radial-gradient(ellipse 50% 60% at 0% 100%,rgba(104,62,16,.34),transparent 74%),
+  linear-gradient(90deg,transparent 49.3%,rgba(92,60,20,.22) 50%,rgba(255,248,224,.26) 50.6%,transparent 51.4%),
+  repeating-linear-gradient(0deg,rgba(96,64,24,.05) 0 1px,transparent 1px 3px),
+  linear-gradient(160deg,#eedaac,#dec48e 55%,#c2a066);
+ clip-path:polygon(1.4% 3%,30% 0,64% 2.5%,97% .8%,100% 30%,99.2% 72%,97.5% 97%,70% 100%,38% 97.8%,6% 100%,.6% 94%,0 48%,.8% 14%);
+ filter:drop-shadow(0 10px 16px rgba(0,0,0,.74))}
+#endText .newrule.paper-strip::after{content:"";position:absolute;top:-9px;left:22px;width:72px;height:20px;
+ transform:rotate(-24deg);pointer-events:none;
+ clip-path:polygon(2% 12%,97% 0,100% 78%,95% 100%,4% 92%,0 34%);
+ background:linear-gradient(180deg,rgba(206,174,104,.7),rgba(160,126,64,.58));opacity:.94}
 .bigbtn{margin-top:18px;border:1px solid rgba(240,223,174,.45);background:linear-gradient(180deg,rgba(74,36,16,.78),rgba(42,18,6,.78));
  color:#f3dfa9;font-family:inherit;font-size:clamp(14px,4.2vw,18px);letter-spacing:.34em;text-indent:.34em;
  padding:10px 30px;cursor:pointer;border-radius:4px;box-shadow:0 6px 22px rgba(0,0,0,.65);backdrop-filter:blur(3px)}
@@ -154,7 +242,7 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
       <button class="menubtn primary" id="startBtn">由第一晚開始</button>
       <button class="menubtn" id="continueBtn" style="display:none">繼續</button>
     </div>
-    <div class="credit">v15.2 全屏版（七晚・每晚新異變・23:00–05:00）<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
+    <div class="credit">v15.3 規矩紙版（七晚・每晚新異變・23:00–05:00）<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
   </div>
   <div class="overlay" id="endOv">
     <h1 id="endTitle">收工</h1><div class="en">END OF SHIFT</div>
@@ -61280,7 +61368,7 @@ function revealEnding(){
     neonAmp=0;neonDim=.12;$('dawnOv').style.opacity=1;AU.dawn();
     if(night<7){t.textContent='天光了，可以收工';
       x.innerHTML='你成功捱過'+NIGHT_META[night-1].title+'。霓虹熄咗，街外有車聲同雀聲。<span class="stats">派啱 '+correctCount+' / '+NIGHT_GUESTS+' 位　剩 '+hearts+' 心 '+'♥'.repeat(hearts)+'　評級 '+(correctCount===NIGHT_GUESTS?'S':hearts===3?'A':hearts===2?'B':'C')+'</span>'+
-      '<span class="newrule">規矩紙多咗一行：「'+NIGHT_RULES[night]+'」</span>';
+      '<span class="newrule paper-strip">規矩紙多咗一行：「'+NIGHT_RULES[night]+'」</span>';
       nb.style.display='';nb.textContent='下一晚・'+NIGHT_META[night].title;}
     else if(!finalChoice){t.textContent='第七晚，天光了';
       x.innerHTML='你守咗七晚。<span class="stats">派啱 '+correctCount+' / '+NIGHT_GUESTS+' 位　剩 '+hearts+' 心 '+'♥'.repeat(hearts)+'</span>'+
@@ -61308,8 +61396,12 @@ function startNight(n,showCard=true){night=Math.min(7,Math.max(1,n));finalChoice
   if(showCard){phase='nightcard';setTickets(false);
     $('nightTitle').textContent=NIGHT_META[night-1].title;
     $('nightEn').textContent=NIGHT_META[night-1].en+' ・ '+NIGHT_META[night-1].sub;
-    $('nightRule').innerHTML='<b>員工必看規矩</b><br>一、<span class="r">紅飛</span>俾人，<span class="k">黑飛</span>俾鬼。<br>'+
-      NIGHT_RULES.slice(0,night).map((r,i)=>['二','三','四','五','六','七','八'][i]+'、'+r).join('<br>');
+    const nr=$('nightRule');nr.className='rules paper n'+night;
+    nr.innerHTML='<span class="paper-title"><span class="paper-brand">永樂戲院</span><span class="paper-head">員工必看規矩</span></span>'+
+      '<span class="rule-line old-line">一、<span class="r">紅飛</span>俾人，<span class="k">黑飛</span>俾鬼。</span>'+
+      NIGHT_RULES.slice(0,night).map((r,i)=>{const isNew=night>1&&i===night-1;
+        return '<span class="rule-line '+(isNew?'new-line':(night===1?'old-line':'aged-line'))+'">'+
+        ['二','三','四','五','六','七','八'][i]+'、'+r+(isNew?'<span class="new-tag">新</span>':'')+'</span>';}).join('');
     const no=$('nightOv');no.style.display='flex';no.style.opacity=1;}
   else spawnGuest(0);}
 $('nightStartBtn').addEventListener('click',()=>{AU.init();AU.resume();
