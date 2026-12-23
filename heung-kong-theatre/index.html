@@ -423,7 +423,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
       <span><span class="logo-name">香江劇場</span><span class="logo-sub">Heung Kong Theatre · 香港 AI 短劇</span></span>
     </a>
     <nav class="topnav">
-      <a href="#dramas">劇集</a><a href="#ranking">排行榜</a><a href="#creators">創作者</a><a href="#future">平台方向</a><a href="#brand">標誌</a>
+      <a href="#dramas">劇集</a><a href="#future">平台方向</a><a href="#brand">標誌</a>
     </nav>
     <label class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -594,8 +594,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
 
   <footer>
     香江劇場 Heung Kong Theatre · 香港 AI 短劇集中地<br>
-    首批劇集同播放數據為示範內容；創作者貼上 YouTube 連結即可喺呢頁真播放。
-  </footer>
+    </footer>
 </main>
 
 <!-- TAB BAR -->
@@ -604,7 +603,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
     <a href="#top" class="active"><svg viewBox="0 0 24 24"><path d="m3 10.5 9-7.5 9 7.5V21H3z"/></svg>首頁</a>
     <a href="#dramas"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>劇集</a>
     <a href="#upload"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8.5v7M8.5 12h7"/></svg>上架</a>
-    <a href="#creators"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M16 4.6a3.5 3.5 0 0 1 0 6.8M17.8 15.2c2 .6 3.3 2.1 3.7 4.8"/></svg>創作者</a>
+    
     <a href="#future"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>方向</a>
   </div>
 </nav>
@@ -723,8 +722,8 @@ function renderGrid(){
     return '<button class="card" onclick="openDrama('+d._i+',false)" aria-label="開啟《'+esc(d.title)+'》">'
       + '<span class="poster">' + posterImg(d) + '</span>'
       + '<span class="card-meta"><span class="card-title">'+esc(d.title)+'</span>'
-      + '<span class="card-sub">'+esc(c.name)+' · '+d.genre+' · 全 '+d.eps+' 集</span>'
-      + '<span class="card-sub2">'+d.tool+'+'</span>'
+      + '<span class="card-sub">'+esc(c.name)+' · '+d.genre+'</span>'
+      + '<span class="card-sub2">'+d.tool+'</span>'
       + '</span></button>';
   }).join("");
 }
