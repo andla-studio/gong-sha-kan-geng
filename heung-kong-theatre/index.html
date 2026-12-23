@@ -346,6 +346,9 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
 .player.has-video .fs-btn{bottom:60px}
 .player:-webkit-full-screen{width:100%;height:100%;max-height:none;border-radius:0;margin:0}
 .pp-btn{width:40px;height:40px;min-height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.yt-facade-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,20,22,.45);backdrop-filter:blur(8px) saturate(160%);-webkit-backdrop-filter:blur(8px) saturate(160%);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 34px rgba(0,0,0,.45)}
+.yt-facade-play svg{width:30px;height:30px;fill:#fff;stroke:none;margin-left:4px}
+.yt-facade-play:active{transform:translate(-50%,-50%) scale(.93)}
 .pp-btn svg{width:14px;height:14px;fill:#000}
 .seek{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden}
 .seek i{display:block;height:100%;background:#fff;width:0%}
@@ -926,9 +929,15 @@ function renderSheet(autoplay){
       + '<div class="player-top" style="justify-content:space-between"><span class="pt">'+esc(d.title)+' · 開頭片</span><button class="icon-btn" onclick="closeDrama()" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>'
       + '<button class="fs-btn" onclick="toggleFullscreen()" aria-label="全螢幕" style="z-index:4"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>'
     : d.yt
-    ? '<div class="player" id="playerBox">'
-      + '<iframe src="https://www.youtube.com/embed/'+d.yt+'?rel=0&playsinline=1'+(autoplay?"&autoplay=1":"")+'" title="《'+esc(d.title)+'》原片" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'
-      + '<div class="player-top" style="justify-content:flex-end"><button class="icon-btn" onclick="closeDrama()" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><button class="fs-btn" onclick="toggleFullscreen()" aria-label="全螢幕"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>'
+    ? (autoplay
+      ? '<div class="player" id="playerBox">'
+        + '<iframe src="https://www.youtube.com/embed/'+d.yt+'?rel=0&playsinline=1&autoplay=1" title="《'+esc(d.title)+'》原片" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'
+        + '<div class="player-top" style="justify-content:flex-end"><button class="icon-btn" onclick="closeDrama()" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><button class="fs-btn" onclick="toggleFullscreen()" aria-label="全螢幕"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>'
+      : '<div class="player" id="playerBox">' + posterImg(d)
+        + '<div class="player-top"><span class="pt">'+esc(d.title)+' · 第 '+currentEp+' 集</span>'
+        + '<button class="icon-btn" onclick="closeDrama()" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>'
+        + '<button class="yt-facade-play" onclick="renderSheet(true)" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>'
+        + '<button class="fs-btn" onclick="toggleFullscreen()" aria-label="全螢幕"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>')
     : '<div class="player" id="playerBox">' + posterImg(d)
       + '<div class="player-top"><span class="pt">'+esc(d.title)+' · 第 '+currentEp+' 集</span>'
       + '<button class="icon-btn" onclick="closeDrama()" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>'
