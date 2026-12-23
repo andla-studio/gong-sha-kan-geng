@@ -592,7 +592,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
   </section>
 
   <!-- UPLOAD -->
-  <section class="wrap" id="mine"><h2>追劇</a><a href="#mine">我的</h2><p style="color:var(--secondary);line-height:1.7">收藏、追劇清單同觀看紀錄之後會放喺度。而家先睇真片，或者上架你嘅 AI 劇。</p><div style="margin-top:16px"><h3>刪除自己投稿</h3><input id="delId" placeholder="投稿 ID" style="display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px"><input id="delCode" placeholder="刪除碼" style="display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px"><button onclick="fetch('https://heung-kong-submissions.andersho0904.workers.dev/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:document.getElementById('delId').value,deleteCode:document.getElementById('delCode').value})}).then(r=>r.json()).then(x=>{alert(x.ok?'已刪除':'刪除碼唔啱');if(x.ok)location.reload()})" style="padding:12px 20px;border-radius:999px">刪除</button></div></section>
+  <section class="wrap" id="mine"><h2>我的</h2><p style="color:var(--secondary);line-height:1.7"></p><div style="background:#1c1c1e;border-radius:24px;padding:20px;margin:16px 0"><h3>登入有咩好？</h3><p>♥ 最愛收藏你鍾意嘅劇<br>▶ 追劇紀錄，睇到邊集記住<br>✓ 睇晒全部集數，唔止第一集<br>✎ 管理同刪除自己投稿</p></div><div style="margin-top:16px"><h3>刪除自己投稿</h3><input id="delId" placeholder="投稿 ID" style="display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px"><input id="delCode" placeholder="刪除碼" style="display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px"><button onclick="fetch('https://heung-kong-submissions.andersho0904.workers.dev/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:document.getElementById('delId').value,deleteCode:document.getElementById('delCode').value})}).then(r=>r.json()).then(x=>{alert(x.ok?'已刪除':'刪除碼唔啱');if(x.ok)location.reload()})" style="padding:12px 20px;border-radius:999px">刪除</button></div></section>
 <section class="wrap" id="upload">
     <div class="sec-head"><h2>上架你嘅 AI 劇</h2></div>
     <p class="lead">三步上架：貼你已經出咗街嘅 YouTube 連結、填劇名同分類、撳上架——即刻出現喺劇集牆，撳開就真播放你條片。想正式加入首批，撳「複製投稿資料」傳俾我哋確認。</p>
@@ -1032,7 +1032,7 @@ window.addEventListener('load',function(){
 });
 </script>
 <script>
-function hkPage(id){['top','dramas','upload','mine'].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=(x===id||(id==='home'&&x==='top')||(id==='home'&&x==='dramas'))?'':'none'});window.scrollTo(0,0)}
+function hkPage(id){var map={home:['dramas'],dramas:['dramas'],upload:['upload'],mine:['mine']};['dramas','upload','mine'].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=(map[id]||[]).includes(x)?'':'none'});window.scrollTo(0,0)}
 document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(h==='#top')hkPage('home');else if(h==='#dramas')hkPage('dramas');else if(h==='#upload')hkPage('upload');else if(h==='#mine')hkPage('mine')});
 hkPage('home');
 </script>
