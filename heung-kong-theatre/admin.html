@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>香江劇場 · 投稿審核</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","PingFang TC",sans-serif;padding:22px 16px 60px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:26px;margin:6px 0 4px}
+p.sub{color:rgba(235,235,245,.62);line-height:1.7;margin:0 0 18px;font-size:14.5px}
+.card{background:#1c1c1e;border-radius:20px;padding:18px;margin:12px 0}
+input{width:100%;background:#2c2c2e;border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-size:16px;padding:12px 14px;outline:none}
+button{border:0;cursor:pointer;font:inherit;font-weight:600;border-radius:999px;padding:11px 20px;min-height:44px}
+.btn{background:#fff;color:#000}
+.btn-ok{background:#30d158;color:#000}
+.btn-no{background:#ff453a;color:#fff}
+.btn-ghost{background:#2c2c2e;color:#fff}
+.row{display:flex;gap:14px;align-items:flex-start}
+.row img{width:63px;height:88px;object-fit:cover;border-radius:10px;flex:none;background:#2c2c2e}
+.row .ph{width:63px;height:88px;border-radius:10px;flex:none;display:grid;place-items:center;background:linear-gradient(160deg,#3a3a3e,#141416);font-weight:700;font-size:22px}
+.meta{flex:1;min-width:0}
+.meta h3{margin:0 0 4px;font-size:17px}
+.meta p{margin:2px 0;color:rgba(235,235,245,.62);font-size:13.5px;line-height:1.55;word-break:break-word}
+.meta a{color:#0a84ff}
+.acts{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.empty{color:rgba(235,235,245,.62);text-align:center;padding:34px 0;line-height:1.8}
+.err{color:#ff9f0a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>投稿審核</h1>
+  <p class="sub">香江劇場管理頁。只有批咗嘅投稿先會公開。管理密鑰只會存喺你呢部裝置嘅瀏覽器，唔會傳去其他地方。</p>
+  <div class="card">
+    <input id="token" type="password" placeholder="管理密鑰（ADMIN_TOKEN）" autocomplete="off">
+    <div class="acts">
+      <button class="btn" id="loadBtn">載入待審核投稿</button>
+      <button class="btn-ghost" id="clearBtn">清除已存密鑰</button>
+    </div>
+    <p class="sub" id="status" style="margin:12px 0 0"></p>
+  </div>
+  <div id="list"></div>
+</div>
+<script>
+var API="https://heung-kong-submissions.andersho0904.workers.dev";
+var tokenEl=document.getElementById("token"), listEl=document.getElementById("list"), statusEl=document.getElementById("status");
+tokenEl.value=localStorage.getItem("hkAdminToken")||"";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function headers(){return {"Content-Type":"application/json","X-Admin-Token":tokenEl.value.trim()};}
+function load(){
+  var t=tokenEl.value.trim();
+  if(!t){statusEl.textContent="入咗管理密鑰先。";return;}
+  localStorage.setItem("hkAdminToken",t);
+  statusEl.textContent="載入緊…";
+  fetch(API+"/pending",{headers:headers()}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})})
+  .then(function(res){
+    if(res.s===401){statusEl.innerHTML='<span class="err">密鑰唔啱（401）。</span>';listEl.innerHTML="";return;}
+    if(res.s===503){statusEl.innerHTML='<span class="err">後台未設定管理密鑰（503），去 Cloudflare 將 ADMIN_TOKEN 設成你自己嘅密鑰先。</span>';listEl.innerHTML="";return;}
+    var list=Array.isArray(res.j)?res.j:[];
+    statusEl.textContent=list.length?("有 "+list.length+" 套等緊審核。"):"暫時冇待審核投稿。";
+    listEl.innerHTML=list.map(function(d){
+      var poster=(d.poster&&d.poster.indexOf("data:image/")===0)?('<img src="'+d.poster+'" alt="投稿海報">'):('<span class="ph">'+esc((d.title||"劇").charAt(0))+'</span>');
+      return '<div class="card"><div class="row">'+poster
+        +'<div class="meta"><h3>'+esc(d.title)+'</h3>'
+        +'<p>'+esc(d.genre||"")+' · '+esc(d.creator||"")+'</p>'
+        +(d.syn?'<p>'+esc(d.syn)+'</p>':"")
+        +'<p>投稿帳戶：'+esc(d.email||d.uploaderEmail||"（冇登入）")+'</p>'
+        +'<p><a href="https://www.youtube.com/watch?v='+esc(d.yt||"")+'" target="_blank" rel="noopener">喺 YouTube 睇原片 ↗</a></p>'
+        +'<div class="acts"><button class="btn-ok" onclick="act(\''+d.id+'\',true)">批准公開</button><button class="btn-no" onclick="act(\''+d.id+'\',false)">拒絕刪除</button></div>'
+        +'</div></div></div>';
+    }).join("")||'<p class="empty">冇待審核投稿。<br>有人投稿嗰陣會出現喺呢度。</p>';
+  }).catch(function(){statusEl.innerHTML='<span class="err">連唔到後台，試多次。</span>';});
+}
+function act(id,ok){
+  fetch(API+(ok?"/approve":"/reject"),{method:"POST",headers:headers(),body:JSON.stringify({id:id})})
+  .then(function(r){ if(r.ok){ load(); } else { statusEl.innerHTML='<span class="err">操作失敗（'+r.status+'），再試。</span>'; } })
+  .catch(function(){ statusEl.innerHTML='<span class="err">連唔到後台，試多次。</span>'; });
+}
+document.getElementById("loadBtn").addEventListener("click",load);
+document.getElementById("clearBtn").addEventListener("click",function(){localStorage.removeItem("hkAdminToken");tokenEl.value="";statusEl.textContent="已清除呢部裝置存住嘅密鑰。";});
+if(tokenEl.value) load();
+</script>
+</body>
+</html>
