@@ -1032,7 +1032,7 @@ window.addEventListener('load',function(){
 });
 </script>
 <script>
-function hkPage(id){var show={home:['dramas','recruit','why','future'],dramas:['dramas'],upload:['upload'],follow:['follow'],mine:['mine']}[id]||['dramas'];['dramas','recruit','why','future','upload','follow','mine'].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=show.includes(x)?'':'none'});document.querySelectorAll('.featured,.chips').forEach(function(e){e.style.display=id==='home'?'':'none'});window.scrollTo(0,0)}
+function hkPage(id){var show={home:['dramas'],dramas:['dramas'],upload:['upload'],follow:['follow'],mine:['mine']}[id]||['dramas'];['dramas','recruit','why','future','brand','upload','follow','mine'].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=show.includes(x)?'':'none'});document.querySelectorAll('.featured,.chips').forEach(function(e){e.style.display=id==='home'?'':'none'});window.scrollTo(0,0)}
 document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(h==='#top')hkPage(location.hash==='#mine'?'mine':location.hash==='#upload'?'upload':location.hash==='#dramas'?'dramas':'home');else if(h==='#dramas')hkPage('dramas');else if(h==='#upload')hkPage('upload');else if(h==='#mine')hkPage('mine');else if(h==='#follow')hkPage('follow')});
 hkPage(location.hash==='#mine'?'mine':location.hash==='#upload'?'upload':location.hash==='#dramas'?'dramas':'home');
 </script>
