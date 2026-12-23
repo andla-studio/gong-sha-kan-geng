@@ -423,8 +423,16 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
 }
 </style>
 <style>#gbtn{border-radius:999px;overflow:hidden;width:fit-content;background:#1c1c1e;padding:4px}nav.bottom{}</style><style>
-.bottomnav-in{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08))!important;backdrop-filter:blur(24px) saturate(220%) brightness(1.12);-webkit-backdrop-filter:blur(24px) saturate(220%);border:1px solid rgba(255,255,255,.5);border-radius:999px;margin:0 12px 12px;box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 16px 36px rgba(0,0,0,.5)}
-.search{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07))!important;backdrop-filter:blur(20px) saturate(200%);border:1px solid rgba(255,255,255,.4)!important;border-radius:999px!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}
+/* Liquid Glass tab bar: floating capsule, colour bleed, edge light and a sliding selection lens. */
+.bottomnav{background:transparent!important;border-top:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
+.bottomnav-in{pointer-events:auto;position:relative;isolation:isolate;overflow:hidden;height:66px;align-items:center;padding:5px;margin:0 auto;width:min(560px,100%);background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.13) 34%,rgba(255,255,255,.055) 58%,rgba(255,255,255,.24));backdrop-filter:blur(30px) saturate(260%) brightness(1.18) contrast(1.06);-webkit-backdrop-filter:blur(30px) saturate(260%) brightness(1.18) contrast(1.06);border:1px solid rgba(255,255,255,.58);border-radius:999px;box-shadow:inset 0 1px 1px rgba(255,255,255,.92),inset 0 -1px 1px rgba(255,255,255,.28),inset 1px 0 1px rgba(255,255,255,.38),inset -1px 0 1px rgba(255,255,255,.2),0 20px 46px rgba(0,0,0,.58)}
+.bottomnav-in::before{content:"";position:absolute;inset:7px 10px;z-index:-1;border-radius:999px;background:linear-gradient(90deg,rgba(255,45,85,.62),rgba(255,149,0,.46) 27%,rgba(50,173,230,.5) 55%,rgba(191,90,242,.58) 78%,rgba(255,45,85,.5));filter:blur(15px) saturate(1.55);opacity:.62}
+.bottomnav-in::after{content:"";position:absolute;inset:1px;border-radius:inherit;z-index:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.34),transparent 30%,transparent 68%,rgba(255,255,255,.16));opacity:.75}
+.nav-glider{position:absolute;top:5px;left:0;height:54px;z-index:0;border-radius:999px;background:linear-gradient(145deg,rgba(255,255,255,.52),rgba(255,255,255,.2) 48%,rgba(255,255,255,.34));border:1px solid rgba(255,255,255,.68);box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.3),0 8px 22px rgba(0,0,0,.24);backdrop-filter:blur(18px) saturate(240%) brightness(1.28);-webkit-backdrop-filter:blur(18px) saturate(240%) brightness(1.28);transition:transform .58s cubic-bezier(.22,1.28,.32,1),width .46s cubic-bezier(.22,1,.32,1);will-change:transform,width}
+.bottomnav a{position:relative;z-index:1;height:56px;min-height:56px;border-radius:999px;padding:7px 0 6px;transition:color .25s ease,transform .18s cubic-bezier(.22,1.4,.32,1),opacity .2s}
+.bottomnav a:active{transform:scale(.9);opacity:1}
+.bottomnav a.active{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.32)}
+.search{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.08))!important;backdrop-filter:blur(22px) saturate(220%) brightness(1.12);-webkit-backdrop-filter:blur(22px) saturate(220%) brightness(1.12);border:1px solid rgba(255,255,255,.42)!important;border-radius:999px!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.75),0 8px 24px rgba(0,0,0,.22)}
 </style></head>
 <body>
 
@@ -712,13 +720,33 @@ $("chips").addEventListener("click", function(e){
 $("searchInput").addEventListener("input", function(e){ state.query = e.target.value.trim(); renderGrid(); });
 $("sortSel").addEventListener("change", function(e){ state.sort = e.target.value; renderGrid(); });
 
-/* tab bar active state */
-document.querySelectorAll(".bottomnav a").forEach(function(a){
-  a.addEventListener("click", function(){
-    document.querySelectorAll(".bottomnav a").forEach(function(x){x.classList.remove("active")});
-    a.classList.add("active");
+/* tab bar active state: one glass lens slides and stretches to the selected item */
+(function(){
+  var bar=document.querySelector(".bottomnav-in");
+  var links=Array.prototype.slice.call(document.querySelectorAll(".bottomnav a"));
+  if(!bar||!links.length) return;
+  var glider=document.createElement("span");
+  glider.className="nav-glider"; glider.setAttribute("aria-hidden","true");
+  bar.insertBefore(glider,bar.firstChild);
+  function move(active,animate){
+    if(!active) active=bar.querySelector("a.active")||links[0];
+    var x=active.offsetLeft, w=active.offsetWidth;
+    if(!animate){glider.style.transition="none";}
+    glider.style.width=w+"px";
+    glider.style.transform="translateX("+x+"px)";
+    if(!animate){requestAnimationFrame(function(){glider.style.transition="";});}
+  }
+  links.forEach(function(a){
+    a.addEventListener("click", function(){
+      links.forEach(function(x){x.classList.remove("active")});
+      a.classList.add("active");
+      move(a,true);
+    });
   });
-});
+  window.addEventListener("resize",function(){move(null,false);});
+  requestAnimationFrame(function(){move(null,false);});
+  setTimeout(function(){move(null,false);},350);
+})();
 
 dramas.splice(2);
 function filtered(){
