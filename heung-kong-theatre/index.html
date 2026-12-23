@@ -447,7 +447,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
           <button class="btn-glass" onclick="openDrama(0,false)">詳情</button>
         </div>
         <div class="featured-meta">
-          <span>恐怖 · 全 7 集</span><span>AndLa Studio</span><span>廣東話對白 · 繁體字幕</span>
+          <span>恐怖 · 開頭片 32 秒</span><span>AndLa Studio</span><span>廣東話對白 · 繁體字幕</span>
         </div>
       </div>
     </div>
@@ -456,11 +456,6 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
   <!-- CATEGORY CHIPS -->
   <div class="chips" id="chips" role="tablist" aria-label="劇集分類"></div>
 
-  <!-- CONTINUE -->
-  <section class="wrap" id="continueSec">
-    <div class="sec-head"><h2>繼續追劇</h2></div>
-    <div class="cont-row" id="contRow"></div>
-  </section>
 
 
   <!-- DRAMAS -->
@@ -469,9 +464,9 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
       <h2 id="dramaTitle">全部劇集</h2><span class="note" id="dramaCount"></span>
       <span class="spacer"></span>
       <select class="sortsel" id="sortSel" aria-label="排序方式">
-        <option value="hot">最熱門</option>
+        <option value="hot">精選</option>
         <option value="new">最新上架</option>
-        <option value="rate">評分最高</option>
+        
       </select>
     </div>
     <div class="grid" id="dramaGrid"></div>
@@ -493,17 +488,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
     </div>
   </section>
 
-  <!-- RANKING -->
-  <section class="wrap" id="ranking">
-    <div class="sec-head"><h2>排行榜</h2><span class="note">本週 · 新人都有曝光，唔俾演算法淹沒</span></div>
-    <div class="group" id="rankList"></div>
-  </section>
 
-  <!-- CREATORS -->
-  <section class="wrap" id="creators">
-    <div class="sec-head"><h2>創作者</h2><span class="note">追蹤之後，新集一出即刻知</span></div>
-    <div class="group" id="creatorList"></div>
-  </section>
 
   <!-- WHY -->
   <section class="wrap" id="why">
@@ -643,10 +628,10 @@ var CREATORS = [
   {name:"公仔麵製作", bio:"打工仔日常喜劇，每集三分鐘，笑住收工。", fans:"21.7k", works:2}
 ];
 var dramas = [
-  {title:"永樂夜場", genre:"恐怖", creator:0, poster:"cinema", video:"wing-lok-intro.mp4", videoPoster:"wing-lok-poster.jpg", eps:7, mins:3, views:128000, rating:4.9, tool:"AI 生成 · 廣東話配音", isNew:false,
+  {title:"永樂夜場", genre:"恐怖", creator:0, poster:"cinema", video:"wing-lok-intro.mp4", videoPoster:"wing-lok-poster.jpg", eps:1, mins:1, views:0, rating:0, tool:"AI 生成 · 廣東話配音", isNew:false,
    syn:"八九十年代舊戲院，新入職夜場售票員阿樂每晚 11 點開工。規矩紙寫明：唔好問客人去邊、唔好收冥通錢、散場後唔好望返轉頭。第七晚，佢要決定間戲院留唔留得低。",
    subs:["「先生，買飛定……搵人？」","「今晚嗰場，唔係俾人睇㗎。」","「你收咗佢啲錢，就要俾佢入場。」","「散場喇，唔好望返轉頭。」"]},
-  {title:"工廈看更前傳", genre:"懸疑", creator:0, poster:"guard", video:"ep1-web.mp4", eps:1, mins:1, views:96400, rating:4.8, tool:"真片 · EP1 · 36 秒 · 打直 9:16", isNew:false,
+  {title:"工廈看更前傳", genre:"懸疑", creator:0, poster:"guard", video:"ep1-web.mp4", eps:1, mins:1, views:0, rating:0, tool:"真片 · EP1 · 36 秒 · 打直 9:16", isNew:false,
    syn:"阿傑雨夜入職做夜更看更，昌叔高佢一級、啱入嚟冇耐，沈國強先係主管。呢幢工廠大廈，藏住唔少秘密。",
    subs:["「12 樓？我哋大廈冇 12 樓㗎。」","「證件唔齊，唔好意思，唔入得。」","「CCTV 入面嗰個人，唔係我。」","「今晚，唔好開閘俾任何人。」"]},
   {title:"雨夜電車", genre:"愛情", creator:1, poster:"romance", eps:10, mins:3, views:84200, rating:4.7, tool:"AI 生成 · 油畫風", isNew:true,
@@ -668,7 +653,7 @@ var dramas = [
    syn:"由新人到老油條，喺同一間公司捱咗七年。笑中有淚嘅職場短劇，獻俾每一個未收工嘅香港人。",
    subs:["「做埋呢份就走。」","「七年喇，張櫈都坐穿。」","「唔係唔想走，係走唔到。」","「天光喇，又一日。」"]}
 ];
-var GENRES = ["全部","愛情","恐怖","搞笑","職場","懸疑","科幻"];
+var GENRES = ["全部","恐怖","懸疑"];
 var state = {genre:"全部", query:"", sort:"hot", following:{}, saved:{}, liked:{}};
 var current = null, currentEp = 1, playing = false, playTimer = null, progress = 0, subIdx = 0;
 
@@ -710,6 +695,7 @@ document.querySelectorAll(".bottomnav a").forEach(function(a){
   });
 });
 
+dramas.splice(2);
 function filtered(){
   var list = dramas.map(function(d,i){ d._i=i; return d; }).filter(function(d){
     if(state.genre!=="全部" && d.genre!==state.genre) return false;
@@ -738,7 +724,7 @@ function renderGrid(){
       + '<span class="poster">' + posterImg(d) + '</span>'
       + '<span class="card-meta"><span class="card-title">'+esc(d.title)+'</span>'
       + '<span class="card-sub">'+esc(c.name)+' · '+d.genre+' · 全 '+d.eps+' 集</span>'
-      + '<span class="card-sub2">評分 '+d.rating.toFixed(1)+' · '+fmtViews(d.views)+' 次播放 · '+d.tool+'</span>'
+      + '<span class="card-sub2">'+d.tool+'+'</span>'
       + '</span></button>';
   }).join("");
 }
@@ -854,7 +840,7 @@ function renderSheet(autoplay){
     '<div class="grabber"></div>'
     + playerHtml
     + '<div class="sheet-body"><h2>'+esc(d.title)+'</h2>'
-    + '<div class="sheet-meta"><span>評分 '+d.rating.toFixed(1)+'</span><span>'+fmtViews(d.views)+' 次播放</span>'
+    + '<div class="sheet-meta"><span>真片</span>'
     + '<span>'+d.genre+'</span><span>全 '+d.eps+' 集 · 每集約 '+d.mins+' 分鐘</span><span>'+d.tool+'</span></div>'
     + '<p class="synopsis">'+esc(d.syn)+'</p>'
     + '<div class="sheet-actions">'
@@ -988,12 +974,12 @@ $("uploadForm").addEventListener("submit", function(e){
   });
   state.genre = "全部"; state.query = ""; $("searchInput").value = "";
   document.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on", c.dataset.genre==="全部")});
-  renderGrid(); renderRanking(); renderCreators();
+  renderGrid();
   document.getElementById("dramas").scrollIntoView({behavior:"smooth"});
   toast(yt ? "《"+title+"》已上架，撳開真播放你條片" : "《"+title+"》已上架預覽，喺劇集牆第一格");
 });
 
-renderGrid(); renderContinue(); renderRanking(); renderCreators();
+renderGrid();
 </script>
 </body>
 </html>
