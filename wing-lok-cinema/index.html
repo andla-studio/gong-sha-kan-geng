@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>永樂戲院・完整版 v15.8.1 恐怖氣氛版</title>
+<title>永樂戲院・完整版 v15.8.2 恐怖氣氛版</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;background:#020101;color:#e8d9b8;
@@ -252,7 +252,7 @@ window.addEventListener('pagehide',function(){if(window.__wlStarted&&!window.__w
       <button class="menubtn primary" id="startBtn">由第一晚開始</button>
       <button class="menubtn" id="continueBtn" style="display:none">繼續</button>
     </div>
-    <div class="credit">v15.8.1 恐怖氣氛版（七晚・每晚新異變・23:00–05:00）<br>開頭影片由 AI 生成<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
+    <div class="credit">v15.8.2 恐怖氣氛版（七晚・每晚新異變・23:00–05:00）<br>開頭影片由 AI 生成<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
   </div>
   <div class="overlay" id="endOv">
     <h1 id="endTitle">收工</h1><div class="en">END OF SHIFT</div>
@@ -60130,9 +60130,10 @@ const AU={ctx:null,master:null,ambGain:null,
    // 2) occasional detuned piano note + 3) muffled old Cantonese film murmur from auditorium
    const pianoLoop=()=>{this._pianoTimer=setTimeout(()=>{this.pianoNote();pianoLoop();},(this._night>=5?14000:22000)+Math.random()*20000);};pianoLoop();
    const filmLoop=()=>{this._filmTimer=setTimeout(()=>{this.filmMurmur();filmLoop();},16000+Math.random()*24000);};filmLoop();
-   // occasional seat creak from the dark auditorium
-  const creakLoop=()=>{this._creakTimer=setTimeout(()=>{this.creak();creakLoop();},26000+Math.random()*30000);};
-  creakLoop();
+   // v15.8.2 horror soundscape guide: small sounds every 10-30s, interval never
+   // repeats, each type has 4 variants, never same type/variant twice in a row.
+   // Purely time-driven: never reads guest identity, so it cannot leak human/ghost.
+   this.soundscapeLoop();
   // ceiling fan whoosh: bandpassed noise breathing at blade rate
   const fanN=c.createBufferSource();fanN.buffer=this.noiseBuf();fanN.loop=true;fanN.playbackRate.value=.5;
   const ff=c.createBiquadFilter();ff.type='bandpass';ff.frequency.value=420;ff.Q.value=.7;
@@ -60172,6 +60173,57 @@ const AU={ctx:null,master:null,ambGain:null,
     const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=480+Math.random()*260;bp.Q.value=2.4;
     const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.012,t+.04);
     g.gain.linearRampToValueAtTime(0,t+.19);o.connect(bp).connect(g).connect(this.ambGain);o.start(t);o.stop(t+.22);t+=.21+Math.random()*.14;}},
+
+  /* ---- v15.8.2 soundscape: drip / hinge / seat / distant drop / film jam ---- */
+  _pan(v){const c=this.ctx;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=v;p.connect(this.ambGain);return p;}return this.ambGain;},
+  _tone(type,f0,f1,dur,peak,pan,filterType,filterFreq,q=1,delay=0){const c=this.ctx,t=c.currentTime+delay;
+   const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);
+   o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+   const f=c.createBiquadFilter();f.type=filterType;f.frequency.value=filterFreq;f.Q.value=q;
+   const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+Math.min(.05,dur*.25));
+   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+   o.connect(f).connect(g).connect(this._pan(pan));o.start(t);o.stop(t+dur+.05);},
+  _noiseHit(dur,peak,pan,filterType,filterFreq,q=1,delay=0,rate=1){const c=this.ctx,t=c.currentTime+delay;
+   const src=c.createBufferSource();src.buffer=this.noiseBuf();src.playbackRate.value=rate;
+   const f=c.createBiquadFilter();f.type=filterType;f.frequency.value=filterFreq;f.Q.value=q;
+   const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.012);
+   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+   src.connect(f).connect(g).connect(this._pan(pan));src.start(t,Math.random()*1.5);src.stop(t+dur+.05);},
+  soundscapeLoop(){const next=()=>{
+     let iv=10+Math.random()*20; // 10-30s
+     if(this._ssLastInterval&&Math.abs(iv-this._ssLastInterval)<2)iv=10+((iv-10+7+Math.random()*6)%20); // never near-repeat interval
+     this._ssLastInterval=iv;
+     this._ssTimer=setTimeout(()=>{this.soundscapeOnce();next();},iv*1000);};
+   next();},
+  soundscapeOnce(){if(!this.ctx)return;
+   if(window.__paused&&window.__paused())return; // paused: skip, loop keeps its own rhythm
+   const types=['drip','hinge','seat','drop','filmjam'];
+   let type=types[Math.floor(Math.random()*types.length)];
+   if(type===this._ssLastType)type=types[(types.indexOf(type)+1+Math.floor(Math.random()*(types.length-1)))%types.length];
+   this._ssLastType=type;
+   this._ssVariant=this._ssVariant||{};let v=Math.floor(Math.random()*4);
+   if(v===this._ssVariant[type])v=(v+1+Math.floor(Math.random()*3))%4;
+   this._ssVariant[type]=v;
+   const pan=[-.65,-.3,.35,.7][v]; // each variant sits in a different place in the hall
+   // gains stay well under dialogue (guest lines peak ~.3+ on master; these ride ambGain at <=.02)
+   if(type==='drip'){const f=[1450,1180,1720,980][v];
+     this._tone('sine',f,f*.42,.22,.016,pan,'bandpass',f*1.1,6);
+     this._tone('sine',f*1.98,f*.9,.13,.006,pan,'bandpass',f*2,8,.015);
+     if(v%2)this._tone('sine',f*.92,f*.4,.2,.009,pan,'bandpass',f,6,.34);} // some variants: second drip
+   else if(type==='hinge'){const f=[310,240,390,275][v],d=[.7,.95,.55,1.15][v];
+     this._tone('sawtooth',f,f*(v%2?1.35:.72),d,.009,pan,'bandpass',f*2.2,11);
+     this._tone('sawtooth',f*2.03,f*2.03*(v%2?1.3:.75),d*.8,.004,pan,'bandpass',f*4,9,.03);}
+   else if(type==='seat'){const f=[150,118,185,135][v];
+     this._tone('sawtooth',f,f*.62,.38,.013,pan,'bandpass',520,7);
+     this._noiseHit(.16,.006,pan,'lowpass',700,1,.05,.6);}
+   else if(type==='drop'){const f=[210,165,260,190][v]; // distant object falls, muffled through the hall
+     this._tone('sine',f,48,.3,.018,pan,'lowpass',420,1);
+     this._noiseHit(.12,.010,pan,'lowpass',900,1,.01,.7);
+     if(v===1||v===3)this._noiseHit(.07,.005,pan,'bandpass',1400,3,.22,.9);} // small bounce
+   else{const n=[3,5,4,6][v]; // film jam: gear clicks stutter then catch
+     for(let i=0;i<n;i++)this._noiseHit(.035,.012,pan,'bandpass',[1750,1400,2050,1600][v],5,i*(.07+((i*37)%5)*.018),1.4);
+     this._tone('sine',96,58,.28,.010,pan,'lowpass',300,1,n*.09);}
+   (window.__soundscapeLog=window.__soundscapeLog||[]).push({type,variant:v,pan,interval:+(this._ssLastInterval||0).toFixed(2),t:Date.now()});},
   creak(){if(!this.ctx)return;const c=this.ctx,t=c.currentTime;
   const o=c.createOscillator();o.type='sawtooth';
   o.frequency.setValueAtTime(140+Math.random()*60,t);
