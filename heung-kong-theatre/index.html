@@ -1173,6 +1173,21 @@ window.addEventListener('load',function(){
     new MutationObserver(function(){ if(el.innerHTML!==lastHistHTML) renderWatchHist(); }).observe(el,{childList:true});
   }
 });
+(function(){
+  var mine=document.getElementById('mine'); if(!mine) return;
+  var box=document.createElement('div');
+  box.style.cssText='background:#1c1c1e;border-radius:24px;padding:22px;margin:18px 0';
+  box.innerHTML='<h3 style="margin:0 0 8px;font-size:19px">刪除我嘅投稿</h3><p style="color:var(--secondary);line-height:1.7;margin:0 0 14px">入返投稿嗰陣嘅劇名同刪除碼，就可以自己刪返套劇（未批或者已公開都得）。</p><div style="display:grid;gap:10px"><input id="delTitle" placeholder="劇名（要同投稿嗰陣一模一樣）" style="background:#2c2c2e;border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-size:16px;padding:12px 14px;outline:none"><input id="delCode" placeholder="刪除碼" style="background:#2c2c2e;border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-size:16px;padding:12px 14px;outline:none"><button id="delBtn" type="button" style="background:#ff453a;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:600;min-height:44px;cursor:pointer">刪除投稿</button></div>';
+  mine.appendChild(box);
+  box.querySelector('#delBtn').addEventListener('click',function(){
+    var t=document.getElementById('delTitle').value.trim(), c=document.getElementById('delCode').value.trim();
+    if(!t||!c){toast('入晒劇名同刪除碼先');return;}
+    fetch('https://heung-kong-submissions.andersho0904.workers.dev/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:t,deleteCode:c})})
+    .then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})})
+    .then(function(res){ if(res.s===200){toast('已刪除你嘅投稿');setTimeout(function(){location.reload()},900);} else if(res.s===403){toast('刪除碼唔啱');} else {toast('搵唔到呢套投稿，檢查劇名有冇打錯');} })
+    .catch(function(){toast('連唔到後台，試多次');});
+  });
+})();
 document.addEventListener('click',function(e){var c=e.target.closest('.card,.drama-card');if(c){var t=c.innerText.split('\n')[0];var h=JSON.parse(localStorage.getItem('hkHistory')||'[]');if(t&&!h.includes(t)){h.unshift(t);localStorage.setItem('hkHistory',JSON.stringify(h.slice(0,20)));}}});
 </script></body>
 </html>
