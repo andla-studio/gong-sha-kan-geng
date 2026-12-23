@@ -1039,5 +1039,8 @@ function hkPage(id){var show={home:['dramas'],dramas:['dramas'],upload:['upload'
 document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(h==='#top')hkPage(location.hash==='#mine'?'mine':location.hash==='#upload'?'upload':location.hash==='#dramas'?'dramas':'home');else if(h==='#dramas')hkPage('dramas');else if(h==='#upload')hkPage('upload');else if(h==='#mine')hkPage('mine');else if(h==='#follow')hkPage('follow')});
 hkPage(location.hash==='#mine'?'mine':location.hash==='#upload'?'upload':location.hash==='#dramas'?'dramas':'home');
 </script>
-</body>
+<script>
+setInterval(function(){var h=JSON.parse(localStorage.getItem('hkHistory')||'[]');var el=document.getElementById('followList');if(el)el.innerHTML=h.length?h.map(function(x){return '<div style="background:#1c1c1e;border-radius:16px;padding:16px;margin:10px 0">'+x+'</div>'}).join(''):'<p>未有追劇紀錄，睇一套劇就會出現喺度。</p>'},1000);
+document.addEventListener('click',function(e){var c=e.target.closest('.card,.drama-card');if(c){var t=c.innerText.split('\n')[0];var h=JSON.parse(localStorage.getItem('hkHistory')||'[]');if(t&&!h.includes(t)){h.unshift(t);localStorage.setItem('hkHistory',JSON.stringify(h.slice(0,20)))}}});
+</script></body>
 </html>
