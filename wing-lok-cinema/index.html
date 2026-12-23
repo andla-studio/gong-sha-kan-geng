@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>永樂戲院・完整版 v15.8.4 恐怖氣氛版</title>
+<title>永樂戲院・完整版 v15.8.5 恐怖氣氛版</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;background:#020101;color:#e8d9b8;
@@ -252,7 +252,7 @@ window.addEventListener('pagehide',function(){if(window.__wlStarted&&!window.__w
       <button class="menubtn primary" id="startBtn">由第一晚開始</button>
       <button class="menubtn" id="continueBtn" style="display:none">繼續</button>
     </div>
-    <div class="credit">v15.8.4 恐怖氣氛版（七晚・每晚新異變・23:00–05:00）<br>開頭影片由 AI 生成<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
+    <div class="credit">v15.8.5 恐怖氣氛版（七晚・每晚新異變・23:00–05:00）<br>開頭影片由 AI 生成<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
   </div>
   <div class="overlay" id="endOv">
     <h1 id="endTitle">收工</h1><div class="en">END OF SHIFT</div>
@@ -59847,7 +59847,7 @@ const fan=new Group();fan.position.set(0,4.02,-5.6);fan.scale.setScalar(.72);sce
   bsh.quadraticCurveTo(-.06,0,0,-.07);
   const bgeo=new ExtrudeGeometry(bsh,{depth:.018,bevelEnabled:true,bevelThickness:.008,
     bevelSize:.01,bevelSegments:3,curveSegments:14});bgeo.rotateX(-Math.PI/2);
-  const blades=new InstancedMesh(bgeo,M.darkWood,3);
+  const blades=new InstancedMesh(bgeo,new MeshBasicMaterial({color:0x17100a}),3); // v15.8.5 unlit deep-wood blades: neon light cannot turn them red
  const m4=new Matrix4(),q=new Quaternion(),e=new Euler();
  for(let i=0;i<3;i++){e.set(0,i*Math.PI*2/3,0);q.setFromEuler(e);
    const off=new Vector3(.06,0,0).applyQuaternion(q);
@@ -59869,8 +59869,10 @@ const price=new Mesh(new PlaneGeometry(.62,.39),
   new MeshStandardMaterial({map:priceTex,roughness:.85}));
 price.position.set(.33,2.02,.12);price.scale.setScalar(.34);price.rotation.z=-.02;scene.add(price);
 // red/black ticket stacks on counter
-box(new MeshStandardMaterial({color:0x8e2418,roughness:.8}),.22,.04,.15,-.28,.92,.48);
-box(new MeshStandardMaterial({color:0x171310,roughness:.8}),.22,.04,.15,.28,.92,.48);
+const stackTex=(base,line)=>ctex(128,128,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);
+  for(let y=2;y<h;y+=5){g.fillStyle=line;g.fillRect(0,y,w,1);}});
+box(new MeshStandardMaterial({map:stackTex('#8e2418','rgba(30,8,4,.6)'),roughness:.85}),.22,.05,.15,-.28,.925,.48); // v15.8.5 layered paper edges
+box(new MeshStandardMaterial({map:stackTex('#1b1712','rgba(210,190,150,.28)'),roughness:.85}),.22,.05,.15,.28,.925,.48);
 // queue rope posts flanking walkway
 for(const sx of[-1,1])for(const z of[-3.2,-6.4]){
   const post=new Mesh(new CylinderGeometry(.035,.035,.92,10),M.brass);
@@ -59970,8 +59972,13 @@ neonChar.position.set(-.56,3.85,-12.4);scene.add(neonChar);
 /* ---------- v12 CCTV: CRT monitor showing the real lobby (2nd camera -> RT) ---------- */
 const cctvRT=new WebGLRenderTarget(384,288); // v15.4 higher res so guest/no-guest reads at a glance
 cctvRT.texture.colorSpace=SRGBColorSpace;
-const cctvCam=new PerspectiveCamera(34,384/288,.1,40);cctvCam.layers.set(1); // layer1 = CCTV subset only (lobby+guest+runner+blob+pools+neon)
-cctvCam.position.set(2.25,2.75,.75);cctvCam.lookAt(-.5,.95,-3.0); // guest centred in monitor // v15.4 guest bigger in frame, walk-in + counter both covered
+const cctvCam=new PerspectiveCamera(24,384/288,.1,40);cctvCam.layers.set(1); // v15.8.5 narrower on original axis: guest ~60% of monitor height; layer1 = CCTV subset only
+const cctvProxy=(()=>{const bd=new CapsuleGeometry(.155,.98,4,10);bd.translate(0,.92,0);
+  const hd=new SphereGeometry(.104,12,10);hd.translate(0,1.585,0);
+  const m=new Mesh(mergeGeometries([bd.toNonIndexed(),hd.toNonIndexed()],false),
+    new MeshBasicMaterial({color:0x93a894})); // v15.8.5 CCTV proxy figure: readable silhouette, ~0 draws cost
+  m.layers.set(1);m.frustumCulled=false;m.visible=false;scene.add(m);return m;})(); // layer1 = CCTV subset only (lobby+guest+runner+blob+pools+neon)
+cctvCam.position.set(2.25,2.75,.75);cctvCam.lookAt(-.5,.95,-3.0); // v15.8.5 original axis kept (guest-aimed angle cost +24 draws/+70k tris)
 const cctvGrp=new Group();cctvGrp.position.set(.94,-.58,-2.85);cctvGrp.rotation.y=-.38;cctvGrp.scale.setScalar(1.08);scene.add(cctvGrp);
 const crtMat=new MeshStandardMaterial({color:0x35302a,roughness:.55,metalness:.15});
 {const poleGeo=new CylinderGeometry(.035,.035,1.95,10);poleGeo.translate(0,.98,0);
@@ -60499,8 +60506,8 @@ const FAR_Z=GLASS_Z+(-3.72-GLASS_Z)*LOBBY_STRETCH; // -9.19
     new MeshBasicMaterial({map:glowTex,transparent:true,opacity:.5,blending:AdditiveBlending,depthWrite:false}));
   neonGlow.position.set(-.35,3.34,FAR_Z+.03);neonGlow.visible=false;scene.add(neonGlow);window.__neonGlow=neonGlow;
   sheen.visible=false;
-  fan.position.set(-.55,3.02,-4.9);fan.scale.setScalar(.42);
-  fanShadow.position.set(-.55,.03,-4.6);fanShadow.scale.setScalar(.75);
+  fan.position.set(-.95,3.38,-5.7);fan.scale.setScalar(.27); // v15.8.5 fan smaller/higher/further back + off lamp axis, no longer cuts frame
+  fanShadow.position.set(-.95,.03,-5.4);fanShadow.scale.setScalar(.5); // v15.8.5 follow smaller fan
   // poster boards along corridor (v13.1 angled stands): reactive left-mid = guest-2 event board
   reactiveBoard.position.set(-1.02,0,-4.35);reactiveBoard.rotation.y=.32;reactiveBoard.scale.setScalar(.72); // v15.7 full poster inside frame, no screen-edge crop
   reactiveBoard.userData.baseRotY=.36;reactiveBoard.userData.plane.material.map=reactive.tex;reactiveBoard.userData.plane.material.emissiveMap=reactive.tex;reactiveBoard.userData.plane.material.needsUpdate=true;
@@ -60606,12 +60613,34 @@ const FAR_Z=GLASS_Z+(-3.72-GLASS_Z)*LOBBY_STRETCH; // -9.19
      const st=box(M.darkWood,.30,.035,.19,tx,1.15,-.94);st.rotation.y=-.04;__mergeDark.push(st);
      const pg=new PlaneGeometry(.30,.19),uv=pg.attributes.uv;
      for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*.5+half);
-     pg.applyMatrix4(new Matrix4().compose(new Vector3(tx,1.169,-.94),
+     pg.applyMatrix4(new Matrix4().compose(new Vector3(tx,1.1815,-.94), // v15.8.5 raised: stack below gained paper thickness
        new Quaternion().setFromEuler(new Euler(-Math.PI/2,0,.04)),new Vector3(1,1,1)));
      labelGeos.push(pg.toNonIndexed());}
    const tixMesh=new Mesh(mergeGeometries(labelGeos,false),
      new MeshStandardMaterial({map:tixAtlas,roughness:.85}));
    tixMesh.receiveShadow=true;scene.add(tixMesh);}
+  // v15.8.5 counter dressing: wood-grain desk surface + ticket stacks with paper thickness on wooden bases (3 draws)
+  {const deskTex=ctex(512,256,(g,w,h)=>{g.fillStyle='#38220f';g.fillRect(0,0,w,h);
+     for(let i=0;i<90;i++){const y0=rnd(0,h);g.strokeStyle='rgba('+(Math.random()<.5?'14,7,2':'128,88,46')+','+rnd(.18,.5)+')';
+       g.lineWidth=rnd(.6,2.6);g.beginPath();g.moveTo(0,y0);
+       for(let x=0;x<=w;x+=32)g.lineTo(x,y0+Math.sin(x*.02+i)*rnd(1,4));g.stroke();}
+     for(let i=0;i<46;i++){g.strokeStyle='rgba(216,188,150,'+rnd(.05,.22)+')';g.lineWidth=rnd(.4,1);
+       const sx0=rnd(0,w),sy0=rnd(0,h);g.beginPath();g.moveTo(sx0,sy0);g.lineTo(sx0+rnd(8,60),sy0+rnd(-2,2));g.stroke();}
+     for(let i=0;i<7;i++){const gx=rnd(0,w),gy=rnd(0,h),gr=rnd(20,70);
+       const rg=g.createRadialGradient(gx,gy,2,gx,gy,gr);rg.addColorStop(0,'rgba(120,84,44,.16)');rg.addColorStop(1,'rgba(120,84,44,0)');
+       g.fillStyle=rg;g.fillRect(gx-gr,gy-gr,gr*2,gr*2);}});
+   const desk=new Mesh(new PlaneGeometry(3.5,.72),
+     new MeshStandardMaterial({map:deskTex,roughness:.72}));
+   desk.rotation.x=-Math.PI/2;desk.position.set(-.18,1.1385,-1.04);desk.receiveShadow=true;scene.add(desk);
+   const paperTex=ctex(128,128,(g,w,h)=>{g.fillStyle='#d9cdb2';g.fillRect(0,0,w,h);
+     for(let y=2;y<h;y+=4){g.fillStyle='rgba(110,90,60,'+rnd(.35,.65)+')';g.fillRect(0,y,w,1);}});
+   const baseGeos=[],paperGeos=[];
+   for(const tx of[-.40,0]){
+     const bg2=new BoxGeometry(.38,.02,.27);bg2.translate(tx,1.1425,-.94);baseGeos.push(bg2.toNonIndexed());
+     const pg2=new BoxGeometry(.312,.028,.202);pg2.translate(tx,1.166,-.94);paperGeos.push(pg2.toNonIndexed());}
+   const bases=new Mesh(mergeGeometries(baseGeos,false),M.darkWood);bases.receiveShadow=true;scene.add(bases);
+   const papers=new Mesh(mergeGeometries(paperGeos,false),new MeshStandardMaterial({map:paperTex,roughness:.9}));
+   papers.receiveShadow=true;scene.add(papers);}
   // ticket-stub book + date stamp on booth counter foreground (seller side, bottom of frame)
 
   /* ---- v15.6 Hong Kong old-cinema story props (merged, budget-lean) ---- */
@@ -61000,9 +61029,13 @@ function repaintHead(def,mat){
     for(const sx of[-1,1]){g.beginPath();g.moveTo(fx+sx*W*.032,H*.40);
       g.quadraticCurveTo(fx+sx*W*.045,H*.44,fx+sx*W*.038,H*.475);g.stroke();
       g.beginPath();g.moveTo(fx+sx*W*.062,ey);g.lineTo(fx+sx*W*.085,ey-H*.012);g.stroke();}}
-  if(K==='trench'||K==='oldman'){ // moustache (grey for old man, dark for trench)
-    ell(fx,my-H*.016,W*.038,H*.013,K==='oldman'?'rgba(176,168,152,.92)':'rgba(26,20,16,.94)');
-    ell(fx,my-H*.004,W*.02,H*.008,K==='oldman'?'rgba(150,142,128,.85)':'rgba(26,20,16,.9)');}
+  if(K==='trench'||K==='oldman'){ // v15.8.5 moustache: half thickness, grey-flecked feathered edges (was a solid black bar)
+    const myy2=def.key==='f002'?my:H*.361; // male-base head texture: real mouth sits at v~.361, not .462
+    ell(fx,myy2-H*.013,W*.036,H*.007,K==='oldman'?'rgba(176,168,152,.88)':'rgba(62,52,44,.85)');
+    ell(fx,myy2-H*.003,W*.019,H*.004,K==='oldman'?'rgba(150,142,128,.78)':'rgba(48,40,34,.78)');
+    for(let k=0;k<130;k++){const mx=fx+(Math.random()-.5)*W*.075,myy=myy2-H*.013+(Math.random()-.5)*H*.013;
+      g.fillStyle=Math.random()<.55?'rgba(172,162,146,'+(.25+Math.random()*.45)+')':'rgba(40,32,26,'+(.2+Math.random()*.35)+')';
+      g.fillRect(mx,myy,1.8,1.8);}}
   if(K==='taxi'||K==='trench'){ // stubble jaw
     for(let k=0;k<900;k++){const a=Math.random()*Math.PI,rr=.55+Math.random()*.45;
       const x=fx+Math.cos(a)*W*.062*rr,y=my+Math.sin(a)*H*.052*rr;
@@ -61088,17 +61121,27 @@ function buildOutfit(def){
   if(K==='auntie'){spherePart(grp,.016,gmat(0xc9a24b,.35),N,0,-.045,.115);}
   else if(K==='taxi'){const watch=new Mesh(new TorusGeometry(.042,.011,8,20),gmat(0x9a9a9a,.35));
     part(grp,watch,LH,0,.085,0,Math.PI/2.4);}
-  else if(K==='trench'){const gm=gmat(0x2a2118,.35),geos=[]; // glasses merged: 3 draws -> 1
-    for(const sx of[-1,1]){const g2=new TorusGeometry(.035,.0045,8,28);
-      g2.translate(sx*.037,.088,.116);geos.push(g2.toNonIndexed());}
-    const bg=new BoxGeometry(.028,.006,.006);bg.translate(0,.094,.118);geos.push(bg.toNonIndexed());
-    part(grp,new Mesh(mergeGeometries(geos,false),gm),H,0,0,0);}
+  else if(K==='trench'){const gm=new MeshStandardMaterial({color:0x9a865e,roughness:.32,metalness:.85}),geos=[]; // v15.8.5 glasses 0.8x, thin metal frame (was oversized dark rings)
+    for(const sx of[-1,1]){const g2=new TorusGeometry(.028,.0030,8,28);
+      g2.translate(sx*.0305,.088,.116);geos.push(g2.toNonIndexed());}
+    const bg=new BoxGeometry(.018,.0035,.0035);bg.translate(0,.0915,.118);geos.push(bg.toNonIndexed());
+    part(grp,new Mesh(mergeGeometries(geos,false),gm),H,0,0,0);
+    // v15.8.5 trench coat detail (ONE merged draw): lapels + collar + horn buttons, anchored to neck bone
+    const lm=gmat(0x5f4a2e,.72),lgs=[];
+    for(const sx of[-1,1]){const lb=new BoxGeometry(.05,.17,.012);
+      lb.applyMatrix4(new Matrix4().compose(new Vector3(sx*.058,-.138,.158),
+        new Quaternion().setFromEuler(new Euler(-.1,0,sx*-.38)),new Vector3(1,1,1)));lgs.push(lb.toNonIndexed());} // z pushed out below
+    const cb=new BoxGeometry(.17,.05,.012);
+    cb.applyMatrix4(new Matrix4().compose(new Vector3(0,-.068,.150),
+      new Quaternion().setFromEuler(new Euler(-.18,0,0)),new Vector3(1,1,1)));lgs.push(cb.toNonIndexed());
+    for(let k=0;k<3;k++){const bt=new SphereGeometry(.0105,10,8);bt.translate(0,-.215-k*.095,.168);lgs.push(bt.toNonIndexed());}
+    part(grp,new Mesh(mergeGeometries(lgs,false),lm),N,0,0,0);}
   /* glitch face v14.2-fix2: TWO bent alpha planes anchored on the REAL eyes/mouth
      (no googly eyeball spheres, no black-rectangle mouth, 2 draws total).
      Painted horror: stretched skin sockets, bloodshot veins, tiny pupils, tear
      streaks; mouth torn to the ears, dark-red depths, uneven teeth, skin tears. */
   const F=def.key==='f002'?{ex:.034,ey:.096,ez:.108,my:.040,mz:.106}
-                         :{ex:.037,ey:.100,ez:.112,my:.042,mz:.110};
+                         :{ex:.037,ey:.100,ez:.112,my:.016,mz:.110}; // v15.8.5 mouth plane lowered onto the real mouth (was on upper lip = black-bar look)
   let seed=7;const sr=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
   const skin=def.key==='f002'?'216,178,152':'198,152,118',skinDk='122,78,58';
   const eyesTex=ctex(512,288,(g,w,h)=>{g.clearRect(0,0,w,h);
@@ -61613,7 +61656,7 @@ async function loadAssets(){
     const model=cloneSkinned(bases[def.key]),group=new Group();group.add(model);group.visible=false;
     group.scale.set(def.sx,def.sy,def.sz);scene.add(group);
     const morphMeshes=[],mats=[];
-    model.traverse(o=>{if(o.isMesh){o.castShadow=!def.ghost;o.frustumCulled=false;o.layers.enable(1);
+    model.traverse(o=>{if(o.isMesh){o.castShadow=!def.ghost;o.frustumCulled=false; // v15.8.5 hipoly body out of CCTV layer (proxy figure replaces it; keeps peak draws in budget)
       if(o.morphTargetDictionary)morphMeshes.push(o);
       const wasArr=Array.isArray(o.material);
       const ms=wasArr?o.material:[o.material];
@@ -62444,6 +62487,8 @@ function frame(now){requestAnimationFrame(frame);
     cctvGhostHidden=cctvGhost;
     cctvScreenMat.map.offset.x=cctvGhost?rnd(-.06,.06):0;
     renderer.toneMappingExposure=4.5;const _fogD=scene.fog.density;scene.fog.density=.012; // v15.4 CCTV contrast lift
+    cctvProxy.visible=!!(cur&&cur.group.visible&&!cctvGhost); // v15.8.5 proxy follows the human guest; ghosts stay invisible on CCTV
+    if(cctvProxy.visible){cctvProxy.position.set(cur.group.position.x,0,cur.group.position.z);cctvProxy.scale.set(1,cur.group.scale.y,1);}
     renderer.setRenderTarget(cctvRT);renderer.render(scene,cctvCam);
     renderer.setRenderTarget(null);renderer.toneMappingExposure=0.86;scene.fog.density=_fogD;
     cctvGrp.visible=true;refl.visible=true;
