@@ -625,7 +625,9 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
         <div class="field"><label for="fGenre">分類</label>
           <select id="fGenre"><option>愛情</option><option>恐怖</option><option>搞笑</option><option>職場</option><option>懸疑</option><option>科幻</option></select>
         </div>
-        <div class="field wide"><label for="fLink">YouTube 連結（貼咗就真播放）</label><input id="fLink" placeholder="https://www.youtube.com/watch?v=…" inputmode="url"></div>
+        <div class="field wide"><label>影片來源</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="srcUpload" class="chip on" onclick="setSrcMode('upload')">上傳影片檔（用我哋播放器）</button><button type="button" id="srcYt" class="chip" onclick="setSrcMode('yt')">YouTube 連結</button></div></div>
+        <div class="field wide" id="videoField"><label for="fVideo">影片檔（MP4 最好，最多 100MB）</label><input id="fVideo" type="file" accept="video/*,.mov,.mkv"><p style="font-size:12.5px;color:var(--secondary);line-height:1.6;margin:8px 0 0">直接上傳嚟我哋度儲存，播放嗰陣用返香江劇場自己個播放器，同自家劇一模一樣。</p></div>
+        <div class="field wide" id="linkField" style="display:none"><label for="fLink">YouTube 連結（貼咗就真播放）</label><input id="fLink" placeholder="https://www.youtube.com/watch?v=…" inputmode="url"></div>
         <div class="field wide"><label for="fSyn">一句劇情簡介</label><textarea id="fSyn" placeholder="例如：每逢落雨，尾班電車都會停喺一個唔存在嘅站……" maxlength="140"></textarea></div>
         <div class="field wide"><label for="fPoster">海報圖（自己上傳，直度圖最好）</label><input id="fPoster" type="file" accept="image/*"><div style="display:flex;gap:12px;align-items:center;margin-top:10px"><img id="fPosterPreview" alt="海報預覽" style="display:none;width:54px;height:76px;object-fit:cover;border-radius:10px"><span style="font-size:12.5px;color:var(--secondary);line-height:1.6">揀咗圖會自動縮細先上傳。冇揀圖就自動用你條 YouTube 片嘅縮圖做海報。</span></div></div>
       </div>
@@ -1065,6 +1067,14 @@ function fallbackCopy(text){
   try{ document.execCommand("copy"); }catch(e){}
   document.body.removeChild(ta);
 }
+window.srcMode = "upload";
+window.setSrcMode = function(m){
+  window.srcMode = m;
+  $("videoField").style.display = m==="upload" ? "" : "none";
+  $("linkField").style.display = m==="yt" ? "" : "none";
+  $("srcUpload").classList.toggle("on", m==="upload");
+  $("srcYt").classList.toggle("on", m==="yt");
+};
 $("uploadForm").addEventListener("submit", function(e){
   e.preventDefault();
   var title = $("fTitle").value.trim().replace(/^《|》$/g,"");
@@ -1080,7 +1090,11 @@ $("uploadForm").addEventListener("submit", function(e){
     CREATORS.push({name:creatorName, bio:"香江劇場首批創作者，新劇上架中。", fans:"新加入", works:1});
     ci = CREATORS.length-1;
   } else { CREATORS[ci].works++; }
-  if(!yt){ toast("貼埋 YouTube 連結先交到審核"); $("fLink").focus(); return; }
+  if(window.srcMode==="upload"){
+    var vf = $("fVideo").files && $("fVideo").files[0];
+    if(!vf){ toast("揀埋影片檔先交到審核"); return; }
+    if(vf.size > 100*1024*1024){ toast("條片大過 100MB，壓細啲再試"); return; }
+  } else if(!yt){ toast("貼埋 YouTube 連結先交到審核"); $("fLink").focus(); return; }
   toast("《"+title+"》已提交審核，批咗先會公開");
 });
 
@@ -1091,7 +1105,7 @@ renderGrid();
 (function(){
  var API="https://heung-kong-submissions.andersho0904.workers.dev";
  fetch(API+"/dramas").then(r=>r.json()).then(function(list){
-   list.forEach(function(d,i){ var key="up"+i; POSTERS[key]={src:(d.poster&&d.poster.indexOf("data:image/")===0)?d.poster:("https://i.ytimg.com/vi/"+d.yt+"/hqdefault.jpg"),pos:"center"}; dramas.unshift({title:d.title,genre:d.genre||"懸疑",creator:0,poster:key,eps:1,mins:1,views:0,rating:0,isNew:true,tool:"創作者投稿 · YouTube 原片",yt:d.yt,source:"https://www.youtube.com/watch?v="+d.yt,syn:d.syn||"創作者投稿作品。",subs:[]}); });
+   list.forEach(function(d,i){ var key="up"+i; POSTERS[key]={src:(d.poster&&d.poster.indexOf("data:image/")===0)?d.poster:(d.yt?("https://i.ytimg.com/vi/"+d.yt+"/hqdefault.jpg"):POSTERS.guard.src),pos:"center"}; var nd={title:d.title,genre:d.genre||"懸疑",creator:0,poster:key,eps:1,mins:1,views:0,rating:0,isNew:true,tool:d.videoKey?"創作者投稿 · 平台原片":"創作者投稿 · YouTube 原片",yt:d.yt||"",source:d.yt?("https://www.youtube.com/watch?v="+d.yt):null,syn:d.syn||"創作者投稿作品。",subs:[]}; if(d.videoKey){ nd.video=API+"/video/"+d.videoKey; nd.videoPoster=POSTERS[key].src; } dramas.unshift(nd); });
    if(list.length) renderGrid();
    if(window.refreshFavStates) window.refreshFavStates();
  }).catch(function(){});
@@ -1115,7 +1129,19 @@ renderGrid();
  if(form) form.addEventListener("submit",function(){
    var u=null; try{u=JSON.parse(localStorage.getItem("hkUser")||"null")}catch(e){}
    var payload={title:document.getElementById("fTitle").value,link:document.getElementById("fLink").value,genre:document.getElementById("fGenre").value,creator:document.getElementById("fCreator").value,syn:document.getElementById("fSyn").value,poster:posterData||"",email:u?u.email:""};
-   fetch(API+"/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(r=>r.json()).then(function(res){ if(res.ok){alert("投稿成功，已交去審核！\n刪除碼："+res.deleteCode+"\n記低佢，擺錯咗用呢個碼喺「我的」刪返自己條片。批咗先會公開。");setTimeout(function(){location.reload()},800);} }).catch(function(){});
+   function send(){
+     fetch(API+"/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(r=>r.json()).then(function(res){ if(res.ok){alert("投稿成功，已交去審核！\n刪除碼："+res.deleteCode+"\n記低佢，擺錯咗用呢個碼喺「我的」刪返自己條片。批咗先會公開。");setTimeout(function(){location.reload()},800);} else { alert("投稿失敗咗，再試一次。"); } }).catch(function(){ alert("連唔到後台，再試一次。"); });
+   }
+   if(window.srcMode==="upload"){
+     var vf=document.getElementById("fVideo");
+     var file=vf&&vf.files&&vf.files[0];
+     if(!file) return;
+     if(window.toast) toast("上傳緊條片，唔好閂頁…");
+     fetch(API+"/upload-video",{method:"POST",headers:{"Content-Type":file.type||"video/mp4"},body:file}).then(r=>r.json()).then(function(res){
+       if(res&&res.key){ payload.videoKey=res.key; payload.link=""; send(); }
+       else { alert("條片上傳唔到（可能後台儲存未開通），改用 YouTube 連結試吓。"); }
+     }).catch(function(){ alert("條片上傳失敗，再試一次。"); });
+   } else { send(); }
  },true);
 })();
 </script>
