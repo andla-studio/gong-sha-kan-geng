@@ -422,7 +422,10 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 }
 </style>
-<style>#gbtn{border-radius:999px;overflow:hidden;width:fit-content;background:#1c1c1e;padding:4px}nav.bottom{}</style></head>
+<style>#gbtn{border-radius:999px;overflow:hidden;width:fit-content;background:#1c1c1e;padding:4px}nav.bottom{}</style><style>
+.bottomnav-in{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08))!important;backdrop-filter:blur(24px) saturate(220%) brightness(1.12);-webkit-backdrop-filter:blur(24px) saturate(220%);border:1px solid rgba(255,255,255,.5);border-radius:999px;margin:0 12px 12px;box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 16px 36px rgba(0,0,0,.5)}
+.search{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07))!important;backdrop-filter:blur(20px) saturate(200%);border:1px solid rgba(255,255,255,.4)!important;border-radius:999px!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}
+</style></head>
 <body>
 
 <!-- One glyph for every mark: the A holds the play triangle. -->
@@ -592,7 +595,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
   </section>
 
   <!-- UPLOAD -->
-  <section class="wrap" id="follow"><h2>追劇</h2><p style="color:var(--secondary);line-height:1.7">登入後，最愛同追劇紀錄會放喺度，睇到邊集記住邊集。</p><div id="followList"></div></section><section class="wrap" id="mine"><h2>我的</h2><p style="color:var(--secondary);line-height:1.7"></p><div style="background:#1c1c1e;border-radius:24px;padding:20px;margin:16px 0"><h3>登入有咩好？</h3><p>♥ 最愛收藏你鍾意嘅劇<br>▶ 追劇紀錄，睇到邊集記住<br>✓ 睇晒全部集數，唔止第一集<br>✎ 管理同刪除自己投稿</p></div><div style="margin-top:16px"><h3>刪除自己投稿</h3><input id="delId" placeholder="投稿 ID" style="display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px"><input id="delCode" placeholder="刪除碼" style="display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px"><button onclick="fetch('https://heung-kong-submissions.andersho0904.workers.dev/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:document.getElementById('delId').value,deleteCode:document.getElementById('delCode').value})}).then(r=>r.json()).then(x=>{alert(x.ok?'已刪除':'刪除碼唔啱');if(x.ok)location.reload()})" style="padding:12px 20px;border-radius:999px">刪除</button></div></section>
+  <section class="wrap" id="follow"><h2>追劇</h2><p style="color:var(--secondary);line-height:1.7">登入後，最愛同追劇紀錄會放喺度，睇到邊集記住邊集。</p><div id="followList"></div></section><section class="wrap" id="mine"><h2>我的</h2><p style="color:var(--secondary);line-height:1.7"></p><div id="loginBenefits" style="background:#1c1c1e;border-radius:24px;padding:20px;margin:16px 0"><h3>登入有咩好？</h3><p>♥ 最愛收藏你鍾意嘅劇<br>▶ 追劇紀錄，睇到邊集記住<br>✓ 睇晒全部集數，唔止第一集<br>✎ 管理同刪除自己投稿</p></div><div style="margin-top:16px"><h3>刪除自己投稿</h3><input id="delId" placeholder="投稿 ID" style="display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px"><input id="delCode" placeholder="刪除碼" style="display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px"><button onclick="fetch('https://heung-kong-submissions.andersho0904.workers.dev/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:document.getElementById('delId').value,deleteCode:document.getElementById('delCode').value})}).then(r=>r.json()).then(x=>{alert(x.ok?'已刪除':'刪除碼唔啱');if(x.ok)location.reload()})" style="padding:12px 20px;border-radius:999px">刪除</button></div></section>
 <section class="wrap" id="upload">
     <div class="sec-head"><h2>上架你嘅 AI 劇</h2></div>
     <p class="lead">三步上架：貼你已經出咗街嘅 YouTube 連結、填劇名同分類、撳上架——即刻出現喺劇集牆，撳開就真播放你條片。想正式加入首批，撳「複製投稿資料」傳俾我哋確認。</p>
@@ -1023,8 +1026,8 @@ renderGrid();
 <script>
 window.addEventListener('load',function(){
  var mine=document.getElementById('mine'); if(!mine) return;
- var box=document.createElement('div'); box.id='loginBox'; box.style.margin='16px 0'; mine.appendChild(box);
- function show(u){ box.innerHTML=u?('<p>已登入：'+u.name+'（'+u.email+'）</p><button onclick="localStorage.removeItem(\'hkUser\');location.reload()" style="padding:10px 18px;border-radius:999px">登出</button><div id="watchHist"></div>'):'<p>登入後睇晒全部集數，同埋有觀看紀錄。</p><div id="gbtn"></div>';
+ var box=document.createElement('div'); box.id='loginBox'; box.style.margin='16px 0'; mine.insertBefore(box,mine.children[1]);
+ function show(u){var b=document.getElementById('loginBenefits');if(b)b.style.display=u?'none':''; box.innerHTML=u?('<div style="background:#1c1c1e;border-radius:24px;padding:20px;display:flex;gap:16px;align-items:center"><div style="width:64px;height:64px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:28px">'+u.name[0]+'</div><div><h3 style="margin:0">'+u.name+'</h3><p style="margin:4px 0;color:#aaa">'+u.email+'</p></div></div><p></p><button onclick="localStorage.removeItem(\'hkUser\');location.reload()" style="padding:10px 18px;border-radius:999px">登出</button><div id="watchHist"></div>'):'<p>登入後睇晒全部集數，同埋有觀看紀錄。</p><div id="gbtn"></div>';
    if(u){ var h=JSON.parse(localStorage.getItem('hkHistory')||'[]'); var el=document.getElementById('watchHist'); if(el) el.innerHTML='<h3>觀看紀錄</h3>'+(h.length?h.map(x=>'<p>'+x+'</p>').join(''):'<p>未有紀錄</p>'); }
    else if(window.google){ google.accounts.id.initialize({client_id:'1071903389242-dfe4bmndb46a2hgkm73g1mun2unq6vo1.apps.googleusercontent.com',callback:function(r){ var p=JSON.parse(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); var user={name:p.name,email:p.email}; localStorage.setItem('hkUser',JSON.stringify(user)); fetch('https://heung-kong-submissions.andersho0904.workers.dev/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(user)}).catch(function(){}); show(user); }}); google.accounts.id.renderButton(document.getElementById('gbtn'),{theme:'filled_black',size:'large',text:'signin_with'}); }
  }
