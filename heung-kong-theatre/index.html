@@ -592,7 +592,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
   </section>
 
   <!-- UPLOAD -->
-  <section class="wrap" id="mine"><h2>我的</h2><p style="color:var(--secondary);line-height:1.7">收藏、追劇清單同觀看紀錄之後會放喺度。而家先睇真片，或者上架你嘅 AI 劇。</p></section>
+  <section class="wrap" id="mine"><h2>我的</h2><p style="color:var(--secondary);line-height:1.7">收藏、追劇清單同觀看紀錄之後會放喺度。而家先睇真片，或者上架你嘅 AI 劇。</p><div style="margin-top:16px"><h3>刪除自己投稿</h3><input id="delId" placeholder="投稿 ID" style="display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px"><input id="delCode" placeholder="刪除碼" style="display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px"><button onclick="fetch('https://heung-kong-submissions.andersho0904.workers.dev/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:document.getElementById('delId').value,deleteCode:document.getElementById('delCode').value})}).then(r=>r.json()).then(x=>{alert(x.ok?'已刪除':'刪除碼唔啱');if(x.ok)location.reload()})" style="padding:12px 20px;border-radius:999px">刪除</button></div></section>
 <section class="wrap" id="upload">
     <div class="sec-head"><h2>上架你嘅 AI 劇</h2></div>
     <p class="lead">三步上架：貼你已經出咗街嘅 YouTube 連結、填劇名同分類、撳上架——即刻出現喺劇集牆，撳開就真播放你條片。想正式加入首批，撳「複製投稿資料」傳俾我哋確認。</p>
@@ -1014,7 +1014,7 @@ renderGrid();
  var form=document.getElementById("uploadForm");
  if(form) form.addEventListener("submit",function(){
    var payload={title:document.getElementById("fTitle").value,link:document.getElementById("fLink").value,genre:document.getElementById("fGenre").value,creator:document.getElementById("fCreator").value,syn:document.getElementById("fSyn").value};
-   fetch(API+"/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(r=>r.json()).then(function(res){ if(res.ok) setTimeout(function(){location.reload()},800); }).catch(function(){});
+   fetch(API+"/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(r=>r.json()).then(function(res){ if(res.ok){alert("投稿成功！刪除碼："+res.deleteCode+"\n記低佢，擺錯咗用呢個碼喺「我的」刪返自己條片。");setTimeout(function(){location.reload()},800);} }).catch(function(){});
  },true);
 })();
 </script>
