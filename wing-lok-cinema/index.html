@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>永樂戲院・完整版 v15.8.2 恐怖氣氛版</title>
+<title>永樂戲院・完整版 v15.8.3 恐怖氣氛版</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;background:#020101;color:#e8d9b8;
@@ -252,7 +252,7 @@ window.addEventListener('pagehide',function(){if(window.__wlStarted&&!window.__w
       <button class="menubtn primary" id="startBtn">由第一晚開始</button>
       <button class="menubtn" id="continueBtn" style="display:none">繼續</button>
     </div>
-    <div class="credit">v15.8.2 恐怖氣氛版（七晚・每晚新異變・23:00–05:00）<br>開頭影片由 AI 生成<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
+    <div class="credit">v15.8.3 恐怖氣氛版（七晚・每晚新異變・23:00–05:00）<br>開頭影片由 AI 生成<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
   </div>
   <div class="overlay" id="endOv">
     <h1 id="endTitle">收工</h1><div class="en">END OF SHIFT</div>
@@ -61662,6 +61662,7 @@ function setTickets(on){$('tkRed').disabled=!on;$('tkBlack').disabled=!on;}
 function spawnGuest(i){guestIdx=i;const slot=nightSlots()[i];cur=guests[slot[0]];
   cur.ghost=!!slot[1];cur.clue=slot[2]||null;cur.lineNow=slot[3]||cur.line;
   cur.poster=night>=6&&cur.ghost; // v15.6 locked gate: poster clue from N6, ghosts only
+   if(!cur.ghost&&window.__horrorFx){window.__horrorFx.posterFlicker=0;window.__horrorFx.corridorOff=0;window.__horrorFx.neonCharOff=0;window.__horrorFx.hand=0;if(typeof handMesh!=='undefined')handMesh.material.opacity=0;} // v15.8.3 no residual fx into human
   cur.model.traverse(o=>{if(o.isMesh)o.castShadow=!(cur.ghost&&night>=2);}); // v15.6 fair gate: shadow clue only from N2 (rule 三)
   cur.group.visible=true;cur.setOpacity(1);
   cur.group.position.set(cur.x,cur.y||0,SPAWN_Z);cur.group.rotation.set(0,0,0);
@@ -62175,7 +62176,7 @@ let interlude={t:-1,dur:0,kind:'',sounded:false};
 window.__interludeLog=[];
 window.__interlude=()=>({log:window.__interludeLog,t:+interlude.t.toFixed(2),kind:interlude.kind});
 function startInterlude(){
-  const POINTS={3:[1,4],4:[1,4],5:[2,6],6:[1,4,6],7:[1,4,7]}; // early enough that 80/20 swaps preserve ghost count
+  const POINTS={3:[1,4],4:[1,4],5:[2,6],6:[1,4,6],7:[1,4,6]}; // v15.8.3: N7 third point moved 7->6; after guest 7 later non-repeat slots were all human (0% ghost), after guest 6 both swap candidates remain
   if(night<3||!POINTS[night].includes(guestIdx))return TEST?.25:(night===5?.45:1); // scheduled interludes only, mid-game onward
   /* 80/20 probability clue: after an interlude the next guest is 80% ghost, 20% human.
      Swap with a later slot to preserve the night's ghost count and clue allocation;
@@ -62281,11 +62282,12 @@ function frame(now){requestAnimationFrame(frame);
   /* v15.8 C light pack, local only, fairness: effects run between guests or for
      N6 ghosts; a human at the counter sees a completely normal scene. */
   const fx=window.__horrorFx,fxAllowed=(phase==='between'&&night>=3)||ghostNear;
-  if(fxAllowed&&Math.random()<dt*.55){const kind=['poster','corridor','neonchar','hand'][Math.floor(Math.random()*4)];
+  if(fxAllowed&&Math.random()<dt*.55){const kinds=night>=6?['poster','corridor','neonchar','hand']:['corridor','neonchar','hand'];const kind=kinds[Math.floor(Math.random()*kinds.length)]; // v15.8.3 poster gate N6+
     if(kind==='poster')fx.posterFlicker=.55;else if(kind==='corridor')fx.corridorOff=.4;
     else if(kind==='neonchar')fx.neonCharOff=rnd(.6,1.2);else fx.hand=Math.min(.85,fx.hand+.5);
     fx.log.push({kind,night,phase});tlog('horrorFx '+kind);}
-  fx.posterFlicker=Math.max(0,fx.posterFlicker-dt);fx.corridorOff=Math.max(0,fx.corridorOff-dt);
+  if(cur&&!cur.ghost&&(phase==='walkin'||phase==='counter'||phase==='arrive')){fx.posterFlicker=0;fx.corridorOff=0;fx.neonCharOff=0;fx.hand=0;} // v15.8.3 human counter always normal: clear residual hand/corridor/poster/neon timers
+   fx.posterFlicker=Math.max(0,fx.posterFlicker-dt);fx.corridorOff=Math.max(0,fx.corridorOff-dt);
   fx.neonCharOff=Math.max(0,fx.neonCharOff-dt);
   if(phase==='walkin'||phase==='counter')fx.hand=Math.max(0,fx.hand-dt*.25); // handprint fades before judgement
   const posterF=fx.posterFlicker>0?(Math.random()<.5?.18:.95):1;
