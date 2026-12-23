@@ -462,15 +462,6 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
     <div class="cont-row" id="contRow"></div>
   </section>
 
-  <!-- REAL VIDEO ENTRY: select first, enlarge inside detail -->
-  <section class="wrap" id="realVideoSec">
-    <div class="sec-head"><h2>首播真片</h2><span class="note">揀套戲入去先放大睇</span></div>
-    <a class="real-entry" href="ep1.html" style="text-decoration:none;color:inherit"><span><span class="re-t">《工廈看更前傳》EP1</span><div class="re-s">真片 · 36 秒 · 打直 9:16<br>阿傑雨夜入職，昌叔同沈國強出場</div></span></a><button class="real-entry" onclick="openDrama(0,true)" aria-label="入去睇永樂戲院開頭片">
-      <img src="wing-lok-poster.jpg" alt="永樂戲院開頭片海報">
-      <span><span class="re-t">《永樂戲院》開頭片</span><div class="re-s">真片 · 32 秒 · 打直 9:16<br>撳入套戲介面，先放大播放同全螢幕</div></span>
-      <span class="re-go"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span>
-    </button>
-  </section>
 
   <!-- DRAMAS -->
   <section class="wrap" id="dramas">
@@ -655,8 +646,8 @@ var dramas = [
   {title:"永樂夜場", genre:"恐怖", creator:0, poster:"cinema", video:"wing-lok-intro.mp4", videoPoster:"wing-lok-poster.jpg", eps:7, mins:3, views:128000, rating:4.9, tool:"AI 生成 · 廣東話配音", isNew:false,
    syn:"八九十年代舊戲院，新入職夜場售票員阿樂每晚 11 點開工。規矩紙寫明：唔好問客人去邊、唔好收冥通錢、散場後唔好望返轉頭。第七晚，佢要決定間戲院留唔留得低。",
    subs:["「先生，買飛定……搵人？」","「今晚嗰場，唔係俾人睇㗎。」","「你收咗佢啲錢，就要俾佢入場。」","「散場喇，唔好望返轉頭。」"]},
-  {title:"工廈夜更", genre:"懸疑", creator:0, poster:"guard", eps:15, mins:4, views:96400, rating:4.8, tool:"AI 生成 · CCTV 視角", isNew:false,
-   syn:"永昌工業大廈新看更第一晚返工，欠債、失蹤住客、12 樓永遠鎖住嘅單位。邊個講真話，邊個喺度試佢？每一集都係一晚，批准定拒絕，由你決定。",
+  {title:"工廈看更前傳", genre:"懸疑", creator:0, poster:"guard", video:"ep1-web.mp4", eps:1, mins:1, views:96400, rating:4.8, tool:"真片 · EP1 · 36 秒 · 打直 9:16", isNew:false,
+   syn:"阿傑雨夜入職做夜更看更，昌叔高佢一級、啱入嚟冇耐，沈國強先係主管。呢幢工廠大廈，藏住唔少秘密。",
    subs:["「12 樓？我哋大廈冇 12 樓㗎。」","「證件唔齊，唔好意思，唔入得。」","「CCTV 入面嗰個人，唔係我。」","「今晚，唔好開閘俾任何人。」"]},
   {title:"雨夜電車", genre:"愛情", creator:1, poster:"romance", eps:10, mins:3, views:84200, rating:4.7, tool:"AI 生成 · 油畫風", isNew:true,
    syn:"每逢落雨，尾班電車都會停喺一個唔存在嘅站。阿晴喺嗰度遇返十年前錯過嘅人——但電車開出之前，佢要揀留低定落車。",
