@@ -343,7 +343,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
 .player:fullscreen{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0;margin:0}
 .player.css-fullscreen{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important;z-index:9999!important;background:#000}
 .player.css-fullscreen video,.player.css-fullscreen iframe{width:100%;height:100%;object-fit:contain}
-.player.has-video .fs-btn{bottom:60px}
+.player.has-video .fs-btn{bottom:60px} .ai-label{position:absolute;left:10px;bottom:64px;z-index:5;font-size:11px;letter-spacing:.12em;color:rgba(255,255,255,.78);background:rgba(0,0,0,.38);padding:3px 8px;border-radius:999px;pointer-events:none}
 .player:-webkit-full-screen{width:100%;height:100%;max-height:none;border-radius:0;margin:0}
 .pp-btn{width:40px;height:40px;min-height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
 .pp-btn svg{width:14px;height:14px;fill:#000}
@@ -844,7 +844,7 @@ function renderSheet(autoplay){
   }
   var playerHtml = d.video
     ? '<div class="player has-video" id="playerBox">'
-      + '<video id="sheetVideo" src="'+d.video+'" poster="'+(d.videoPoster||"")+'" controls playsinline preload="metadata"'+(autoplay?" autoplay":"")+'></video>'
+      + '<video id="sheetVideo" src="'+d.video+'" poster="'+(d.videoPoster||"")+'" controls playsinline preload="metadata"'+(autoplay?" autoplay":"")+'></video><div class="ai-label">AI 生成影片</div>'
       + '<div class="player-top" style="justify-content:space-between"><span class="pt">'+esc(d.title)+' · 開頭片</span><button class="icon-btn" onclick="closeDrama()" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>'
       + '<button class="fs-btn" onclick="toggleFullscreen()" aria-label="全螢幕" style="z-index:4"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>'
     : d.yt
