@@ -1003,5 +1003,20 @@ $("uploadForm").addEventListener("submit", function(e){
 
 renderGrid();
 </script>
+
+<script>
+(function(){
+ var API="https://heung-kong-submissions.andersho0904.workers.dev";
+ fetch(API+"/dramas").then(r=>r.json()).then(function(list){
+   list.forEach(function(d){ dramas.unshift({title:d.title,genre:d.genre||"懸疑",creator:0,poster:"guard",eps:1,mins:1,views:0,rating:0,isNew:true,tool:"創作者投稿 · YouTube 原片",yt:d.yt,source:"https://www.youtube.com/watch?v="+d.yt,syn:d.syn||"創作者投稿作品。",subs:[]}); });
+   if(list.length) renderGrid();
+ }).catch(function(){});
+ var form=document.getElementById("uploadForm");
+ if(form) form.addEventListener("submit",function(){
+   var payload={title:document.getElementById("fTitle").value,link:document.getElementById("fLink").value,genre:document.getElementById("fGenre").value,creator:document.getElementById("fCreator").value,syn:document.getElementById("fSyn").value};
+   fetch(API+"/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(r=>r.json()).then(function(res){ if(res.ok) setTimeout(function(){location.reload()},800); }).catch(function(){});
+ },true);
+})();
+</script>
 </body>
 </html>
