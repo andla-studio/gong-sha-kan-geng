@@ -699,6 +699,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
 <section class="wrap" id="upload">
     <div class="sec-head"><h2>上架你嘅 AI 劇</h2></div>
     <p class="lead">三步上架：貼 YouTube 連結或者直接上傳影片檔、填劇名同分類、上傳埋海報圖，撳「即時上架」。投稿會即刻公開上劇集牆，撳開就真播放你條片。</p>
+    <p style="font-size:13px;color:var(--secondary);line-height:1.75;margin:10px 2px 0">守則：可以放你自己嘅品牌同標誌，但唔可以貼其他網站連結、QR Code，或者叫人去其他平台（YouTube 原片連結除外）——違規作品會即時停用。</p>
     <form class="form-card" id="uploadForm">
       <div class="form-grid">
         <div class="field"><label for="fTitle">劇名</label><input id="fTitle" placeholder="例如：《天水圍夜話》" maxlength="24" required></div>
@@ -710,6 +711,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
           <select id="fGenre"><option>愛情</option><option>恐怖</option><option>搞笑</option><option>職場</option><option>懸疑</option><option>科幻</option></select>
         </div>
         <div class="field wide"><label>影片來源</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="srcUpload" class="chip on" onclick="setSrcMode('upload')">上傳影片檔（用我哋播放器）</button><button type="button" id="srcYt" class="chip" onclick="setSrcMode('yt')">YouTube 連結</button></div></div>
+        <p style="grid-column:1/-1;font-size:12.5px;color:var(--secondary);line-height:1.65;margin:2px 0 0">小貼士：建議直接上傳影片檔，用返我哋自己嘅播放器——全螢幕、自動連播下一集，觀眾體驗會好啲。</p>
         <div class="field wide" id="videoField"><label for="fVideo">影片檔（MP4 最好，最多 100MB）</label><input id="fVideo" type="file" accept="video/*,.mov,.mkv"><p style="font-size:12.5px;color:var(--secondary);line-height:1.6;margin:8px 0 0">直接上傳嚟我哋度儲存，播放嗰陣用返香江劇場自己個播放器，同自家劇一模一樣。</p></div>
         <div class="field wide" id="linkField" style="display:none"><label for="fLink">YouTube 連結（貼咗就真播放）</label><input id="fLink" placeholder="https://www.youtube.com/watch?v=…" inputmode="url"></div>
         <div class="field wide"><label for="fSyn">一句劇情簡介</label><textarea id="fSyn" placeholder="例如：每逢落雨，尾班電車都會停喺一個唔存在嘅站……" maxlength="140"></textarea></div>
@@ -1214,7 +1216,7 @@ renderGrid();
  var API="https://heung-kong-submissions.andersho0904.workers.dev";
  fetch(API+"/dramas").then(r=>r.json()).then(function(list){
    var asgMap={}; try{asgMap=JSON.parse(localStorage.getItem("hkSeriesAssign")||"{}")}catch(e){}
-   list.forEach(function(d,i){ var key="up"+i; var asg=asgMap[d.title]||{}; POSTERS[key]={src:(d.poster&&d.poster.indexOf("data:image/")===0)?d.poster:(d.yt?("https://i.ytimg.com/vi/"+d.yt+"/hqdefault.jpg"):POSTERS.guard.src),pos:"center"}; var nd={id:d.id,series:d.series||asg.series||"",ep:(d.ep!=null?Number(d.ep):(asg.ep!=null?Number(asg.ep):null)),title:d.title,genre:d.genre||"懸疑",creator:0,poster:key,eps:1,mins:1,views:0,rating:0,isNew:true,tool:d.videoKey?"創作者投稿 · 平台原片":"創作者投稿 · YouTube 原片",yt:d.yt||"",source:d.yt?("https://www.youtube.com/watch?v="+d.yt):null,syn:d.syn||"創作者投稿作品。",subs:[]}; if(d.videoKey){ nd.video=API+"/video/"+d.videoKey; nd.videoPoster=POSTERS[key].src; } dramas.unshift(nd); });
+   list.forEach(function(d,i){ var key="up"+i; var asg=asgMap[d.title]||{}; POSTERS[key]={src:(d.poster&&d.poster.indexOf("data:image/")===0)?d.poster:(d.yt?("https://i.ytimg.com/vi/"+d.yt+"/hqdefault.jpg"):POSTERS.guard.src),pos:"center"}; var nd={id:d.id,series:d.series||asg.series||"",ep:(d.ep!=null?Number(d.ep):(asg.ep!=null?Number(asg.ep):null)),title:d.title,genre:d.genre||"懸疑",creator:0,poster:key,eps:1,mins:1,views:(d.views||0),rating:0,isNew:true,tool:d.videoKey?"創作者投稿 · 平台原片":"創作者投稿 · YouTube 原片",yt:d.yt||"",source:d.yt?("https://www.youtube.com/watch?v="+d.yt):null,syn:d.syn||"創作者投稿作品。",subs:[]}; if(d.videoKey){ nd.video=API+"/video/"+d.videoKey; nd.videoPoster=POSTERS[key].src; } dramas.unshift(nd); });
    if(list.length) renderGrid();
    if(window.refreshFavStates) window.refreshFavStates();
  }).catch(function(){});
@@ -1981,7 +1983,8 @@ if(mineSec){
     + '<p style="margin:0 0 6px">3. 本平台不會向任何創作者承諾或保證瀏覽量、收入或任何商業回報。任何以本平台名義要求付款或保證收益者，均非本平台人員，請小心詐騙。</p>'
     + '<p style="margin:0 0 6px">4. 留言內容只代表留言者個人立場，不代表本平台；違規留言將被刪除。</p>'
     + '<p style="margin:0 0 6px">5. 本平台保留拒絕或移除任何違規內容，以及終止違規帳戶投稿資格之權利。</p>'
-    + '<p style="margin:0">6. 繼續觀看及使用本平台，即代表你同意以上條款。</p>'
+    + '<p style="margin:0 0 6px">6. 創作者守則：作品可以出現創作者自己嘅品牌名、台名同標誌，但唔可以出現其他網站或平台嘅連結、網址或 QR Code，亦唔可以引導觀眾去其他平台或連結；以 YouTube 連結上架屬平台提供嘅功能，不受此限。平台建議創作者直接上傳影片檔，使用平台播放器，為觀眾提供更完整嘅觀看體驗。違反守則嘅作品，平台有權即時停用，唔作另行通知。</p>'
+    + '<p style="margin:0">7. 繼續觀看及使用本平台，即代表你同意以上條款。</p>'
     + '</div>';
   mineSec.appendChild(legalEl);
 }
@@ -2759,5 +2762,103 @@ if(typeof window.pickEp === "function"){
 })();
 </script>
 
+
+<script>
+/* ===== 觀看次數（2026-12-24）：後台真計數，照顯示由 0 起 ===== */
+(function(){
+  var API = "https://heung-kong-submissions.andersho0904.workers.dev";
+  var BUILTIN_VID = {"永樂夜場": "builtin-winglok", "工廈看更前傳": "builtin-guard"};
+  window.hkViewsMap = window.hkViewsMap || {};
+  function vidOf(d){
+    if(!d) return null;
+    if(d.id) return String(d.id);
+    return BUILTIN_VID[d.title] || null;
+  }
+  function countOf(d){
+    var v = vidOf(d); if(!v) return null;
+    if(typeof window.hkViewsMap[v] === "number") return window.hkViewsMap[v];
+    return (typeof d.views === "number") ? d.views : 0;
+  }
+  function fmt(n){ return "觀看 " + n + " 次"; }
+  function paintSheet(){
+    var meta = document.querySelector("#sheet .sheet-meta");
+    if(!meta || typeof current === "undefined" || current === null || typeof dramas === "undefined") return;
+    var d = dramas[current]; var n = countOf(d); if(n === null) return;
+    var sp = meta.querySelector("[data-hk-sheet-views]");
+    if(!sp){ sp = document.createElement("span"); sp.setAttribute("data-hk-sheet-views","1"); meta.appendChild(sp); }
+    sp.textContent = fmt(n);
+  }
+  function paintCards(){
+    if(typeof dramas === "undefined" || typeof hkGroups === "undefined") return;
+    var groups = hkGroups(dramas);
+    var byKey = {};
+    groups.forEach(function(g){
+      var total = 0, any = false;
+      g.eps.forEach(function(e){ var n = countOf(e.d); if(n !== null){ total += n; any = true; } });
+      if(any) byKey[g.key] = total;
+    });
+    document.querySelectorAll("#dramaGrid .card").forEach(function(card){
+      var m = (card.getAttribute("onclick")||"").match(/openDrama\((\d+)/);
+      if(!m) return;
+      var d = dramas[Number(m[1])]; if(!d) return;
+      var g = (typeof hkGroupOf === "function") ? hkGroupOf(d) : null; if(!g) return;
+      if(typeof byKey[g.key] !== "number") return;
+      var meta = card.querySelector(".card-meta"); if(!meta) return;
+      var sp = meta.querySelector("[data-hk-card-views]");
+      if(!sp){ sp = document.createElement("span"); sp.className = "card-sub2"; sp.setAttribute("data-hk-card-views","1"); meta.appendChild(sp); }
+      sp.textContent = fmt(byKey[g.key]);
+    });
+  }
+  window.hkPaintViews = function(){ paintCards(); paintSheet(); };
+  function fetchViews(){
+    fetch(API + "/views").then(function(r){ return r.json(); }).then(function(m){
+      if(m && typeof m === "object"){ for(var k in m) window.hkViewsMap[k] = m[k]; }
+      window.hkPaintViews();
+    }).catch(function(){});
+  }
+  if(typeof dramas !== "undefined"){
+    dramas.forEach(function(d){ var v = vidOf(d); if(v && typeof d.views === "number") window.hkViewsMap[v] = d.views; });
+  }
+  fetchViews();
+  setTimeout(fetchViews, 4000);
+  function todayStr(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
+  window.hkCountView = function(d){
+    var v = vidOf(d); if(!v) return;
+    var seen = {}; try{ seen = JSON.parse(localStorage.getItem("hkViewedDay")||"{}"); }catch(e){}
+    if(seen[v] === todayStr()) return;
+    seen[v] = todayStr();
+    try{ localStorage.setItem("hkViewedDay", JSON.stringify(seen)); }catch(e){}
+    fetch(API + "/view", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id: v})})
+      .then(function(r){ return r.json(); })
+      .then(function(res){ if(res && typeof res.views === "number"){ window.hkViewsMap[v] = res.views; window.hkPaintViews(); } })
+      .catch(function(){});
+  };
+  document.addEventListener("play", function(e){
+    if(e.target && e.target.id === "sheetVideo" && typeof current !== "undefined" && current !== null && typeof dramas !== "undefined"){
+      window.hkCountView(dramas[current]);
+    }
+  }, true);
+  var _openDrama = window.openDrama;
+  if(typeof _openDrama === "function"){
+    window.openDrama = function(i, autoplay, ep){
+      _openDrama(i, autoplay, ep);
+      if(autoplay && typeof dramas !== "undefined" && dramas[i] && dramas[i].yt) window.hkCountView(dramas[i]);
+    };
+  }
+  var _rs = window.renderSheet;
+  if(typeof _rs === "function"){
+    window.renderSheet = function(autoplay){
+      _rs(autoplay);
+      if(autoplay && typeof current !== "undefined" && current !== null && typeof dramas !== "undefined" && dramas[current] && dramas[current].yt) window.hkCountView(dramas[current]);
+      window.hkPaintViews();
+    };
+  }
+  var _rg = window.renderGrid;
+  if(typeof _rg === "function"){
+    window.renderGrid = function(){ _rg(); window.hkPaintViews(); };
+  }
+  setTimeout(function(){ window.hkPaintViews(); }, 3500);
+})();
+</script>
 </body>
 </html>
