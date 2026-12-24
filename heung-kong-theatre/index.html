@@ -1216,7 +1216,7 @@ renderGrid();
  var API="https://heung-kong-submissions.andersho0904.workers.dev";
  fetch(API+"/dramas").then(r=>r.json()).then(function(list){
    var asgMap={}; try{asgMap=JSON.parse(localStorage.getItem("hkSeriesAssign")||"{}")}catch(e){}
-   list.forEach(function(d,i){ var key="up"+i; var asg=asgMap[d.title]||{}; POSTERS[key]={src:(d.poster&&d.poster.indexOf("data:image/")===0)?d.poster:(d.yt?("https://i.ytimg.com/vi/"+d.yt+"/hqdefault.jpg"):POSTERS.guard.src),pos:"center"}; var nd={id:d.id,series:d.series||asg.series||"",ep:(d.ep!=null?Number(d.ep):(asg.ep!=null?Number(asg.ep):null)),title:d.title,genre:d.genre||"懸疑",creator:0,poster:key,eps:1,mins:1,views:(d.views||0),rating:0,isNew:true,tool:d.videoKey?"創作者投稿 · 平台原片":"創作者投稿 · YouTube 原片",yt:d.yt||"",source:d.yt?("https://www.youtube.com/watch?v="+d.yt):null,syn:d.syn||"創作者投稿作品。",subs:[]}; if(d.videoKey){ nd.video=API+"/video/"+d.videoKey; nd.videoPoster=POSTERS[key].src; } dramas.unshift(nd); });
+   list.forEach(function(d,i){ var key="up"+i; var asg=asgMap[d.title]||{}; POSTERS[key]={src:(d.poster&&d.poster.indexOf("data:image/")===0)?d.poster:(d.yt?("https://i.ytimg.com/vi/"+d.yt+"/hqdefault.jpg"):POSTERS.guard.src),pos:"center"}; var nd={id:d.id,series:d.series||asg.series||"",ep:(d.ep!=null?Number(d.ep):(asg.ep!=null?Number(asg.ep):null)),title:d.title,genre:d.genre||"懸疑",creator:0,creatorName:(d.creator||""),poster:key,eps:1,mins:1,views:(d.views||0),rating:0,isNew:true,tool:d.videoKey?"創作者投稿 · 平台原片":"創作者投稿 · YouTube 原片",yt:d.yt||"",source:d.yt?("https://www.youtube.com/watch?v="+d.yt):null,syn:d.syn||"創作者投稿作品。",subs:[]}; if(d.videoKey){ nd.video=API+"/video/"+d.videoKey; nd.videoPoster=POSTERS[key].src; } dramas.unshift(nd); });
    if(list.length) renderGrid();
    if(window.refreshFavStates) window.refreshFavStates();
  }).catch(function(){});
@@ -2858,6 +2858,131 @@ if(typeof window.pickEp === "function"){
     window.renderGrid = function(){ _rg(); window.hkPaintViews(); };
   }
   setTimeout(function(){ window.hkPaintViews(); }, 3500);
+})();
+</script>
+
+<style id="hk-channel-css">
+#hkChannel{position:fixed;inset:0;z-index:70;background:var(--bg,#0b0b0f);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#hkChannel.open{display:block}
+.hkch-wrap{max-width:560px;margin:0 auto;padding:14px 16px 110px}
+.hkch-top{display:flex;align-items:center;gap:10px;position:sticky;top:0;padding:10px 0;background:inherit;z-index:2}
+.hkch-back{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--label);font-size:19px;line-height:1;cursor:pointer;flex:none}
+.hkch-head{display:flex;gap:14px;align-items:center;margin:16px 0 6px}
+.hkch-ava{width:72px;height:72px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:#fff;background:linear-gradient(135deg,#3a3f4a,#191b20);border:1px solid rgba(255,255,255,.22)}
+.hkch-name{font-size:23px;font-weight:700;line-height:1.25}
+.hkch-stats{color:var(--secondary);font-size:13px;margin-top:4px;line-height:1.6}
+.hkch-bio{color:var(--secondary);font-size:13.5px;line-height:1.75;margin:8px 0 0}
+.hkch-follow{margin-top:12px;padding:9px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:#fff;color:#000;font-weight:600;font-size:14px;cursor:pointer}
+.hkch-follow.on{background:rgba(255,255,255,.12);color:var(--label)}
+.hkch-sec{font-size:16px;font-weight:700;margin:24px 0 12px}
+.hkch-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hkch-empty{color:var(--tertiary);font-size:13.5px;line-height:1.8;padding:18px 0}
+.hk-card-chname{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.45);cursor:pointer}
+.hk-sheet-chlink{display:inline-block;margin-top:10px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--label);font-size:13px;cursor:pointer}
+</style>
+<div id="hkChannel" role="dialog" aria-label="頻道頁"><div class="hkch-wrap" id="hkChannelWrap"></div></div>
+<script>
+/* ===== 頻道頁（2026-12-24）：撳創作者名睇晒佢嘅作品 ===== */
+(function(){
+  var BV = {"永樂夜場": "builtin-winglok", "工廈看更前傳": "builtin-guard"};
+  function chNameOf(d){
+    if(!d) return "";
+    if(d.creatorName) return d.creatorName;
+    var c = (typeof CREATORS !== "undefined") ? CREATORS[d.creator] : null;
+    return c ? c.name : "";
+  }
+  function vidOf(d){ if(!d) return null; if(d.id) return String(d.id); return BV[d.title] || null; }
+  function viewsOf(d){
+    var v = vidOf(d); if(!v) return (typeof d.views === "number") ? d.views : 0;
+    if(window.hkViewsMap && typeof window.hkViewsMap[v] === "number") return window.hkViewsMap[v];
+    return (typeof d.views === "number") ? d.views : 0;
+  }
+  function follows(){ try{ return JSON.parse(localStorage.getItem("hkFollowNames")||"{}"); }catch(e){ return {}; } }
+  window.hkToggleFollowName = function(name){
+    var f = follows();
+    if(f[name]) delete f[name]; else f[name] = 1;
+    try{ localStorage.setItem("hkFollowNames", JSON.stringify(f)); }catch(e){}
+    window.hkOpenChannel(name);
+  };
+  window.hkCloseChannel = function(){
+    var el = document.getElementById("hkChannel");
+    if(el) el.classList.remove("open");
+    document.body.style.overflow = "";
+  };
+  window.hkOpenChannel = function(name){
+    if(!name || typeof dramas === "undefined" || typeof hkGroups === "undefined") return;
+    dramas.forEach(function(d, i){ d._i = i; });
+    var mine = dramas.filter(function(d){ return chNameOf(d) === name; });
+    if(!mine.length) return;
+    var groups = hkGroups(mine);
+    var totalViews = 0;
+    mine.forEach(function(d){ totalViews += viewsOf(d); });
+    var bio = "";
+    if(typeof CREATORS !== "undefined"){ for(var i=0;i<CREATORS.length;i++){ if(CREATORS[i].name === name){ bio = CREATORS[i].bio || ""; break; } } }
+    var isF = !!follows()[name];
+    var cards = groups.map(function(g){
+      var d = g.anchor, multi = g.eps.length > 1;
+      return '<button class="card" onclick="hkCloseChannel();openDrama(' + d._i + ',false)">'
+        + '<span class="poster">' + posterImg(d) + (multi ? '<span class="hk-badge">共 ' + g.eps.length + ' 集</span>' : '') + '</span>'
+        + '<span class="card-meta"><span class="card-title">' + esc(multi ? g.key : d.title) + '</span>'
+        + '<span class="card-sub">' + esc(d.genre) + '</span>'
+        + '<span class="card-sub2">' + esc(d.tool || "") + '</span>'
+        + '<span class="card-sub2">觀看 ' + (function(){ var t=0; g.eps.forEach(function(e){ t += viewsOf(e.d); }); return t; })() + ' 次</span>'
+        + '</span></button>';
+    }).join("");
+    var wrap = document.getElementById("hkChannelWrap");
+    wrap.innerHTML = '<div class="hkch-top"><button class="hkch-back" onclick="hkCloseChannel()" aria-label="返回">‹</button><span style="font-weight:600">頻道</span></div>'
+      + '<div class="hkch-head"><div class="hkch-ava">' + esc(name.slice(0,1)) + '</div>'
+      + '<div><div class="hkch-name">' + esc(name) + '</div>'
+      + '<div class="hkch-stats">作品 ' + groups.length + ' 套 · 總觀看 ' + totalViews + ' 次</div>'
+      + '<button class="hkch-follow' + (isF ? " on" : "") + '" onclick="hkToggleFollowName(\'' + name.replace(/'/g, "\\'") + '\')">' + (isF ? "已追蹤" : "追蹤") + '</button></div></div>'
+      + (bio ? '<p class="hkch-bio">' + esc(bio) + '</p>' : '')
+      + '<div class="hkch-sec">全部作品</div>'
+      + (cards ? '<div class="hkch-grid">' + cards + '</div>' : '<div class="hkch-empty">暫時未有作品。</div>');
+    var el = document.getElementById("hkChannel");
+    el.classList.add("open"); el.scrollTop = 0;
+    document.body.style.overflow = "hidden";
+  };
+  /* 卡上面嘅創作者名可以撳 */
+  function linkifyCards(){
+    if(typeof dramas === "undefined") return;
+    document.querySelectorAll("#dramaGrid .card .card-sub").forEach(function(sub){
+      if(sub.querySelector(".hk-card-chname")) return;
+      var card = sub.closest(".card"); if(!card) return;
+      var m = (card.getAttribute("onclick")||"").match(/openDrama\((\d+)/); if(!m) return;
+      var d = dramas[Number(m[1])]; if(!d) return;
+      var name = chNameOf(d); if(!name) return;
+      var parts = sub.textContent.split(" · ");
+      if(parts[0] !== name) return;
+      sub.innerHTML = '<span class="hk-card-chname" data-ch="' + esc(name) + '">' + esc(name) + '</span>' + (parts.length > 1 ? ' · ' + esc(parts.slice(1).join(" · ")) : '');
+    });
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target && e.target.closest ? e.target.closest("[data-ch]") : null;
+    if(t){ e.preventDefault(); e.stopPropagation(); window.hkOpenChannel(t.getAttribute("data-ch")); }
+  }, true);
+  var _rg2 = window.renderGrid;
+  if(typeof _rg2 === "function"){ window.renderGrid = function(){ _rg2(); setTimeout(linkifyCards, 30); }; }
+  setTimeout(linkifyCards, 3800);
+  /* 劇集頁加「去頻道」掣 */
+  var _rs2 = window.renderSheet;
+  if(typeof _rs2 === "function"){
+    window.renderSheet = function(autoplay){
+      _rs2(autoplay);
+      try{
+        if(typeof current === "undefined" || current === null || typeof dramas === "undefined") return;
+        var d = dramas[current]; var name = chNameOf(d); if(!name) return;
+        var body = document.querySelector("#sheet .sheet-body"); if(!body) return;
+        if(body.querySelector("[data-hk-chlink]")) return;
+        var meta = body.querySelector(".sheet-meta"); if(!meta) return;
+        var btn = document.createElement("button");
+        btn.className = "hk-sheet-chlink"; btn.setAttribute("data-hk-chlink","1");
+        btn.textContent = name + " 頻道 ›";
+        btn.onclick = function(){ window.hkOpenChannel(name); };
+        meta.parentNode.insertBefore(btn, meta.nextSibling);
+      }catch(e){}
+    };
+  }
 })();
 </script>
 </body>
