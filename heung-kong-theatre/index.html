@@ -715,6 +715,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
         <div class="field wide" id="videoField"><label for="fVideo">影片檔（MP4 最好，最多 100MB）</label><input id="fVideo" type="file" accept="video/*,.mov,.mkv"><p style="font-size:12.5px;color:var(--secondary);line-height:1.6;margin:8px 0 0">直接上傳嚟我哋度儲存，播放嗰陣用返香江劇場自己個播放器，同自家劇一模一樣。</p></div>
         <div class="field wide" id="linkField" style="display:none"><label for="fLink">YouTube 連結（貼咗就真播放）</label><input id="fLink" placeholder="https://www.youtube.com/watch?v=…" inputmode="url"></div>
         <div class="field wide"><label for="fSyn">一句劇情簡介</label><textarea id="fSyn" placeholder="例如：每逢落雨，尾班電車都會停喺一個唔存在嘅站……" maxlength="140"></textarea></div>
+        <div class="field wide"><label for="fBio">頻道簡介（選填）</label><textarea id="fBio" placeholder="例如：我哋專拍港式懸疑短劇，每逢星期五出新集。" maxlength="120"></textarea><p style="font-size:12.5px;color:var(--secondary);line-height:1.6;margin:8px 0 0">呢段會顯示喺你個頻道頁，要用你登入嗰個 Google 帳戶先設定／修改到——唔係你個頻道，其他人改唔到。唔可以放連結。</p></div>
         <div class="field wide"><label for="fPoster">海報圖（自己上傳，直度圖最好）</label><input id="fPoster" type="file" accept="image/*"><div style="display:flex;gap:12px;align-items:center;margin-top:10px"><img id="fPosterPreview" alt="海報預覽" style="display:none;width:54px;height:76px;object-fit:cover;border-radius:10px"><span style="font-size:12.5px;color:var(--secondary);line-height:1.6">揀咗圖會自動縮細先上傳。冇揀圖就自動用你條 YouTube 片嘅縮圖做海報。</span></div></div>
       </div>
       <div style="margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
@@ -1282,7 +1283,7 @@ renderGrid();
  var form=document.getElementById("uploadForm");
  if(form) form.addEventListener("submit",function(){
    var u=null; try{u=JSON.parse(localStorage.getItem("hkUser")||"null")}catch(e){}
-   var payload={title:document.getElementById("fTitle").value,link:document.getElementById("fLink").value,genre:document.getElementById("fGenre").value,creator:document.getElementById("fCreator").value,syn:document.getElementById("fSyn").value,poster:posterData||"",email:u?u.email:"",series:(document.getElementById("fSeries")?document.getElementById("fSeries").value.trim():""),ep:(function(){var fe=document.getElementById("fEp");var fv=fe?parseInt(fe.value,10):NaN;return isNaN(fv)?null:fv})()};
+   var payload={title:document.getElementById("fTitle").value,link:document.getElementById("fLink").value,genre:document.getElementById("fGenre").value,creator:document.getElementById("fCreator").value,syn:document.getElementById("fSyn").value,poster:posterData||"",email:u?u.email:"",series:(document.getElementById("fSeries")?document.getElementById("fSeries").value.trim():""),ep:(function(){var fe=document.getElementById("fEp");var fv=fe?parseInt(fe.value,10):NaN;return isNaN(fv)?null:fv})(),bio:(document.getElementById("fBio")?document.getElementById("fBio").value.trim():""),idToken:(function(){try{return sessionStorage.getItem("hkIdTok")||""}catch(e){return ""}})()};
    try{ if(payload.series){ var sm={}; try{sm=JSON.parse(localStorage.getItem("hkSeriesAssign")||"{}")}catch(e){} sm[payload.title]={series:payload.series,ep:payload.ep}; localStorage.setItem("hkSeriesAssign",JSON.stringify(sm)); } }catch(e){}
    function send(){
      fetch(API+"/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(r=>r.json()).then(function(res){ if(res.ok){ hkSaveMySub(res,payload); hkShowSubmitResult(res,payload.title); } else { alert("投稿失敗咗，再試一次。"); } }).catch(function(){ alert("連唔到後台，再試一次。"); });
@@ -1308,7 +1309,7 @@ window.addEventListener('load',function(){
  var box=document.createElement('div'); box.id='loginBox'; box.style.margin='16px 0'; mine.insertBefore(box,mine.children[1]);
  function show(u){var b=document.getElementById('loginBenefits');if(b)b.style.display=u?'none':''; box.innerHTML=u?('<div style="background:#1c1c1e;border-radius:24px;padding:20px;display:flex;gap:16px;align-items:center"><div style="width:64px;height:64px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:28px">'+u.name[0]+'</div><div><div style="display:flex;align-items:center;gap:10px"><h3 style="margin:0">'+u.name+'</h3><button type="button" id="hkEditName" style="background:transparent;border:0;color:var(--secondary);font-size:13.5px;padding:4px 2px;cursor:pointer;flex:none">編輯</button><span id="hkProfInsignia" style="display:inline-flex;align-items:center;gap:6px;flex:none"></span></div><p style="margin:4px 0;color:#aaa">'+u.email+'</p></div></div>'):'<p>登入後睇晒全部集數，同埋有觀看紀錄。</p><div id="gbtn"></div>';
    
-   if(!u && window.google){ google.accounts.id.initialize({client_id:'1071903389242-dfe4bmndb46a2hgkm73g1mun2unq6vo1.apps.googleusercontent.com',callback:function(r){ var p=JSON.parse(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); var user={name:p.name,email:p.email}; localStorage.setItem('hkUser',JSON.stringify(user)); fetch('https://heung-kong-submissions.andersho0904.workers.dev/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(user)}).catch(function(){}); show(user); }}); google.accounts.id.renderButton(document.getElementById('gbtn'),{theme:'filled_black',size:'large',text:'signin_with'}); }
+   if(!u && window.google){ google.accounts.id.initialize({client_id:'1071903389242-dfe4bmndb46a2hgkm73g1mun2unq6vo1.apps.googleusercontent.com',callback:function(r){ var p=JSON.parse(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); var user={name:p.name,email:p.email}; localStorage.setItem('hkUser',JSON.stringify(user)); try{ sessionStorage.setItem('hkIdTok', r.credential); }catch(e){} fetch('https://heung-kong-submissions.andersho0904.workers.dev/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(user)}).catch(function(){}); show(user); }}); google.accounts.id.renderButton(document.getElementById('gbtn'),{theme:'filled_black',size:'large',text:'signin_with'}); }
  }
  show(JSON.parse(localStorage.getItem('hkUser')||'null'));
 });
@@ -2936,11 +2937,12 @@ if(typeof window.pickEp === "function"){
       + '<div><div class="hkch-name">' + esc(name) + '</div>'
       + '<div class="hkch-stats">作品 ' + groups.length + ' 套 · 總觀看 ' + totalViews + ' 次</div>'
       + '<button class="hkch-follow' + (isF ? " on" : "") + '" onclick="hkToggleFollowName(\'' + name.replace(/'/g, "\\'") + '\')">' + (isF ? "已追蹤" : "追蹤") + '</button></div></div>'
-      + (bio ? '<p class="hkch-bio">' + esc(bio) + '</p>' : '')
+      + '<p class="hkch-bio" id="hkChBio">' + esc(bio) + '</p><div id="hkChEdit"></div>'
       + '<div class="hkch-sec">全部作品</div>'
       + (cards ? '<div class="hkch-grid">' + cards + '</div>' : '<div class="hkch-empty">暫時未有作品。</div>');
     var el = document.getElementById("hkChannel");
     el.classList.add("open"); el.scrollTop = 0;
+    if(window.hkChannelBioLoad) window.hkChannelBioLoad(name);
     document.body.style.overflow = "hidden";
   };
   /* 卡上面嘅創作者名可以撳 */
@@ -2982,6 +2984,87 @@ if(typeof window.pickEp === "function"){
         meta.parentNode.insertBefore(btn, meta.nextSibling);
       }catch(e){}
     };
+  }
+})();
+</script>
+
+<style id="hk-chbio-css">
+.hkch-editbtn{margin-top:10px;padding:7px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:var(--label);font-size:13px;cursor:pointer}
+.hkch-hint{color:var(--tertiary);font-size:12.5px;margin-top:10px;line-height:1.7}
+.hkch-ta{width:100%;box-sizing:border-box;margin-top:10px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--label);font:inherit;font-size:14px;line-height:1.6;min-height:74px;resize:vertical}
+.hkch-row{display:flex;gap:8px;margin-top:10px;align-items:center}
+.hkch-save{padding:8px 20px;border-radius:999px;border:none;background:#fff;color:#000;font-weight:600;font-size:13.5px;cursor:pointer}
+.hkch-cancel{padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--label);font-size:13.5px;cursor:pointer}
+</style>
+<script>
+/* ===== 頻道簡介：登入帳戶綁定編輯（2026-12-24） ===== */
+(function(){
+  var API = "https://heung-kong-submissions.andersho0904.workers.dev";
+  var CLIENT_ID = "1071903389242-dfe4bmndb46a2hgkm73g1mun2unq6vo1.apps.googleusercontent.com";
+  var curName = "";
+  function hkU(){ try{ return JSON.parse(localStorage.getItem("hkUser")||"null"); }catch(e){ return null; } }
+  function tok(){ try{ return sessionStorage.getItem("hkIdTok")||""; }catch(e){ return ""; } }
+  function say(m){ if(window.toast) toast(m); }
+  window.hkChannelBioLoad = function(name){
+    curName = name;
+    var u = hkU();
+    var q = API + "/channel?name=" + encodeURIComponent(name) + (u && u.email ? "&email=" + encodeURIComponent(u.email) : "");
+    fetch(q).then(function(r){ return r.json(); }).then(function(j){
+      var bioEl = document.getElementById("hkChBio");
+      if(bioEl && j && typeof j.bio === "string" && j.bio) bioEl.textContent = j.bio;
+      renderEdit(j || {});
+    }).catch(function(){ renderEdit({}); });
+  };
+  function renderEdit(j){
+    var box = document.getElementById("hkChEdit"); if(!box) return;
+    var u = hkU();
+    if(!u){ box.innerHTML = '<p class="hkch-hint">你係呢個頻道嘅主人？登入返你嗰個 Google 帳戶，就可以編輯頻道簡介。</p>'; return; }
+    box.innerHTML = '<button class="hkch-editbtn" onclick="hkChBioEdit()">編輯簡介</button>';
+  }
+  window.hkChBioEdit = function(){
+    var box = document.getElementById("hkChEdit"); if(!box) return;
+    var bioEl = document.getElementById("hkChBio");
+    var cur = bioEl ? bioEl.textContent : "";
+    box.innerHTML = '<textarea class="hkch-ta" id="hkChBioTa" maxlength="120" placeholder="介紹下你個頻道：拍咩類型、幾耐出一次新集……（唔可以放連結）">' + cur.replace(/</g,"&lt;") + '</textarea>'
+      + '<div class="hkch-row"><button class="hkch-save" onclick="hkChBioSave()">儲存</button><button class="hkch-cancel" onclick="hkChannelBioLoad(\'' + curName.replace(/'/g,"\\'") + '\')">取消</button></div>'
+      + '<div id="hkChGbtn" style="margin-top:10px"></div>'
+      + '<p class="hkch-hint" id="hkChBioMsg"></p>';
+  };
+  window.hkChBioSave = function(){
+    var ta = document.getElementById("hkChBioTa"); if(!ta) return;
+    var bio = ta.value.trim();
+    var t = tok();
+    if(!t){ askGoogle(); return; }
+    fetch(API + "/channel-bio", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({idToken: t, name: curName, bio: bio})})
+      .then(function(r){ return r.json().then(function(j){ return {s: r.status, j: j}; }); })
+      .then(function(res){
+        if(res.s === 200){
+          var bioEl = document.getElementById("hkChBio"); if(bioEl) bioEl.textContent = res.j.bio || bio;
+          say("頻道簡介已更新");
+          window.hkChannelBioLoad(curName);
+        } else if(res.s === 403){
+          var m = document.getElementById("hkChBioMsg"); if(m) m.textContent = "呢個頻道屬於另一個 Google 帳戶，你改唔到。如果呢個係你嘅頻道，請用返開頻道嗰個帳戶登入。";
+        } else if(res.s === 401){
+          try{ sessionStorage.removeItem("hkIdTok"); }catch(e){}
+          askGoogle("登入驗證過咗期，撳下面個掣重新驗證一次就得。");
+        } else {
+          var m2 = document.getElementById("hkChBioMsg"); if(m2) m2.textContent = "儲存唔到：簡介唔可以超過 120 字或者帶連結。";
+        }
+      })
+      .catch(function(){ say("連唔到後台，再試一次"); });
+  };
+  function askGoogle(note){
+    var m = document.getElementById("hkChBioMsg");
+    if(m) m.textContent = note || "要驗證你係頻道主先改到，撳下面個掣用 Google 驗證一次。";
+    var gb = document.getElementById("hkChGbtn");
+    if(gb && window.google && google.accounts && google.accounts.id){
+      google.accounts.id.initialize({client_id: CLIENT_ID, callback: function(r){
+        try{ sessionStorage.setItem("hkIdTok", r.credential); }catch(e){}
+        window.hkChBioSave();
+      }});
+      gb.innerHTML = "";
+      google.accounts.id.renderButton(gb, {theme: "filled_black", size: "large", text: "continue_with"});
+    }
   }
 })();
 </script>
