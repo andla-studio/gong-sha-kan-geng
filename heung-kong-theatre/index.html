@@ -1384,7 +1384,7 @@ window.renderMineFav=renderMineFav;
         .then(function(res){
           if(res.s===200){ subs2.splice(idx,1); mySubsSet(subs2); renderMySubs(); toast('已刪除你嘅投稿'); setTimeout(function(){location.reload()},900); }
           else if(res.s===403){ toast('刪除碼唔啱，刪唔到'); btn.disabled=false; btn.textContent='刪除'; }
-          else if(res.s===404){ subs2.splice(idx,1); mySubsSet(subs2); renderMySubs(); toast('呢套劇已經唔喺後台度，已喺清單移除'); }
+          else if(res.s===404){ toast('後台未同步到呢條紀錄，等一分鐘再試'); btn.disabled=false; btn.textContent='刪除'; }
           else { toast('刪除失敗，試多次'); btn.disabled=false; btn.textContent='刪除'; }
         })
         .catch(function(){ toast('連唔到後台，試多次'); btn.disabled=false; btn.textContent='刪除'; });
@@ -1397,7 +1397,7 @@ window.renderMineFav=renderMineFav;
     if(!t||!c){toast('入晒劇名同刪除碼先');return;}
     fetch('https://heung-kong-submissions.andersho0904.workers.dev/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:t,deleteCode:c})})
     .then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})})
-    .then(function(res){ if(res.s===200){toast('已刪除你嘅投稿');setTimeout(function(){location.reload()},900);} else if(res.s===403){toast('刪除碼唔啱');} else {toast('搵唔到呢套投稿，檢查劇名有冇打錯');} })
+    .then(function(res){ if(res.s===200){toast('已刪除你嘅投稿');setTimeout(function(){location.reload()},900);} else if(res.s===403){toast('刪除碼唔啱');} else {toast('搵唔到呢套投稿——如果啱啱先投稿，後台同步要約一分鐘，等一陣再試；唔係就檢查劇名有冇打錯');} })
     .catch(function(){toast('連唔到後台，試多次');});
   });
 })();
