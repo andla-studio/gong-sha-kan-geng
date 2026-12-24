@@ -47,7 +47,8 @@
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments);}
 gtag('js',new Date());
-gtag('config','G-Q7BVEYJQ6X',{send_page_view:true,transport_type:'beacon'});
+gtag('set',{game_id:'gong_sha_kan_geng'});
+gtag('config','G-Q7BVEYJQ6X',{send_page_view:true,transport_type:'beacon',user_properties:{game_id:'gong_sha_kan_geng'}});
 window.__gskgAnalyticsEvents=[];
 /* Fallback: Muse preview / file:// / ad-block may block gtag.js, then page_view never fires and Realtime stays 0.
    If gtag.js has not loaded in 3s, send hits directly to GA collect endpoint via sendBeacon. */
@@ -55,14 +56,14 @@ window.__gskgCid=(function(){try{var c=localStorage.getItem('gskg-ga-cid');if(!c
 window.__gskgFallback=function(name,params){
   try{
     var q=new URLSearchParams({v:'2',tid:'G-Q7BVEYJQ6X',cid:window.__gskgCid,en:name,dl:location.href,dt:document.title});
-    var p=params||{}; Object.keys(p).forEach(function(k){q.set('ep.'+k,String(p[k]));});
+    var p=Object.assign({},params||{},{game_id:'gong_sha_kan_geng'}); Object.keys(p).forEach(function(k){q.set('ep.'+k,String(p[k]));});
     var url='https://www.google-analytics.com/g/collect?'+q.toString();
     if(navigator.sendBeacon) navigator.sendBeacon(url); else fetch(url,{method:'POST',mode:'no-cors',keepalive:true});
   }catch(e){}
 };
 window.trackGame=function(name,params){
   try{
-    var p=params||{};
+    var p=Object.assign({},params||{},{game_id:'gong_sha_kan_geng'});
     window.__gskgAnalyticsEvents.push({name:name,params:p});
     if(window.__gskgGtagLoaded&&typeof window.gtag==='function') window.gtag('event',name,p);
     else if(window.__gskgGtagFailed) window.__gskgFallback(name,p);
