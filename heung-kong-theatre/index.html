@@ -2387,6 +2387,158 @@ document.addEventListener("click", function(e){
 if(window.renderGrid) window.renderGrid();
 })();
 </script>
+<style id="hk-disc-css">
+.hkdisc-overlay{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}
+.hkdisc-overlay.show{opacity:1}
+.hkdisc-card{background:rgba(28,28,30,.88);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:28px 28px 0 0;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;padding:10px 22px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 24px 60px rgba(0,0,0,.5);animation:rise .34s cubic-bezier(.32,.72,.24,1)}
+.hkdisc-card h3{margin:6px 0 8px;font-size:20px;font-weight:700;text-align:center}
+.hkdisc-intro{margin:0 0 16px;color:var(--secondary);font-size:14.5px;line-height:1.7;text-align:center}
+.hkdisc-points{text-align:left}
+.hkdisc-points p{margin:0 0 12px;font-size:14.5px;line-height:1.75;color:var(--secondary)}
+.hkdisc-points p b{color:var(--label);font-weight:650}
+.hkdisc-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:transparent;border:0;border-top:1px solid var(--separator);color:var(--label);font:inherit;font-size:14.5px;font-weight:600;padding:14px 10px 10px;margin-top:4px;cursor:pointer;min-height:44px}
+.hkdisc-more svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.hkdisc-more.open svg{transform:rotate(180deg)}
+.hkdisc-full{display:none;border-top:1px solid var(--separator);padding-top:16px;margin-bottom:4px;max-height:38dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left}
+.hkdisc-full.open{display:block}
+.hkdisc-primary{display:block;width:100%;background:#fff;color:#000;border:0;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:600;min-height:48px;cursor:pointer;margin-top:14px}
+.hkdisc-ghost{display:block;width:100%;background:transparent;color:var(--secondary);border:0;padding:12px 20px;font-size:15px;margin-top:6px;cursor:pointer;min-height:44px}
+@media(min-width:760px){
+.hkdisc-overlay{align-items:center;padding:24px}
+.hkdisc-card{border-radius:28px;border-bottom:1px solid rgba(255,255,255,.12)}
+}
+@media(prefers-reduced-motion:reduce){.hkdisc-overlay{transition:none}.hkdisc-card{animation:none}.hkdisc-more svg{transition:none}}
+</style>
+<script>
+/* ===== 免責聲明一次性提示：首次開啟 App + 首次投稿 =====
+   全文重用「我的」頁頁尾 #hkLegal 既有內容（唔另寫一份，改版只需改頁尾嗰份）。
+   HK_DISCLAIMER_VER 日後 +1，首次開啟提示會再出一次。 */
+(function(){
+"use strict";
+var HK_DISCLAIMER_VER = 1;
+var LS_SEEN = "hkDisclaimerSeen";
+var LS_UP = "hkUploadDisclaimerSeen";
+var discEl = null;
+
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, String(v)); }catch(e){} }
+function hkDiscLegalHTML(){
+  var el = document.getElementById("hkLegal");
+  return el ? el.innerHTML : "";
+}
+function hkDiscOtherOpen(){
+  if(document.querySelector(".hkgate-overlay")) return true;
+  if(document.querySelector(".overlay.open")) return true;
+  return false;
+}
+function hkDiscClose(){
+  if(!discEl) return;
+  var el = discEl; discEl = null;
+  document.body.style.overflow = el.__hkPrevOverflow || "";
+  el.classList.remove("show");
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 280);
+}
+function hkDiscShow(opts){
+  if(discEl) return false;
+  var legal = hkDiscLegalHTML();
+  var pts = "";
+  opts.points.forEach(function(p){ pts += '<p><b>' + p[0] + '</b>' + p[1] + '</p>'; });
+  var el = document.createElement("div");
+  el.className = "hkdisc-overlay";
+  el.innerHTML = '<div class="hkdisc-card" role="dialog" aria-modal="true" aria-label="' + opts.heading + '">'
+    + '<div class="grabber"></div>'
+    + '<h3>' + opts.heading + '</h3>'
+    + (opts.intro ? '<p class="hkdisc-intro">' + opts.intro + '</p>' : '')
+    + '<div class="hkdisc-points">' + pts + '</div>'
+    + (legal ? '<button type="button" class="hkdisc-more">睇完整聲明<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="hkdisc-full">' + legal + '</div>' : '')
+    + '<button type="button" class="hkdisc-primary">' + opts.primary + '</button>'
+    + (opts.ghost ? '<button type="button" class="hkdisc-ghost">' + opts.ghost + '</button>' : '')
+    + '</div>';
+  document.body.appendChild(el);
+  discEl = el;
+  el.__hkPrevOverflow = document.body.style.overflow || "";
+  document.body.style.overflow = "hidden";
+  var more = el.querySelector(".hkdisc-more");
+  if(more){
+    more.addEventListener("click", function(){
+      var full = el.querySelector(".hkdisc-full");
+      var open = full.classList.toggle("open");
+      more.classList.toggle("open", open);
+    });
+  }
+  el.querySelector(".hkdisc-primary").addEventListener("click", function(){
+    var cb = opts.onPrimary;
+    hkDiscClose();
+    if(cb) cb();
+  });
+  var gh = el.querySelector(".hkdisc-ghost");
+  if(gh){
+    gh.addEventListener("click", function(){
+      var cb = opts.onGhost;
+      hkDiscClose();
+      if(cb) cb();
+    });
+  }
+  requestAnimationFrame(function(){ if(discEl === el) el.classList.add("show"); });
+  return true;
+}
+
+/* ---------- 1) 首次開啟：歡迎 + 重點 + 全文展開 ---------- */
+var HK_WELCOME_POINTS = [
+  ["AI 生成・純屬虛構：", "呢度所有影片都係 AI 生成或者 AI 輔助創作，片中人物同故事全部虛構，撞樣撞橋純屬巧合。"],
+  ["版權由投稿者負責：", "每部作品嘅版權同合法性由投稿者自己負責；如果你發現有侵權內容，聯絡我哋，我哋會盡快處理同下架。"],
+  ["唔承諾流量同收入：", "我哋唔會保證任何作品嘅瀏覽量或者收入。任何人用香江劇場個名要求你俾錢或者保證賺錢，嗰個一定唔係我哋嘅人，小心詐騙。"],
+  ["留言只代表個人：", "留言係留言者自己嘅立場，唔代表本平台；違規留言會被刪除。"]
+];
+function hkMaybeWelcome(){
+  if(lsGet(LS_SEEN) === String(HK_DISCLAIMER_VER)) return;
+  if(discEl) return;
+  if(hkDiscOtherOpen()){ setTimeout(hkMaybeWelcome, 450); return; }
+  hkDiscShow({
+    heading: "歡迎嚟到香江劇場",
+    intro: "呢度係俾香港 AI 短劇創作者發表作品嘅舞台。開始之前，有幾件事想你先知道：",
+    points: HK_WELCOME_POINTS,
+    primary: "我明白",
+    onPrimary: function(){ lsSet(LS_SEEN, HK_DISCLAIMER_VER); }
+  });
+}
+function hkDiscBoot(){ setTimeout(hkMaybeWelcome, 600); }
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", hkDiscBoot);
+else hkDiscBoot();
+
+/* ---------- 2) 首次投稿：喺 document capture 層面攔截 #uploadForm 嘅 submit，
+   確認前兩個 form handler（驗證 toast＋真投稿）都唔會行；取消＝完全唔交。 ---------- */
+var HK_UPLOAD_POINTS = [
+  ["版權你要負責：", "投稿作品嘅版權同合法性由你自己負責；投稿即係代表你確認自己擁有呢部作品嘅發表權利。"],
+  ["侵權會處理下架：", "如果有人投訴侵權，我哋會盡快處理同下架；平台亦保留拒絕或者移除違規內容、終止違規帳戶投稿資格嘅權利。"],
+  ["唔承諾收入：", "平台唔會承諾或者保證瀏覽量、收入或者任何商業回報；任何人用平台名義要求付款或者保證收益，都唔係我哋嘅人，請小心詐騙。"]
+];
+document.addEventListener("submit", function(e){
+  var f = e.target;
+  if(!f || f.id !== "uploadForm") return;
+  if(lsGet(LS_UP) === "1") return;
+  e.preventDefault();
+  e.stopPropagation();
+  e.stopImmediatePropagation();
+  if(discEl) return;
+  hkDiscShow({
+    heading: "投稿之前",
+    intro: "交片去審核之前，請先確認以下幾點：",
+    points: HK_UPLOAD_POINTS,
+    primary: "我明白，繼續投稿",
+    ghost: "取消",
+    onPrimary: function(){
+      lsSet(LS_UP, "1");
+      setTimeout(function(){
+        if(f.requestSubmit) f.requestSubmit();
+        else f.dispatchEvent(new Event("submit", {bubbles: true, cancelable: true}));
+      }, 80);
+    },
+    onGhost: function(){ /* 取消投稿：唔 set flag、唔交片，表單內容原封不動，下次交會再問 */ }
+  });
+}, true);
+})();
+</script>
 
 </body>
 </html>
