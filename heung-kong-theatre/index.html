@@ -444,7 +444,87 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
 .bottomnav-in.is-pressed{animation:barSquish .48s cubic-bezier(.22,1.35,.32,1)}
 @keyframes barSquish{0%{transform:scale(1,1)}28%{transform:scale(.982,1.025)}62%{transform:scale(1.006,.992)}100%{transform:scale(1,1)}}
 .search{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.08))!important;backdrop-filter:blur(22px) saturate(220%) brightness(1.12);-webkit-backdrop-filter:blur(22px) saturate(220%) brightness(1.12);border:1px solid rgba(255,255,255,.42)!important;border-radius:999px!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.75),0 8px 24px rgba(0,0,0,.22)}
-</style></head>
+</style><style id="hk-features">
+/* ===== 香江劇場新功能：留言 / 下拉刷新 / 管理版（沿用本 App 設計語言） ===== */
+/* 導覽列六格模式（管理分頁出現嗰陣先用） */
+.bottomnav-in.hk-six{grid-template-columns:repeat(6,1fr)}
+
+/* ---------- 留言區（劇集詳情底部） ---------- */
+.hk-comments{margin-top:30px;border-top:.5px solid var(--separator);padding-top:22px}
+.hk-c-head{font-size:17px;font-weight:700;margin:0 0 4px}
+.hk-c-head span{color:var(--secondary);font-weight:500;font-size:14px}
+.hk-c-item{display:flex;gap:11px;padding:13px 0}
+.hk-c-item + .hk-c-item{border-top:.5px solid var(--separator)}
+.hk-c-av{width:38px;height:38px;font-size:15px}
+.hk-c-main{flex:1;min-width:0}
+.hk-c-top{display:flex;align-items:baseline;gap:8px}
+.hk-c-name{font-size:14px;font-weight:600}
+.hk-c-time{font-size:12px;color:var(--tertiary);flex:none}
+.hk-c-text{margin:3px 0 0;font-size:14.5px;line-height:1.65;color:rgba(235,235,245,.88);word-break:break-word}
+.hk-c-empty{
+  text-align:center;padding:28px 20px;color:var(--secondary);
+  background:var(--group2);border-radius:20px;font-size:14.5px;line-height:1.8;margin-top:10px;
+}
+.hk-c-hint{color:var(--tertiary);font-size:13.5px;padding:10px 0;margin:0}
+.hk-c-form{display:flex;gap:9px;align-items:flex-end;margin-top:16px}
+.hk-c-form textarea{
+  flex:1;min-height:46px;max-height:120px;background:var(--group2);border:0;border-radius:14px;
+  padding:12px 15px;font-size:15.5px;outline:0;color:#fff;resize:none;font:inherit;line-height:1.45;
+}
+.hk-c-form textarea::placeholder{color:var(--tertiary)}
+.hk-c-form .act-btn{flex:none;height:46px}
+.hk-c-login{
+  margin-top:16px;background:var(--group2);border-radius:20px;padding:18px;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.hk-c-login p{margin:0;flex:1;min-width:180px;font-size:14.5px;line-height:1.65;color:var(--secondary)}
+
+/* ---------- 下拉刷新指示 ---------- */
+.hk-ptr{
+  position:fixed;left:50%;top:0;z-index:95;
+  transform:translate(-50%,-72px);
+  display:flex;align-items:center;gap:8px;
+  background:rgba(44,44,46,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  color:#fff;font-weight:600;font-size:13.5px;padding:10px 18px;border-radius:999px;
+  box-shadow:0 14px 40px rgba(0,0,0,.55);pointer-events:none;white-space:nowrap;
+}
+.hk-ptr svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hk-ptr.spin svg{animation:hkSpin .8s linear infinite}
+@keyframes hkSpin{to{transform:rotate(360deg)}}
+
+/* ---------- 管理版 ---------- */
+.hk-adm-sec{font-size:19px;font-weight:700;margin:30px 0 12px}
+.hk-adm-card{background:var(--group);border-radius:24px;padding:22px;margin:0 0 14px}
+.hk-adm-h{margin:0 0 6px;font-size:18px;font-weight:700}
+.hk-adm-sub{color:var(--secondary);font-size:13.5px;line-height:1.7;margin:0 0 16px}
+.hk-adm-row{display:flex;gap:14px;align-items:flex-start}
+.hk-adm-row img{width:63px;height:88px;object-fit:cover;border-radius:10px;flex:none;background:var(--group2)}
+.hk-adm-ph{width:63px;height:88px;border-radius:10px;flex:none;display:grid;place-items:center;background:linear-gradient(160deg,#3a3a3e,#141416);font-weight:700;font-size:22px}
+.hk-adm-meta{flex:1;min-width:0}
+.hk-adm-meta h3{margin:0 0 4px;font-size:17px;font-weight:700}
+.hk-adm-meta p{margin:2px 0;color:var(--secondary);font-size:13.5px;line-height:1.55;word-break:break-word}
+.hk-adm-acts{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.hk-btn{
+  height:44px;min-height:44px;padding:0 20px;border-radius:999px;
+  font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;
+}
+.hk-btn-primary{background:#fff;color:#000}
+.hk-btn-ghost{background:var(--group2);color:#fff}
+.hk-btn-danger{background:rgba(255,69,58,.16);color:#ff453a}
+.hk-btn-sm{height:34px;min-height:34px;padding:0 15px;font-size:13px}
+.hk-adm-empty{
+  text-align:center;padding:28px 20px;color:var(--secondary);
+  background:var(--group);border-radius:20px;font-size:14.5px;line-height:1.8;
+}
+.hk-adm-group{background:var(--group);border-radius:20px;overflow:hidden}
+.hk-adm-crow{display:flex;gap:11px;padding:13px 16px;position:relative;align-items:flex-start}
+.hk-adm-crow + .hk-adm-crow::before{
+  content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--separator);
+}
+.hk-adm-crow .hk-c-main p{word-break:break-word}
+.hk-adm-cmeta{font-size:12px;color:var(--tertiary);margin-top:3px;word-break:break-all}
+</style>
+</head>
 <body>
 
 <!-- One glyph for every mark: the A holds the play triangle. -->
@@ -640,6 +720,27 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
     </form>
   </section>
 
+  <section class="wrap" id="admin" style="display:none">
+    <div class="sec-head"><h2>管理</h2><span class="note">只有你嘅帳戶先睇到呢版</span></div>
+    <p class="lead">審批投稿、管理已公開劇集同留言，全部喺呢度搞掂，唔使再開另一個管理頁。呢度同獨立審核頁共用同一套後台，兩邊同步。</p>
+    <div class="hk-adm-card">
+      <h3 class="hk-adm-h">管理密鑰</h3>
+      <p class="hk-adm-sub">密鑰只會存喺呢部裝置嘅瀏覽器，唔會傳去其他地方，亦唔會寫死喺程式入面。</p>
+      <div class="field"><label for="admToken">管理密鑰（ADMIN_TOKEN）</label><input id="admToken" type="password" placeholder="管理密鑰" autocomplete="off"></div>
+      <div class="hk-adm-acts" style="margin-top:14px">
+        <button class="btn-submit" id="admSaveToken" type="button">儲存並載入</button>
+        <button class="btn-copy" id="admClearToken" type="button">清除已存密鑰</button>
+      </div>
+      <p class="form-note" id="admStatus">入咗管理密鑰，先會載入待審核投稿同留言管理。</p>
+    </div>
+    <h3 class="hk-adm-sec">待審核投稿</h3>
+    <div id="admPending"><p class="hk-adm-empty">未載入。入咗管理密鑰撳「儲存並載入」就會見到。</p></div>
+    <h3 class="hk-adm-sec">已公開投稿</h3>
+    <div id="admPub"><p class="hk-adm-empty">未載入。</p></div>
+    <h3 class="hk-adm-sec">留言管理</h3>
+    <div id="admComments"><p class="hk-adm-empty">未載入。入咗管理密鑰先會見到留言。</p></div>
+  </section>
+
   <footer>
     香江劇場 Heung Kong Theatre · 香港 AI 短劇集中地<br>
     </footer>
@@ -652,7 +753,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
     <a href="#dramas"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg>劇集</a>
     <a href="#upload"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8.5v7M8.5 12h7"/></svg>上架</a>
     
-    <a href="#follow"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>追劇</a><a href="#mine"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>我的</a>
+    <a href="#follow"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>追劇</a><a href="#mine"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>我的</a><a href="#admin" id="navAdmin" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>管理</a>
   </div>
 </nav>
 
@@ -1105,7 +1206,7 @@ renderGrid();
 (function(){
  var API="https://heung-kong-submissions.andersho0904.workers.dev";
  fetch(API+"/dramas").then(r=>r.json()).then(function(list){
-   list.forEach(function(d,i){ var key="up"+i; POSTERS[key]={src:(d.poster&&d.poster.indexOf("data:image/")===0)?d.poster:(d.yt?("https://i.ytimg.com/vi/"+d.yt+"/hqdefault.jpg"):POSTERS.guard.src),pos:"center"}; var nd={title:d.title,genre:d.genre||"懸疑",creator:0,poster:key,eps:1,mins:1,views:0,rating:0,isNew:true,tool:d.videoKey?"創作者投稿 · 平台原片":"創作者投稿 · YouTube 原片",yt:d.yt||"",source:d.yt?("https://www.youtube.com/watch?v="+d.yt):null,syn:d.syn||"創作者投稿作品。",subs:[]}; if(d.videoKey){ nd.video=API+"/video/"+d.videoKey; nd.videoPoster=POSTERS[key].src; } dramas.unshift(nd); });
+   list.forEach(function(d,i){ var key="up"+i; POSTERS[key]={src:(d.poster&&d.poster.indexOf("data:image/")===0)?d.poster:(d.yt?("https://i.ytimg.com/vi/"+d.yt+"/hqdefault.jpg"):POSTERS.guard.src),pos:"center"}; var nd={id:d.id,title:d.title,genre:d.genre||"懸疑",creator:0,poster:key,eps:1,mins:1,views:0,rating:0,isNew:true,tool:d.videoKey?"創作者投稿 · 平台原片":"創作者投稿 · YouTube 原片",yt:d.yt||"",source:d.yt?("https://www.youtube.com/watch?v="+d.yt):null,syn:d.syn||"創作者投稿作品。",subs:[]}; if(d.videoKey){ nd.video=API+"/video/"+d.videoKey; nd.videoPoster=POSTERS[key].src; } dramas.unshift(nd); });
    if(list.length) renderGrid();
    if(window.refreshFavStates) window.refreshFavStates();
  }).catch(function(){});
@@ -1224,5 +1325,375 @@ window.addEventListener('load',function(){
   });
 })();
 document.addEventListener('click',function(e){var c=e.target.closest('.card,.drama-card');if(c){var t=c.innerText.split('\n')[0];var h=JSON.parse(localStorage.getItem('hkHistory')||'[]');if(t&&!h.includes(t)){h.unshift(t);localStorage.setItem('hkHistory',JSON.stringify(h.slice(0,20)));}}});
-</script></body>
+</script><script>
+/* ===== 香江劇場新功能：留言 / 下拉刷新 / 管理版 ===== */
+(function(){
+"use strict";
+var HKAPI = "https://heung-kong-submissions.andersho0904.workers.dev";
+var ADMIN_EMAILS = ["anakinho94@gmail.com", "andersho0904@gmail.com"];
+
+function hkUser(){ try{ return JSON.parse(localStorage.getItem("hkUser")||"null"); }catch(e){ return null; } }
+function hkRelTime(ts){
+  var s = Math.max(0, (Date.now()-ts)/1000);
+  if(s < 60) return "剛剛";
+  if(s < 3600) return Math.floor(s/60)+" 分鐘前";
+  if(s < 86400) return Math.floor(s/3600)+" 小時前";
+  if(s < 86400*7) return Math.floor(s/86400)+" 日前";
+  var d = new Date(ts);
+  return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();
+}
+
+/* ---------- 功能一：每套劇留言（即時顯示） ---------- */
+var hkCurDramaId = null;
+function hkResolveDramaId(d){
+  if(!d) return null;
+  if(d.id) return d.id;
+  for(var i=0;i<dramas.length;i++){ if(dramas[i].id && dramas[i].title===d.title) return dramas[i].id; }
+  return null;
+}
+function hkCommentItem(c){
+  return '<div class="hk-c-item"><span class="avatar hk-c-av">'+esc((c.name||"觀").charAt(0))+'</span>'
+    + '<div class="hk-c-main"><div class="hk-c-top"><span class="hk-c-name">'+esc(c.name||"")+'</span>'
+    + '<span class="hk-c-time">'+hkRelTime(c.ts)+'</span></div>'
+    + '<p class="hk-c-text">'+esc(c.text||"")+'</p></div></div>';
+}
+function hkRenderCompose(){
+  var box = document.getElementById("hkCCompose"); if(!box) return;
+  var u = hkUser();
+  if(u && u.name && u.email){
+    box.innerHTML = '<div class="hk-c-form"><textarea id="hkCInput" rows="1" maxlength="300" placeholder="講吓你對呢集嘅睇法…"></textarea>'
+      + '<button class="act-btn primary" id="hkCSend" type="button">發布</button></div>';
+    document.getElementById("hkCSend").addEventListener("click", hkPostComment);
+    document.getElementById("hkCInput").addEventListener("keydown", function(e){
+      if(e.key==="Enter" && (e.metaKey||e.ctrlKey)) hkPostComment();
+    });
+  } else {
+    box.innerHTML = '<div class="hk-c-login"><p>登入後可以留言，同其他觀眾即時交流。</p>'
+      + '<button class="act-btn primary" type="button" id="hkCLogin">登入後留言</button></div>';
+    document.getElementById("hkCLogin").addEventListener("click", function(){
+      closeDrama(); hkPage("mine"); toast("登入之後就留得言喇");
+    });
+  }
+}
+function hkLoadComments(){
+  var list = document.getElementById("hkCList"); if(!list) return;
+  hkRenderCompose();
+  if(!hkCurDramaId){ list.innerHTML = ""; return; }
+  list.innerHTML = '<p class="hk-c-hint">載入留言緊…</p>';
+  fetch(HKAPI+"/comments?drama="+encodeURIComponent(hkCurDramaId))
+    .then(function(r){ return r.json(); })
+    .then(function(cs){
+      if(!Array.isArray(cs)) cs = [];
+      var cnt = document.getElementById("hkCCount");
+      if(cnt) cnt.textContent = cs.length ? ("· "+cs.length+" 則") : "";
+      list.innerHTML = cs.length ? cs.map(hkCommentItem).join("")
+        : '<div class="hk-c-empty">暫時未有留言，嚟做第一個啦。</div>';
+    })
+    .catch(function(){ list.innerHTML = '<p class="hk-c-hint">留言載入唔到，遲啲再試。</p>'; });
+}
+function hkPostComment(){
+  var ta = document.getElementById("hkCInput"); if(!ta) return;
+  var text = ta.value.trim();
+  if(!text){ toast("寫啲嘢先發布啦"); ta.focus(); return; }
+  var u = hkUser(); if(!u || !hkCurDramaId) return;
+  var btn = document.getElementById("hkCSend"); if(btn) btn.disabled = true;
+  fetch(HKAPI+"/comment", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({dramaId:hkCurDramaId, name:u.name, email:u.email, text:text})})
+    .then(function(r){ return r.json().then(function(j){ return {s:r.status, j:j}; }); })
+    .then(function(res){
+      if(btn) btn.disabled = false;
+      if(res.s===200 && res.j.ok){
+        ta.value = "";
+        var list = document.getElementById("hkCList");
+        if(list){
+          var empty = list.querySelector(".hk-c-empty"); if(empty) empty.remove();
+          var hint = list.querySelector(".hk-c-hint"); if(hint) hint.remove();
+          list.insertAdjacentHTML("afterbegin", hkCommentItem(res.j.comment));
+        }
+        toast("留言咗");
+      } else { toast("留言失敗，再試一次"); }
+    })
+    .catch(function(){ if(btn) btn.disabled = false; toast("連唔到後台，再試一次"); });
+}
+/* 喺劇集詳情（renderSheet）底部加留言區；renderSheet 係全域函數，同 hkPage 一樣用包裝方式接駁 */
+var hkOrigSheet = window.renderSheet;
+window.renderSheet = function(autoplay){
+  hkOrigSheet(autoplay);
+  var body = document.querySelector("#sheet .sheet-body");
+  if(!body) return;
+  var d = (typeof current!=="undefined" && current!==null) ? dramas[current] : null;
+  hkCurDramaId = hkResolveDramaId(d);
+  if(!hkCurDramaId) return;
+  var sec = document.createElement("div");
+  sec.className = "hk-comments";
+  sec.innerHTML = '<h3 class="hk-c-head">留言 <span id="hkCCount"></span></h3><div id="hkCList"></div><div id="hkCCompose"></div>';
+  body.appendChild(sec);
+  hkLoadComments();
+};
+
+/* ---------- 功能二：下拉刷新 + 返嚟自動更新 ---------- */
+function hkApiDrama(d, i){
+  var key = "up"+i;
+  POSTERS[key] = {src:(d.poster && d.poster.indexOf("data:image/")===0) ? d.poster
+    : (d.yt ? ("https://i.ytimg.com/vi/"+d.yt+"/hqdefault.jpg") : POSTERS.guard.src), pos:"center"};
+  var nd = {id:d.id, title:d.title, genre:d.genre||"懸疑", creator:0, poster:key, eps:1, mins:1,
+    views:0, rating:0, isNew:true,
+    tool: d.videoKey ? "創作者投稿 · 平台原片" : "創作者投稿 · YouTube 原片",
+    yt: d.yt||"", source: d.yt ? ("https://www.youtube.com/watch?v="+d.yt) : null,
+    syn: d.syn||"創作者投稿作品。", subs:[]};
+  if(d.videoKey){ nd.video = HKAPI+"/video/"+d.videoKey; nd.videoPoster = POSTERS[key].src; }
+  return nd;
+}
+function hkListSig(list){ return list.map(function(d){ return (d.id||"")+":"+(d.title||""); }).join("|"); }
+function hkAppliedSig(){
+  var seg = dramas.slice(0, Math.max(0, dramas.length-2));
+  return seg.map(function(d){ return (d.id||"")+":"+(d.title||""); }).reverse().join("|");
+}
+function hkApplyApi(list){
+  var builtins = dramas.slice(-2);
+  var fresh = [];
+  list.forEach(function(d, i){ fresh.unshift(hkApiDrama(d, i)); });
+  dramas.length = 0;
+  fresh.concat(builtins).forEach(function(x){ dramas.push(x); });
+}
+function hkRefresh(done){
+  fetch(HKAPI+"/dramas").then(function(r){ return r.json(); }).then(function(list){
+    if(!Array.isArray(list)) list = [];
+    if(hkListSig(list) !== hkAppliedSig()){
+      hkApplyApi(list);
+      renderGrid();
+      if(window.refreshFavStates) window.refreshFavStates();
+      if(done) done(true);
+    } else if(done) done(false);
+  }).catch(function(){ if(done) done(false); });
+}
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState==="visible") hkRefresh(null);
+});
+/* 下拉刷新：只喺主頁面捲到最頂、先拉落先觸發；唔阻正常捲動、橫向列同播放頁 */
+(function(){
+  var ind = document.createElement("div");
+  ind.className = "hk-ptr"; ind.id = "hkPtr";
+  ind.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg><span>拉下刷新</span>';
+  document.body.appendChild(ind);
+  var label = ind.querySelector("span"), arrow = ind.querySelector("svg");
+  var startY = null, armed = false, busy = false;
+  function reset(){
+    ind.classList.remove("spin");
+    ind.style.transition = "transform .25s ease";
+    ind.style.transform = "translate(-50%,-72px)";
+    if(arrow) arrow.style.transform = "";
+    if(label) label.textContent = "拉下刷新";
+    armed = false;
+  }
+  document.addEventListener("touchstart", function(e){
+    startY = null;
+    if(busy) return;
+    var ov = document.getElementById("overlay");
+    if(ov && ov.classList.contains("open")) return;
+    if(e.target.closest(".bottomnav,.cont-row,.ep-grid,.chips,.sheet")) return;
+    if(window.scrollY > 0) return;
+    startY = e.touches[0].clientY;
+    ind.style.transition = "none";
+  }, {passive:true});
+  document.addEventListener("touchmove", function(e){
+    if(startY===null || busy) return;
+    if(window.scrollY > 0){ startY = null; reset(); return; }
+    var dy = e.touches[0].clientY - startY;
+    if(dy <= 0){ ind.style.transform = "translate(-50%,-72px)"; armed = false; return; }
+    if(dy > 6 && e.cancelable) e.preventDefault();
+    var t = Math.min(dy*0.5, 86);
+    ind.style.transform = "translate(-50%,"+(-72+t)+"px)";
+    if(arrow) arrow.style.transform = "rotate("+Math.min(dy*2.2, 320)+"deg)";
+    armed = dy > 70;
+    if(label) label.textContent = armed ? "放手刷新" : "拉下刷新";
+  }, {passive:false});
+  document.addEventListener("touchend", function(){
+    if(startY===null) return;
+    startY = null;
+    if(armed && !busy){
+      busy = true;
+      ind.classList.add("spin");
+      if(label) label.textContent = "刷新緊…";
+      ind.style.transition = "transform .2s ease";
+      ind.style.transform = "translate(-50%,14px)";
+      hkRefresh(function(){ setTimeout(function(){ busy = false; reset(); }, 450); });
+    } else reset();
+  });
+})();
+
+/* ---------- 功能三：App 內「管理」版（只限管理員帳戶） ---------- */
+function hkIsAdmin(){
+  var u = hkUser();
+  return !!(u && u.email && ADMIN_EMAILS.indexOf(String(u.email).toLowerCase().trim()) >= 0);
+}
+function hkAdminCheck(){
+  var on = hkIsAdmin();
+  var link = document.getElementById("navAdmin");
+  if(link) link.style.display = on ? "" : "none";
+  var bar = document.querySelector(".bottomnav-in");
+  if(bar) bar.classList.toggle("hk-six", on);
+  if(!on){
+    var adm = document.getElementById("admin");
+    if(adm && adm.style.display!=="none") hkPage("home");
+  }
+}
+function hkAdmHeaders(){
+  return {"Content-Type":"application/json", "X-Admin-Token": localStorage.getItem("hkAdminToken")||""};
+}
+function hkAdmPreview(d){
+  if(d.videoKey){
+    var pa = (d.poster && d.poster.indexOf("data:image/")===0) ? (' poster="'+d.poster+'"') : "";
+    return '<video controls playsinline preload="metadata" src="'+HKAPI+"/video/"+d.videoKey+'"'+pa+' style="width:100%;border-radius:12px;margin-top:10px;background:#000"></video>';
+  }
+  if(d.yt) return '<p style="margin:10px 0 0"><a href="https://www.youtube.com/watch?v='+esc(d.yt)+'" target="_blank" rel="noopener" style="color:#0a84ff;font-size:14px">喺 YouTube 睇原片 ↗</a></p>';
+  return '<p style="margin:10px 0 0;color:var(--tertiary);font-size:13.5px">冇影片連結</p>';
+}
+function hkAdmPoster(d){
+  return (d.poster && d.poster.indexOf("data:image/")===0)
+    ? '<img src="'+d.poster+'" alt="投稿海報">'
+    : '<span class="hk-adm-ph">'+esc((d.title||"劇").charAt(0))+'</span>';
+}
+function hkAdmStatus(msg){ var el = document.getElementById("admStatus"); if(el) el.textContent = msg; }
+function hkAdmCard(d, actsHtml){
+  return '<div class="hk-adm-card"><div class="hk-adm-row">'+hkAdmPoster(d)
+    + '<div class="hk-adm-meta"><h3>'+esc(d.title)+'</h3>'
+    + '<p>'+esc(d.genre||"")+' · '+esc(d.creator||"")+'</p>'
+    + (d.syn ? '<p>'+esc(d.syn)+'</p>' : "")
+    + '<p>投稿帳戶：'+esc(d.email||d.uploaderEmail||"（冇登入）")+'</p>'
+    + '<div class="hk-adm-acts">'+actsHtml+'</div>'
+    + '</div></div>'+hkAdmPreview(d)+'</div>';
+}
+function hkAdmLoadPending(){
+  var el = document.getElementById("admPending"); if(!el) return;
+  if(!localStorage.getItem("hkAdminToken")){ el.innerHTML = '<p class="hk-adm-empty">入咗管理密鑰先會載入。</p>'; return; }
+  el.innerHTML = '<p class="hk-adm-empty">載入緊…</p>';
+  fetch(HKAPI+"/pending", {headers:hkAdmHeaders()})
+    .then(function(r){ return r.json().then(function(j){ return {s:r.status, j:j}; }); })
+    .then(function(res){
+      if(res.s===401){ el.innerHTML = '<p class="hk-adm-empty">密鑰唔啱（401），檢查返管理密鑰。</p>'; return; }
+      if(res.s===503){ el.innerHTML = '<p class="hk-adm-empty">後台未設定管理密鑰（503）。</p>'; return; }
+      var list = Array.isArray(res.j) ? res.j : [];
+      hkAdmStatus(list.length ? ("有 "+list.length+" 套等緊審核。") : "暫時冇待審核投稿。");
+      el.innerHTML = list.length ? list.map(function(d){
+        return hkAdmCard(d,
+          '<button class="hk-btn hk-btn-primary" type="button" data-adm-act="approve" data-id="'+esc(d.id)+'">批准公開</button>'
+          + '<button class="hk-btn hk-btn-danger" type="button" data-adm-act="reject" data-id="'+esc(d.id)+'">拒絕刪除</button>');
+      }).join("") : '<p class="hk-adm-empty">冇待審核投稿。<br>有人投稿嗰陣會出現喺呢度。</p>';
+    })
+    .catch(function(){ el.innerHTML = '<p class="hk-adm-empty">連唔到後台，試多次。</p>'; });
+}
+function hkAdmLoadPub(){
+  var el = document.getElementById("admPub"); if(!el) return;
+  fetch(HKAPI+"/dramas").then(function(r){ return r.json(); }).then(function(list){
+    if(!Array.isArray(list) || !list.length){ el.innerHTML = '<p class="hk-adm-empty">暫時冇已公開嘅投稿。</p>'; return; }
+    el.innerHTML = list.map(function(d){
+      return hkAdmCard(d, '<button class="hk-btn hk-btn-danger" type="button" data-adm-act="reject" data-id="'+esc(d.id)+'">下架刪除</button>');
+    }).join("");
+  }).catch(function(){ el.innerHTML = '<p class="hk-adm-empty">連唔到後台。</p>'; });
+}
+function hkAdmLoadComments(){
+  var el = document.getElementById("admComments"); if(!el) return;
+  if(!localStorage.getItem("hkAdminToken")){ el.innerHTML = '<p class="hk-adm-empty">入咗管理密鑰先會載入。</p>'; return; }
+  el.innerHTML = '<p class="hk-adm-empty">載入緊…</p>';
+  fetch(HKAPI+"/admin/comments", {headers:hkAdmHeaders()})
+    .then(function(r){ return r.json().then(function(j){ return {s:r.status, j:j}; }); })
+    .then(function(res){
+      if(res.s===401){ el.innerHTML = '<p class="hk-adm-empty">密鑰唔啱（401），檢查返管理密鑰。</p>'; return; }
+      var list = Array.isArray(res.j) ? res.j : [];
+      if(!list.length){ el.innerHTML = '<p class="hk-adm-empty">暫時未有任何留言。</p>'; return; }
+      el.innerHTML = '<div class="hk-adm-group">' + list.map(function(c){
+        return '<div class="hk-adm-crow"><span class="avatar hk-c-av">'+esc((c.name||"觀").charAt(0))+'</span>'
+          + '<div class="hk-c-main"><div class="hk-c-top"><span class="hk-c-name">'+esc(c.name||"")+'</span>'
+          + '<span class="hk-c-time">'+hkRelTime(c.ts)+'</span></div>'
+          + '<p class="hk-c-text">'+esc(c.text||"")+'</p>'
+          + '<p class="hk-adm-cmeta">'+esc(c.email||"")+' · 劇集 ID：'+esc(c.dramaId||"")+'</p></div>'
+          + '<button class="hk-btn hk-btn-danger hk-btn-sm" type="button" data-cdel="1" data-drama="'+esc(c.dramaId||"")+'" data-cid="'+esc(c.id||"")+'">刪除</button></div>';
+      }).join("") + '</div>';
+    })
+    .catch(function(){ el.innerHTML = '<p class="hk-adm-empty">連唔到後台，試多次。</p>'; });
+}
+function hkAdmAct(id, ok){
+  fetch(HKAPI+(ok?"/approve":"/reject"), {method:"POST", headers:hkAdmHeaders(), body:JSON.stringify({id:id})})
+    .then(function(r){
+      if(r.ok){ toast(ok ? "已批准公開" : "已刪除"); hkAdmLoadPending(); hkAdmLoadPub(); hkRefresh(null); }
+      else hkAdmStatus("操作失敗（"+r.status+"），再試。");
+    })
+    .catch(function(){ hkAdmStatus("連唔到後台，試多次。"); });
+}
+function hkAdmDelComment(dramaId, id){
+  fetch(HKAPI+"/admin/comment-delete", {method:"POST", headers:hkAdmHeaders(), body:JSON.stringify({dramaId:dramaId, id:id})})
+    .then(function(r){
+      if(r.ok){ toast("留言已刪除"); hkAdmLoadComments(); }
+      else toast("刪除失敗，再試一次");
+    })
+    .catch(function(){ toast("連唔到後台，再試一次"); });
+}
+var hkAdmInited = false;
+function hkAdminInit(){
+  var input = document.getElementById("admToken");
+  if(input && !input.value) input.value = localStorage.getItem("hkAdminToken")||"";
+  if(!hkAdmInited){
+    hkAdmInited = true;
+    var save = document.getElementById("admSaveToken");
+    if(save) save.addEventListener("click", function(){
+      var v = (document.getElementById("admToken").value||"").trim();
+      if(!v){ hkAdmStatus("入咗管理密鑰先。"); return; }
+      localStorage.setItem("hkAdminToken", v);
+      hkAdmStatus("已儲存，載入緊…");
+      hkAdmLoadPending(); hkAdmLoadPub(); hkAdmLoadComments();
+    });
+    var clear = document.getElementById("admClearToken");
+    if(clear) clear.addEventListener("click", function(){
+      localStorage.removeItem("hkAdminToken");
+      var inp = document.getElementById("admToken"); if(inp) inp.value = "";
+      hkAdmStatus("已清除呢部裝置存住嘅密鑰。");
+      hkAdmLoadPending(); hkAdmLoadComments();
+    });
+    ["admPending","admPub"].forEach(function(cid){
+      var box = document.getElementById(cid);
+      if(box) box.addEventListener("click", function(e){
+        var b = e.target.closest("[data-adm-act]"); if(!b) return;
+        hkAdmAct(b.getAttribute("data-id"), b.getAttribute("data-adm-act")==="approve");
+      });
+    });
+    var cbox = document.getElementById("admComments");
+    if(cbox) cbox.addEventListener("click", function(e){
+      var b = e.target.closest("[data-cdel]"); if(!b) return;
+      hkAdmDelComment(b.getAttribute("data-drama"), b.getAttribute("data-cid"));
+    });
+  }
+  if(localStorage.getItem("hkAdminToken")){ hkAdmLoadPending(); hkAdmLoadComments(); }
+  hkAdmLoadPub();
+}
+/* 將「管理」版接入現有 hkPage 導覽（包裝原函數，其他版面行為不變） */
+var hkPrevPage = window.hkPage;
+window.hkPage = function(id){
+  var adm = document.getElementById("admin");
+  if(id==="admin"){
+    ["dramas","recruit","why","future","brand","upload","follow","mine"].forEach(function(x){
+      var e = document.getElementById(x); if(e) e.style.display = "none";
+    });
+    document.querySelectorAll(".featured,.chips").forEach(function(e){ e.style.display = "none"; });
+    if(adm) adm.style.display = "";
+    document.querySelectorAll(".bottomnav a").forEach(function(x){
+      x.classList.toggle("active", x.getAttribute("href")==="#admin");
+    });
+    if(window.__hkMoveGlider) window.__hkMoveGlider();
+    window.scrollTo(0,0);
+    hkAdminInit();
+    return;
+  }
+  if(adm) adm.style.display = "none";
+  hkPrevPage(id);
+};
+document.addEventListener("click", function(e){
+  var a = e.target.closest("a");
+  if(a && a.getAttribute("href")==="#admin"){ e.preventDefault(); hkPage("admin"); }
+});
+hkAdminCheck();
+setInterval(hkAdminCheck, 3000);
+})();
+</script>
+</body>
 </html>
