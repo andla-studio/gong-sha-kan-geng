@@ -54,6 +54,14 @@ var tokenEl=document.getElementById("token"), listEl=document.getElementById("li
 tokenEl.value=localStorage.getItem("hkAdminToken")||"";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function headers(){return {"Content-Type":"application/json","X-Admin-Token":tokenEl.value.trim()};}
+function preview(d){
+  if(d.videoKey){
+    var pa=(d.poster&&d.poster.indexOf("data:image/")===0)?(' poster="'+d.poster+'"'):"";
+    return '<video controls playsinline preload="metadata" src="'+API+"/video/"+d.videoKey+'"'+pa+' style="width:100%;border-radius:12px;margin-top:10px;background:#000"></video>';
+  }
+  if(d.yt) return '<p><a href="https://www.youtube.com/watch?v='+esc(d.yt)+'" target="_blank" rel="noopener">喺 YouTube 睇原片 ↗</a></p>';
+  return '<p style="margin:10px 0 0;color:rgba(235,235,245,.62);font-size:13.5px">冇影片連結</p>';
+}
 function load(){
   var t=tokenEl.value.trim();
   if(!t){statusEl.textContent="入咗管理密鑰先。";return;}
@@ -72,9 +80,10 @@ function load(){
         +'<p>'+esc(d.genre||"")+' · '+esc(d.creator||"")+'</p>'
         +(d.syn?'<p>'+esc(d.syn)+'</p>':"")
         +'<p>投稿帳戶：'+esc(d.email||d.uploaderEmail||"（冇登入）")+'</p>'
-        +'<p><a href="https://www.youtube.com/watch?v='+esc(d.yt||"")+'" target="_blank" rel="noopener">喺 YouTube 睇原片 ↗</a></p>'
         +'<div class="acts"><button class="btn-ok" onclick="act(\''+d.id+'\',true)">批准公開</button><button class="btn-no" onclick="act(\''+d.id+'\',false)">拒絕刪除</button></div>'
-        +'</div></div></div>';
+        +'</div></div>'
+        +preview(d)
+        +'</div>';
     }).join("")||'<p class="empty">冇待審核投稿。<br>有人投稿嗰陣會出現喺呢度。</p>';
   }).catch(function(){statusEl.innerHTML='<span class="err">連唔到後台，試多次。</span>';});
 }
@@ -93,7 +102,9 @@ function loadPub(){
         +'<div class="meta"><h3>'+esc(d.title)+'</h3>'
         +'<p>'+esc(d.genre||"")+' · '+esc(d.creator||"")+'</p>'
         +'<div class="acts"><button class="btn-no" onclick="act(\''+d.id+'\',false)">下架刪除</button></div>'
-        +'</div></div></div>';
+        +'</div></div>'
+        +preview(d)
+        +'</div>';
     }).join("");
   }).catch(function(){ el.innerHTML='<p class="empty">連唔到後台。</p>'; });
 }
