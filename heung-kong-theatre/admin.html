@@ -18,6 +18,9 @@ button{border:0;cursor:pointer;font:inherit;font-weight:600;border-radius:999px;
 .btn{background:#fff;color:#000}
 .btn-ok{background:#30d158;color:#000}
 .btn-no{background:#ff453a;color:#fff}
+.btn-warn{background:rgba(255,159,10,.16);color:#ff9f0a;border:1px solid rgba(255,159,10,.4)}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:100;background:rgba(44,44,46,.94);color:#fff;font-weight:600;font-size:14.5px;padding:13px 22px;border-radius:999px;box-shadow:0 14px 40px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .28s,transform .28s;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 .btn-ghost{background:#2c2c2e;color:#fff}
 .row{display:flex;gap:14px;align-items:flex-start}
 .row img{width:63px;height:88px;object-fit:cover;border-radius:10px;flex:none;background:#2c2c2e}
@@ -45,15 +48,29 @@ button{border:0;cursor:pointer;font:inherit;font-weight:600;border-radius:999px;
   </div>
   <div id="list"></div>
   <h1 style="font-size:21px;margin-top:34px">已公開投稿</h1>
-  <p class="sub">已經批咗、而家公開緊嘅投稿。要收返落嚟就撳「下架刪除」。</p>
+  <p class="sub">已經批咗、而家公開緊嘅投稿。有咩事想即刻收起套劇，撳「停用」：即刻喺公開頁面消失、影片連結同時封鎖，隨時可以重新啟用，唔會刪片。真係要刪先撳「下架刪除」。</p>
   <div id="pubList"></div>
+  <h1 style="font-size:21px;margin-top:34px">已停用</h1>
+  <p class="sub">停用咗嘅投稿，觀眾睇唔到、影片連結亦已封鎖。撳「重新啟用」就會即刻公開返。</p>
+  <div id="disList"></div>
 </div>
+<div id="toast" role="status"></div>
 <script>
 var API="https://heung-kong-submissions.andersho0904.workers.dev";
 var tokenEl=document.getElementById("token"), listEl=document.getElementById("list"), statusEl=document.getElementById("status");
 tokenEl.value=localStorage.getItem("hkAdminToken")||"";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function headers(){return {"Content-Type":"application/json","X-Admin-Token":tokenEl.value.trim()};}
+var toastEl=document.getElementById("toast");
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add("show");clearTimeout(toastEl._h);toastEl._h=setTimeout(function(){toastEl.classList.remove("show")},2800);}
+function errText(status,j){
+  if(status===401) return "密鑰唔啱，動作冇生效";
+  if(status===503) return "後台未設定管理密鑰，動作冇生效";
+  if(status===404) return "搵唔到呢套劇，動作冇生效";
+  if(j&&j.error) return "後台回覆："+j.error+"，動作冇生效";
+  return "操作失敗（"+status+"），動作冇生效";
+}
+function failMsg(status,j){var m=errText(status,j);toast(m);statusEl.innerHTML='<span class="err">'+esc(m)+'。</span>';}
 function preview(d){
   if(d.videoKey){
     var pa=(d.poster&&d.poster.indexOf("data:image/")===0)?(' poster="'+d.poster+'"'):"";
@@ -85,12 +102,48 @@ function load(){
         +preview(d)
         +'</div>';
     }).join("")||'<p class="empty">冇待審核投稿。<br>有人投稿嗰陣會出現喺呢度。</p>';
+    loadDisabled();
   }).catch(function(){statusEl.innerHTML='<span class="err">連唔到後台，試多次。</span>';});
 }
 function act(id,ok){
+  if(!ok&&!confirm("「下架刪除」會即刻喺公開頁面移除呢套劇，兼刪埋影片檔案，冇得返轉頭。\n如果只係想暫時收起，用「停用」就得。\n\n確定要下架刪除？")) return;
   fetch(API+(ok?"/approve":"/reject"),{method:"POST",headers:headers(),body:JSON.stringify({id:id})})
-  .then(function(r){ if(r.ok){ load(); loadPub(); } else { statusEl.innerHTML='<span class="err">操作失敗（'+r.status+'），再試。</span>'; } })
-  .catch(function(){ statusEl.innerHTML='<span class="err">連唔到後台，試多次。</span>'; });
+  .then(function(r){ return r.json().then(function(j){return {s:r.status,ok:r.ok,j:j};}).catch(function(){return {s:r.status,ok:r.ok,j:null};}); })
+  .then(function(res){
+    if(res.ok){ toast(ok?"已批准公開":"已下架刪除"); load(); loadPub(); loadDisabled(); }
+    else failMsg(res.s,res.j);
+  })
+  .catch(function(){ toast("連唔到後台，動作冇生效"); statusEl.innerHTML='<span class="err">連唔到後台，試多次。</span>'; });
+}
+function setStatus(id,status){
+  if(status==="disabled"&&!confirm("停用之後，呢套劇會即時喺公開頁面消失，影片連結同時封鎖，觀眾即刻睇唔到。\n隨時可以喺「已停用」嗰度重新啟用，唔會刪片。\n\n確定要停用？")) return;
+  fetch(API+"/admin/set-status",{method:"POST",headers:headers(),body:JSON.stringify({id:id,status:status})})
+  .then(function(r){ return r.json().then(function(j){return {s:r.status,ok:r.ok,j:j};}).catch(function(){return {s:r.status,ok:r.ok,j:null};}); })
+  .then(function(res){
+    if(res.ok){ toast(status==="disabled"?"已停用，公開頁面即時消失":"已重新啟用"); loadPub(); loadDisabled(); }
+    else failMsg(res.s,res.j);
+  })
+  .catch(function(){ toast("連唔到後台，動作冇生效"); statusEl.innerHTML='<span class="err">連唔到後台，試多次。</span>'; });
+}
+function loadDisabled(){
+  var el=document.getElementById("disList");
+  var t=tokenEl.value.trim();
+  if(!t){el.innerHTML='<p class="empty">入咗管理密鑰先會載入。</p>';return;}
+  fetch(API+"/admin/all",{headers:headers()}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j};});})
+  .then(function(res){
+    if(res.s!==200){el.innerHTML='<p class="empty">'+esc(errText(res.s,res.j))+'。</p>';return;}
+    var list=(Array.isArray(res.j)?res.j:[]).filter(function(d){return d.status==="disabled";});
+    if(!list.length){el.innerHTML='<p class="empty">暫時冇已停用嘅投稿。</p>';return;}
+    el.innerHTML=list.map(function(d){
+      var poster=(d.poster&&d.poster.indexOf("data:image/")===0)?('<img src="'+d.poster+'" alt="投稿海報">'):('<span class="ph">'+esc((d.title||"劇").charAt(0))+'</span>');
+      return '<div class="card"><div class="row">'+poster
+        +'<div class="meta"><h3>'+esc(d.title)+'</h3>'
+        +'<p>'+esc(d.genre||"")+' · '+esc(d.creator||"")+'</p>'
+        +'<p>投稿帳戶：'+esc(d.email||d.uploaderEmail||"（冇登入）")+'</p>'
+        +'<div class="acts"><button class="btn-ok" onclick="setStatus(\''+d.id+'\',\'approved\')">重新啟用</button><button class="btn-no" onclick="act(\''+d.id+'\',false)">下架刪除</button></div>'
+        +'</div></div></div>';
+    }).join("");
+  }).catch(function(){ el.innerHTML='<p class="empty">連唔到後台。</p>'; });
 }
 function loadPub(){
   var el=document.getElementById("pubList");
@@ -101,7 +154,7 @@ function loadPub(){
       return '<div class="card"><div class="row">'+poster
         +'<div class="meta"><h3>'+esc(d.title)+'</h3>'
         +'<p>'+esc(d.genre||"")+' · '+esc(d.creator||"")+'</p>'
-        +'<div class="acts"><button class="btn-no" onclick="act(\''+d.id+'\',false)">下架刪除</button></div>'
+        +'<div class="acts"><button class="btn-warn" onclick="setStatus(\''+d.id+'\',\'disabled\')">停用</button><button class="btn-no" onclick="act(\''+d.id+'\',false)">下架刪除</button></div>'
         +'</div></div>'
         +preview(d)
         +'</div>';
@@ -109,6 +162,7 @@ function loadPub(){
   }).catch(function(){ el.innerHTML='<p class="empty">連唔到後台。</p>'; });
 }
 loadPub();
+loadDisabled();
 document.getElementById("loadBtn").addEventListener("click",load);
 document.getElementById("clearBtn").addEventListener("click",function(){localStorage.removeItem("hkAdminToken");tokenEl.value="";statusEl.textContent="已清除呢部裝置存住嘅密鑰。";});
 if(tokenEl.value) load();
