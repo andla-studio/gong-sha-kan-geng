@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>永樂戲院・完整版 v15.8.6 恐怖氣氛版</title>
+<title>永樂戲院・完整版 v15.8.7 恐怖氣氛版</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;background:#020101;color:#e8d9b8;
@@ -252,7 +252,7 @@ window.addEventListener('pagehide',function(){if(window.__wlStarted&&!window.__w
       <button class="menubtn primary" id="startBtn">由第一晚開始</button>
       <button class="menubtn" id="continueBtn" style="display:none">繼續</button>
     </div>
-    <div class="credit">v15.8.6 恐怖氣氛版（七晚・每晚新異變・23:00–05:00）<br>開頭影片由 AI 生成<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
+    <div class="credit">v15.8.7 恐怖氣氛版（七晚・每晚新異變・23:00–05:00）<br>開頭影片由 AI 生成<br>Avatars &amp; animations: Microsoft Rocketbox (MIT License)</div>
   </div>
   <div class="overlay" id="endOv">
     <h1 id="endTitle">收工</h1><div class="en">END OF SHIFT</div>
@@ -59972,12 +59972,8 @@ neonChar.position.set(-.56,3.85,-12.4);scene.add(neonChar);
 /* ---------- v12 CCTV: CRT monitor showing the real lobby (2nd camera -> RT) ---------- */
 const cctvRT=new WebGLRenderTarget(384,288); // v15.4 higher res so guest/no-guest reads at a glance
 cctvRT.texture.colorSpace=SRGBColorSpace;
-const cctvCam=new PerspectiveCamera(24,384/288,.1,40);cctvCam.layers.set(1); // v15.8.5 narrower on original axis: guest ~60% of monitor height; layer1 = CCTV subset only
-const cctvProxy=(()=>{const bd=new CapsuleGeometry(.155,.98,4,10);bd.translate(0,.92,0);
-  const hd=new SphereGeometry(.104,12,10);hd.translate(0,1.585,0);
-  const m=new Mesh(mergeGeometries([bd.toNonIndexed(),hd.toNonIndexed()],false),
-    new MeshBasicMaterial({color:0x93a894})); // v15.8.5 CCTV proxy figure: readable silhouette, ~0 draws cost
-  m.layers.set(1);m.frustumCulled=false;m.visible=false;scene.add(m);return m;})(); // layer1 = CCTV subset only (lobby+guest+runner+blob+pools+neon)
+const cctvCam=new PerspectiveCamera(24,384/288,.1,40);cctvCam.layers.set(1); // v15.8.7 FOV24 kept; layer1 = CCTV subset (lobby+REAL guest model); ghost group hidden during CCTV pass so ghosts stay invisible
+// v15.8.7 proxy figure REMOVED: CCTV renders the real guest model (layer1) like v15.8.4 and earlier
 cctvCam.position.set(2.25,2.75,.75);cctvCam.lookAt(-.5,.95,-3.0); // v15.8.5 original axis kept (guest-aimed angle cost +24 draws/+70k tris)
 const cctvGrp=new Group();cctvGrp.position.set(.94,-.58,-2.85);cctvGrp.rotation.y=-.38;cctvGrp.scale.setScalar(1.08);scene.add(cctvGrp);
 const crtMat=new MeshStandardMaterial({color:0x35302a,roughness:.55,metalness:.15});
@@ -61700,7 +61696,7 @@ async function loadAssets(){
     const model=cloneSkinned(bases[def.key]),group=new Group();group.add(model);group.visible=false;
     group.scale.set(def.sx,def.sy,def.sz);scene.add(group);
     const morphMeshes=[],mats=[];
-    model.traverse(o=>{if(o.isMesh){o.castShadow=!def.ghost;o.frustumCulled=false; // v15.8.5 hipoly body out of CCTV layer (proxy figure replaces it; keeps peak draws in budget)
+    model.traverse(o=>{if(o.isMesh){o.castShadow=!def.ghost;o.frustumCulled=false;o.layers.enable(1); // v15.8.7 CCTV shows the REAL guest model again (proxy figure removed per Anders)
       if(o.morphTargetDictionary)morphMeshes.push(o);
       const wasArr=Array.isArray(o.material);
       const ms=wasArr?o.material:[o.material];
@@ -62531,8 +62527,6 @@ function frame(now){requestAnimationFrame(frame);
     cctvGhostHidden=cctvGhost;
     cctvScreenMat.map.offset.x=cctvGhost?rnd(-.06,.06):0;
     renderer.toneMappingExposure=4.5;const _fogD=scene.fog.density;scene.fog.density=.012; // v15.4 CCTV contrast lift
-    cctvProxy.visible=!!(cur&&cur.group.visible&&!cctvGhost); // v15.8.5 proxy follows the human guest; ghosts stay invisible on CCTV
-    if(cctvProxy.visible){cctvProxy.position.set(cur.group.position.x,0,cur.group.position.z);cctvProxy.scale.set(1,cur.group.scale.y,1);}
     renderer.setRenderTarget(cctvRT);renderer.render(scene,cctvCam);
     renderer.setRenderTarget(null);renderer.toneMappingExposure=0.86;scene.fog.density=_fogD;
     cctvGrp.visible=true;refl.visible=true;
