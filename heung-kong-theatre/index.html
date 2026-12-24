@@ -698,7 +698,7 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
   <section class="wrap" id="follow"><h2>追劇</h2><p style="color:var(--secondary);line-height:1.7">登入後，追劇清單同觀看紀錄會放喺度，睇到邊集記住邊集。</p><div id="followList"></div></section><section class="wrap" id="mine"><h2>我的</h2><p style="color:var(--secondary);line-height:1.7"></p><div id="loginBenefits" style="background:#1c1c1e;border-radius:24px;padding:20px;margin:16px 0"><h3>登入有咩好？</h3><p>♥ 最愛收藏你鍾意嘅劇<br>▶ 追劇紀錄，睇到邊集記住<br>✓ 睇晒全部集數，唔止第一集<br>✎ 管理同刪除自己投稿</p></div><div id="mineFav"></div><div style="margin-top:16px"><h3>刪除自己投稿</h3><input id="delId" placeholder="投稿 ID" style="display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px"><input id="delCode" placeholder="刪除碼" style="display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px"><button onclick="fetch('https://heung-kong-submissions.andersho0904.workers.dev/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:document.getElementById('delId').value,deleteCode:document.getElementById('delCode').value})}).then(r=>r.json()).then(x=>{alert(x.ok?'已刪除':'刪除碼唔啱');if(x.ok)location.reload()})" style="padding:12px 20px;border-radius:999px">刪除</button></div></section>
 <section class="wrap" id="upload">
     <div class="sec-head"><h2>上架你嘅 AI 劇</h2></div>
-    <p class="lead">三步上架：貼你已經出咗街嘅 YouTube 連結、填劇名同分類、上傳埋海報圖，撳「提交審核」。我哋睇過內容同海報冇問題，先會公開上劇集牆，撳開就真播放你條片。</p>
+    <p class="lead">三步上架：貼 YouTube 連結或者直接上傳影片檔、填劇名同分類、上傳埋海報圖，撳「即時上架」。投稿會即刻公開上劇集牆，撳開就真播放你條片。</p>
     <form class="form-card" id="uploadForm">
       <div class="form-grid">
         <div class="field"><label for="fTitle">劇名</label><input id="fTitle" placeholder="例如：《天水圍夜話》" maxlength="24" required></div>
@@ -716,11 +716,11 @@ footer{padding:48px 20px 14px;text-align:center;color:var(--tertiary);font-size:
         <div class="field wide"><label for="fPoster">海報圖（自己上傳，直度圖最好）</label><input id="fPoster" type="file" accept="image/*"><div style="display:flex;gap:12px;align-items:center;margin-top:10px"><img id="fPosterPreview" alt="海報預覽" style="display:none;width:54px;height:76px;object-fit:cover;border-radius:10px"><span style="font-size:12.5px;color:var(--secondary);line-height:1.6">揀咗圖會自動縮細先上傳。冇揀圖就自動用你條 YouTube 片嘅縮圖做海報。</span></div></div>
       </div>
       <div style="margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-        <button class="btn-submit" type="submit">提交審核</button>
+        <button class="btn-submit" type="submit">即時上架</button>
         <button class="btn-copy" type="button" onclick="copySubmission()">複製投稿資料</button>
         <span style="font-size:13.5px;color:var(--secondary)">唔使註冊 · 唔使上載原片 · 保留你頻道</span>
       </div>
-      <p class="form-note">提交後會先入審核（連同海報圖一齊睇），批咗先會公開，唔會即刻出現喺劇集牆。投稿要綁你嘅 YouTube 連結，唔使上載原片。</p>
+      <p class="form-note">投稿會即刻公開，唔使等審批。請確保內容係你原創同符合平台守則；如果內容違規，平台會即時停用或者下架（詳見「我的」頁尾嘅免責聲明）。同一系列同一集再投稿，會自動取代舊版本。</p>
     </form>
   </section>
 
@@ -1200,10 +1200,10 @@ $("uploadForm").addEventListener("submit", function(e){
   } else { CREATORS[ci].works++; }
   if(window.srcMode==="upload"){
     var vf = $("fVideo").files && $("fVideo").files[0];
-    if(!vf){ toast("揀埋影片檔先交到審核"); return; }
+    if(!vf){ toast("揀埋影片檔先交到"); return; }
     if(vf.size > 100*1024*1024){ toast("條片大過 100MB，壓細啲再試"); return; }
-  } else if(!yt){ toast("貼埋 YouTube 連結先交到審核"); $("fLink").focus(); return; }
-  toast("《"+title+"》已提交審核，批咗先會公開");
+  } else if(!yt){ toast("貼埋 YouTube 連結先交到"); $("fLink").focus(); return; }
+  toast("《"+title+"》投稿處理緊…");
 });
 
 renderGrid();
@@ -1234,13 +1234,56 @@ renderGrid();
    img.onerror=function(){ posterData=""; window.hkPosterData=""; var pv=document.getElementById("fPosterPreview"); if(pv){pv.style.display="none";pv.removeAttribute("src");} if(window.toast)toast("幅圖讀唔到，試另一張"); };
    img.src=URL.createObjectURL(f);
  });
+ function hkSaveMySub(res,payload){
+   try{
+     var subs=[]; try{ subs=JSON.parse(localStorage.getItem("hkMySubs")||"[]"); }catch(e){}
+     if(!Array.isArray(subs)) subs=[];
+     subs.unshift({id:(res.drama&&res.drama.id)||"",title:payload.title||"",deleteCode:res.deleteCode||"",ts:Date.now()});
+     localStorage.setItem("hkMySubs",JSON.stringify(subs.slice(0,40)));
+   }catch(e){}
+ }
+ function hkShowSubmitResult(res,title){
+   var held=!!res.held;
+   var ov=document.createElement("div");
+   ov.style.cssText="position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:flex-end;justify-content:center";
+   var card=document.createElement("div");
+   card.style.cssText="background:rgba(28,28,30,.94);border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:28px 28px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom,0px));width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;color:#fff;box-shadow:0 -18px 50px rgba(0,0,0,.5)";
+   var head=held?"已提交，等待確認":"已公開上架";
+   var body=held
+     ? "《"+title+"》呢個系列呢一集，已經有其他創作者嘅公開版本，所以你呢條會先等平台確認，暫時未會公開。確認之後會直接反映喺劇集牆。"
+     : "《"+title+"》已經即刻公開，而家喺劇集牆睇到。"+(res.replaced?"同系列嘅舊版本已經自動俾呢一版取代。":"");
+   card.innerHTML='<div style="width:38px;height:5px;border-radius:99px;background:rgba(255,255,255,.25);margin:0 auto 18px"></div>'
+     +'<h3 style="margin:0 0 10px;font-size:21px">'+head+'</h3>'
+     +'<p style="margin:0 0 20px;color:rgba(235,235,245,.75);line-height:1.75;font-size:15px"></p>'
+     +'<p style="margin:0 0 8px;color:rgba(235,235,245,.6);font-size:13px">你嘅刪除碼（記低佢，唔好俾其他人知）</p>'
+     +'<div id="hkSubCode" style="background:#2c2c2e;border:1px dashed rgba(255,255,255,.3);border-radius:16px;padding:16px 10px;text-align:center;font-size:32px;font-weight:700;letter-spacing:.18em;-webkit-user-select:all;user-select:all"></div>'
+     +'<button type="button" id="hkSubCopy" style="display:block;width:100%;margin-top:12px;background:#2c2c2e;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:12px 20px;font-size:15px;font-weight:600;min-height:46px;cursor:pointer">複製刪除碼</button>'
+     +'<p style="margin:14px 0 0;color:rgba(235,235,245,.55);font-size:13px;line-height:1.7">日後想刪返呢套劇，喺「我的」版用呢個碼就得；呢部裝置亦已經幫你記低咗，喺「我的」版可以直接撳掣刪除。</p>'
+     +'<button type="button" id="hkSubOk" style="display:block;width:100%;margin-top:18px;background:#fff;color:#000;border:0;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:600;min-height:48px;cursor:pointer">好，知道了</button>';
+   card.querySelector("p").textContent=body;
+   card.querySelector("#hkSubCode").textContent=res.deleteCode||"";
+   document.body.appendChild(ov); ov.appendChild(card);
+   document.body.style.overflow="hidden";
+   card.querySelector("#hkSubCopy").addEventListener("click",function(){
+     var code=res.deleteCode||"";
+     function done(){ if(window.toast) toast("刪除碼已複製"); }
+     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(code).then(done,function(){ fallbackCopy2(code); done(); }); }
+     else { fallbackCopy2(code); done(); }
+   });
+   function fallbackCopy2(t){ var ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} document.body.removeChild(ta); }
+   card.querySelector("#hkSubOk").addEventListener("click",function(){
+     document.body.style.overflow="";
+     if(ov.parentNode) ov.parentNode.removeChild(ov);
+     location.reload();
+   });
+ }
  var form=document.getElementById("uploadForm");
  if(form) form.addEventListener("submit",function(){
    var u=null; try{u=JSON.parse(localStorage.getItem("hkUser")||"null")}catch(e){}
    var payload={title:document.getElementById("fTitle").value,link:document.getElementById("fLink").value,genre:document.getElementById("fGenre").value,creator:document.getElementById("fCreator").value,syn:document.getElementById("fSyn").value,poster:posterData||"",email:u?u.email:"",series:(document.getElementById("fSeries")?document.getElementById("fSeries").value.trim():""),ep:(function(){var fe=document.getElementById("fEp");var fv=fe?parseInt(fe.value,10):NaN;return isNaN(fv)?null:fv})()};
    try{ if(payload.series){ var sm={}; try{sm=JSON.parse(localStorage.getItem("hkSeriesAssign")||"{}")}catch(e){} sm[payload.title]={series:payload.series,ep:payload.ep}; localStorage.setItem("hkSeriesAssign",JSON.stringify(sm)); } }catch(e){}
    function send(){
-     fetch(API+"/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(r=>r.json()).then(function(res){ if(res.ok){alert("投稿成功，已交去審核！\n刪除碼："+res.deleteCode+"\n記低佢，擺錯咗用呢個碼喺「我的」刪返自己條片。批咗先會公開。");setTimeout(function(){location.reload()},800);} else { alert("投稿失敗咗，再試一次。"); } }).catch(function(){ alert("連唔到後台，再試一次。"); });
+     fetch(API+"/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(r=>r.json()).then(function(res){ if(res.ok){ hkSaveMySub(res,payload); hkShowSubmitResult(res,payload.title); } else { alert("投稿失敗咗，再試一次。"); } }).catch(function(){ alert("連唔到後台，再試一次。"); });
    }
    if(window.srcMode==="upload"){
      var vf=document.getElementById("fVideo");
@@ -1312,8 +1355,43 @@ window.renderMineFav=renderMineFav;
   var mine=document.getElementById('mine'); if(!mine) return;
   var box=document.createElement('div');
   box.style.cssText='background:#1c1c1e;border-radius:24px;padding:22px;margin:18px 0';
-  box.innerHTML='<h3 style="margin:0 0 8px;font-size:19px">刪除我嘅投稿</h3><p style="color:var(--secondary);line-height:1.7;margin:0 0 14px">入返投稿嗰陣嘅劇名同刪除碼，就可以自己刪返套劇（未批或者已公開都得）。</p><div style="display:grid;gap:10px"><input id="delTitle" placeholder="劇名（要同投稿嗰陣一模一樣）" style="background:#2c2c2e;border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-size:16px;padding:12px 14px;outline:none"><input id="delCode" placeholder="刪除碼" style="background:#2c2c2e;border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-size:16px;padding:12px 14px;outline:none"><button id="delBtn" type="button" style="background:#ff453a;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:600;min-height:44px;cursor:pointer">刪除投稿</button></div>';
+  box.innerHTML='<h3 style="margin:0 0 8px;font-size:19px">刪除我嘅投稿</h3><p style="color:var(--secondary);line-height:1.7;margin:0 0 14px">呢部裝置投稿過嘅劇會列喺下面，撳「刪除」就刪得（等緊確認或者已公開都得）。換咗裝置、或者條紀錄唔喺清單度，就用下面個表入返劇名同刪除碼刪。</p><div id="hkMySubsList" style="display:grid;gap:10px;margin:0 0 18px"></div><p style="color:var(--secondary);font-size:13.5px;margin:0 0 10px">手動刪除（入劇名＋刪除碼）</p><div style="display:grid;gap:10px"><input id="delTitle" placeholder="劇名（要同投稿嗰陣一模一樣）" style="background:#2c2c2e;border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-size:16px;padding:12px 14px;outline:none"><input id="delCode" placeholder="刪除碼" style="background:#2c2c2e;border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-size:16px;padding:12px 14px;outline:none"><button id="delBtn" type="button" style="background:#ff453a;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:600;min-height:44px;cursor:pointer">刪除投稿</button></div>';
   mine.appendChild(box);
+  var API_DEL='https://heung-kong-submissions.andersho0904.workers.dev';
+  function escT(s){ return (typeof esc==='function') ? esc(s) : String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+  function mySubsGet(){ try{ var s=JSON.parse(localStorage.getItem('hkMySubs')||'[]'); return Array.isArray(s)?s:[]; }catch(e){ return []; } }
+  function mySubsSet(s){ try{ localStorage.setItem('hkMySubs',JSON.stringify(s)); }catch(e){} }
+  function renderMySubs(){
+    var wrap=box.querySelector('#hkMySubsList'); if(!wrap) return;
+    var subs=mySubsGet();
+    if(!subs.length){ wrap.innerHTML='<p style="color:var(--secondary);line-height:1.7;margin:0">呢部裝置未有投稿紀錄。投稿成功嗰陣記低刪除碼，就可以隨時返嚟刪返自己套劇。</p>'; return; }
+    wrap.innerHTML=subs.map(function(s,i){
+      var whenTxt=''; if(s.ts){ var d=new Date(s.ts); whenTxt=' · '+d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate(); }
+      return '<div style="display:flex;gap:10px;align-items:center;background:#2c2c2e;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px 12px">'
+        +'<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+escT(s.title||'（未命名）')+'</div>'
+        +'<div style="color:var(--secondary);font-size:12.5px;margin-top:2px">刪除碼 '+escT(s.deleteCode||'')+whenTxt+'</div></div>'
+        +'<button type="button" data-mysub="'+i+'" style="background:#ff453a;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:600;min-height:40px;cursor:pointer;flex:none">刪除</button></div>';
+    }).join('');
+    wrap.querySelectorAll('[data-mysub]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var idx=Number(btn.getAttribute('data-mysub'));
+        var subs2=mySubsGet(); var s=subs2[idx]; if(!s) return;
+        if(!confirm('真係要刪除《'+(s.title||'')+'》？刪咗冇得返轉頭。')) return;
+        btn.disabled=true; btn.textContent='刪除緊…';
+        var body=s.id?{id:s.id,deleteCode:s.deleteCode}:{title:s.title,deleteCode:s.deleteCode};
+        fetch(API_DEL+'/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+        .then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})})
+        .then(function(res){
+          if(res.s===200){ subs2.splice(idx,1); mySubsSet(subs2); renderMySubs(); toast('已刪除你嘅投稿'); setTimeout(function(){location.reload()},900); }
+          else if(res.s===403){ toast('刪除碼唔啱，刪唔到'); btn.disabled=false; btn.textContent='刪除'; }
+          else if(res.s===404){ subs2.splice(idx,1); mySubsSet(subs2); renderMySubs(); toast('呢套劇已經唔喺後台度，已喺清單移除'); }
+          else { toast('刪除失敗，試多次'); btn.disabled=false; btn.textContent='刪除'; }
+        })
+        .catch(function(){ toast('連唔到後台，試多次'); btn.disabled=false; btn.textContent='刪除'; });
+      });
+    });
+  }
+  renderMySubs();
   box.querySelector('#delBtn').addEventListener('click',function(){
     var t=document.getElementById('delTitle').value.trim(), c=document.getElementById('delCode').value.trim();
     if(!t||!c){toast('入晒劇名同刪除碼先');return;}
@@ -1585,7 +1663,7 @@ function hkAdmLoadPending(){
         return hkAdmCard(d,
           '<button class="hk-btn hk-btn-primary" type="button" data-adm-act="approve" data-id="'+esc(d.id)+'">批准公開</button>'
           + '<button class="hk-btn hk-btn-danger" type="button" data-adm-act="reject" data-id="'+esc(d.id)+'">拒絕刪除</button>');
-      }).join("") : '<p class="hk-adm-empty">冇待審核投稿。<br>有人投稿嗰陣會出現喺呢度。</p>';
+      }).join("") : '<p class="hk-adm-empty">冇待審核投稿。<br>俾系統暫時攔住嘅投稿（例如同集數撞咗其他創作者）先會出現喺呢度。</p>';
     })
     .catch(function(){ el.innerHTML = '<p class="hk-adm-empty">連唔到後台，試多次。</p>'; });
 }
@@ -2523,7 +2601,7 @@ document.addEventListener("submit", function(e){
   if(discEl) return;
   hkDiscShow({
     heading: "投稿之前",
-    intro: "交片去審核之前，請先確認以下幾點：",
+    intro: "投稿之前，請先確認以下幾點：",
     points: HK_UPLOAD_POINTS,
     primary: "我明白，繼續投稿",
     ghost: "取消",
