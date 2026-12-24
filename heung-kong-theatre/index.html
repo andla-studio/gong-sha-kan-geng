@@ -1252,7 +1252,7 @@ renderGrid();
 window.addEventListener('load',function(){
  var mine=document.getElementById('mine'); if(!mine) return;
  var box=document.createElement('div'); box.id='loginBox'; box.style.margin='16px 0'; mine.insertBefore(box,mine.children[1]);
- function show(u){var b=document.getElementById('loginBenefits');if(b)b.style.display=u?'none':''; box.innerHTML=u?('<div style="background:#1c1c1e;border-radius:24px;padding:20px;display:flex;gap:16px;align-items:center"><div style="width:64px;height:64px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:28px">'+u.name[0]+'</div><div><h3 style="margin:0">'+u.name+'</h3><p style="margin:4px 0;color:#aaa">'+u.email+'</p></div></div><p></p><button onclick="localStorage.removeItem(\'hkUser\');location.reload()" style="padding:10px 18px;border-radius:999px">登出</button><div id="watchHist"></div>'):'<p>登入後睇晒全部集數，同埋有觀看紀錄。</p><div id="gbtn"></div>';
+ function show(u){var b=document.getElementById('loginBenefits');if(b)b.style.display=u?'none':''; box.innerHTML=u?('<div style="background:#1c1c1e;border-radius:24px;padding:20px;display:flex;gap:16px;align-items:center"><div style="width:64px;height:64px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:28px">'+u.name[0]+'</div><div><h3 style="margin:0">'+u.name+'</h3><p style="margin:4px 0;color:#aaa">'+u.email+'</p></div></div><div id="watchHist"></div>'):'<p>登入後睇晒全部集數，同埋有觀看紀錄。</p><div id="gbtn"></div>';
    if(u){ var h=JSON.parse(localStorage.getItem('hkHistory')||'[]'); var el=document.getElementById('watchHist'); if(el) el.innerHTML='<h3>觀看紀錄</h3>'+(h.length?h.map(x=>'<p>'+x+'</p>').join(''):'<p>未有紀錄</p>'); }
    else if(window.google){ google.accounts.id.initialize({client_id:'1071903389242-dfe4bmndb46a2hgkm73g1mun2unq6vo1.apps.googleusercontent.com',callback:function(r){ var p=JSON.parse(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); var user={name:p.name,email:p.email}; localStorage.setItem('hkUser',JSON.stringify(user)); fetch('https://heung-kong-submissions.andersho0904.workers.dev/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(user)}).catch(function(){}); show(user); }}); google.accounts.id.renderButton(document.getElementById('gbtn'),{theme:'filled_black',size:'large',text:'signin_with'}); }
  }
@@ -1693,6 +1693,161 @@ document.addEventListener("click", function(e){
 });
 hkAdminCheck();
 setInterval(hkAdminCheck, 3000);
+})();
+</script>
+
+<style id="hk-gate-css">
+.hkgate-overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .25s}
+.hkgate-overlay.show{opacity:1}
+.hkgate-card{background:var(--group);border:1px solid rgba(255,255,255,.09);border-radius:24px;padding:26px 22px;max-width:340px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.hkgate-card h3{margin:0 0 10px;font-size:19px}
+.hkgate-card p{margin:0 0 20px;color:var(--secondary);line-height:1.7;font-size:14.5px}
+.hkgate-login{display:block;width:100%;background:#fff;color:#000;border:0;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:600;min-height:48px;cursor:pointer}
+.hkgate-later{display:block;width:100%;background:transparent;color:var(--secondary);border:0;padding:12px 20px;font-size:15px;margin-top:6px;cursor:pointer;min-height:44px}
+#hkLogoutWrap{margin:18px 0 8px;background:var(--group);border-radius:24px;padding:6px}
+#hkLogoutBtn{display:block;width:100%;background:transparent;border:0;color:var(--accent);font-size:16.5px;font-weight:600;padding:14px 20px;min-height:50px;cursor:pointer;border-radius:18px}
+</style>
+<script>
+/* ===== 訪客集數閘門（未登入只睇第一集）+ 設計版登出掣 ===== */
+(function(){
+"use strict";
+function hkU(){ try{ return JSON.parse(localStorage.getItem("hkUser")||"null"); }catch(e){ return null; } }
+var CN = {"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
+function cnNum(s){
+  if(!s) return null;
+  if(/^\d+$/.test(s)) return parseInt(s,10);
+  if(s==="十") return 10;
+  var t = s.indexOf("十");
+  if(t >= 0){
+    var a = s.slice(0,t), b = s.slice(t+1);
+    var av = a ? CN[a] : 1, bv = b ? CN[b] : 0;
+    if(av == null || (b && bv == null)) return null;
+    return av*10 + (bv||0);
+  }
+  return (s in CN) ? CN[s] : null;
+}
+/* 解析劇名尾嘅集數後綴：・第二集／第2集／EP2 → {series, ep}；冇後綴 = 第 1 集 */
+function hkParseEp(title){
+  title = String(title||"");
+  var m = title.match(/[・·•\s]*第\s*([0-9]+|[一二三四五六七八九十]+)\s*集\s*$/);
+  if(m){ var n = cnNum(m[1]); if(n) return {series: title.slice(0, title.length - m[0].length), ep: n}; }
+  m = title.match(/[・·•\s]*EP\s*([0-9]+)\s*$/i);
+  if(m) return {series: title.slice(0, title.length - m[0].length), ep: parseInt(m[1],10)};
+  return {series: title, ep: 1};
+}
+function hkTitleEp(i){
+  if(typeof dramas === "undefined" || i == null || !dramas[i]) return 1;
+  return hkParseEp(dramas[i].title).ep;
+}
+/* 訪客（未登入）而目標集數 > 1 → 要擋。ep 入參係「想播嗰集」，同劇名解析出嚟嗰集取大嗰個 */
+function hkGated(i, ep){
+  if(hkU()) return false;
+  var e = Math.max(ep||1, hkTitleEp(i));
+  return e > 1;
+}
+function hkCurEp(){ return (typeof currentEp !== "undefined" && currentEp) ? currentEp : 1; }
+function hkCurIdx(){ return (typeof current !== "undefined") ? current : null; }
+
+/* ---------- 登入提示彈窗（跟返 App 玻璃卡設計） ---------- */
+var gateEl = null;
+function hkHideGate(){ if(gateEl){ gateEl.remove(); gateEl = null; } }
+function hkShowGate(){
+  if(gateEl) return;
+  gateEl = document.createElement("div");
+  gateEl.className = "hkgate-overlay";
+  gateEl.innerHTML = '<div class="hkgate-card" role="dialog" aria-modal="true">'
+    + '<h3>登入後可以睇晒全部集數</h3>'
+    + '<p>未登入只可以睇每套劇嘅第一集。登入之後，所有集數任睇，仲會有埋觀看紀錄。</p>'
+    + '<button type="button" class="hkgate-login">登入</button>'
+    + '<button type="button" class="hkgate-later">遲啲先</button>'
+    + '</div>';
+  document.body.appendChild(gateEl);
+  gateEl.querySelector(".hkgate-login").addEventListener("click", function(){
+    hkHideGate();
+    if(typeof closeDrama === "function"){ try{ closeDrama(); }catch(e){} }
+    var a = document.querySelector('.bottomnav a[href="#mine"]');
+    if(a) a.click();
+    else if(typeof hkPage === "function") hkPage("mine");
+  });
+  gateEl.querySelector(".hkgate-later").addEventListener("click", hkHideGate);
+  gateEl.addEventListener("click", function(e){ if(e.target === gateEl) hkHideGate(); });
+  requestAnimationFrame(function(){ if(gateEl) gateEl.classList.add("show"); });
+}
+
+/* ---------- 播放閘門：包住所有開始播放嘅入口 ---------- */
+/* 1) openDrama(i, autoplay, ep)：卡片 autoplay／繼續睇／主打播放 */
+var hkOrigOpen = window.openDrama;
+window.openDrama = function(i, autoplay, ep){
+  if(autoplay && hkGated(i, ep||1)){
+    hkOrigOpen(i, false, ep);
+    hkShowGate();
+    return;
+  }
+  return hkOrigOpen(i, autoplay, ep);
+};
+/* 2) renderSheet(true)：YouTube facade 播放掣／詳情頁播放掣（window.renderSheet 已被留言功能包過，再包一層） */
+var hkOrigRender2 = window.renderSheet;
+window.renderSheet = function(autoplay){
+  if(autoplay === true && hkCurIdx() !== null && hkGated(hkCurIdx(), hkCurEp())){
+    hkOrigRender2(false);
+    hkShowGate();
+    return;
+  }
+  return hkOrigRender2(autoplay);
+};
+/* 3) playSheetVideo()：原片 video 播放掣 */
+var hkOrigPSV = window.playSheetVideo;
+window.playSheetVideo = function(){
+  if(hkCurIdx() !== null && hkGated(hkCurIdx(), hkCurEp())){ hkShowGate(); return; }
+  return hkOrigPSV();
+};
+/* 4) togglePlay()：示範劇播放／暫停 */
+var hkOrigTP = window.togglePlay;
+window.togglePlay = function(forcePlay){
+  if(window.__hkJustGated && Date.now() - window.__hkJustGated < 2000) return;
+  var starting = (typeof playing === "undefined" || !playing) || !!forcePlay;
+  if(starting && hkCurIdx() !== null && hkGated(hkCurIdx(), hkCurEp())){ hkShowGate(); return; }
+  return hkOrigTP(forcePlay);
+};
+/* 5) pickEp(n)：選集掣＋播完自動下一集（auto-advance 經呢度，一併擋住） */
+var hkOrigPick = window.pickEp;
+window.pickEp = function(n){
+  if(n > 1 && !hkU()){
+    window.__hkJustGated = Date.now();
+    hkShowGate();
+    return;
+  }
+  return hkOrigPick(n);
+};
+/* 6) 安全網：sheet 入面 <video> 真正開始播嗰刻（原生控制／全螢幕路徑） */
+document.addEventListener("play", function(e){
+  var v = e.target;
+  if(!v || v.id !== "sheetVideo") return;
+  if(hkCurIdx() !== null && hkGated(hkCurIdx(), hkCurEp())){
+    try{ v.pause(); }catch(err){}
+    hkShowGate();
+  }
+}, true);
+
+/* ---------- 登出掣：「我的」版最底，登入咗先顯示 ---------- */
+var mineSec = document.getElementById("mine");
+var logoutWrap = null;
+if(mineSec){
+  logoutWrap = document.createElement("div");
+  logoutWrap.id = "hkLogoutWrap";
+  logoutWrap.style.display = "none";
+  logoutWrap.innerHTML = '<button type="button" id="hkLogoutBtn">登出</button>';
+  mineSec.appendChild(logoutWrap);
+  logoutWrap.querySelector("#hkLogoutBtn").addEventListener("click", function(){
+    try{ localStorage.removeItem("hkUser"); }catch(e){}
+    if(typeof toast === "function") toast("已登出");
+    setTimeout(function(){ location.reload(); }, 800);
+  });
+}
+function hkSyncLogout(){ if(logoutWrap) logoutWrap.style.display = hkU() ? "" : "none"; }
+hkSyncLogout();
+setInterval(hkSyncLogout, 1200);
+window.__hkParseEp = hkParseEp;
 })();
 </script>
 </body>
