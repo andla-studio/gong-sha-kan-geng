@@ -215,9 +215,9 @@ canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .volRow span{min-width:3em;text-align:right;letter-spacing:0}
 </style><script async src="https://www.googletagmanager.com/gtag/js?id=G-Q7BVEYJQ6X"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-gtag('js',new Date());gtag('config','G-Q7BVEYJQ6X',{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});
+gtag('js',new Date());gtag('set',{game_id:'wing_lok_cinema'});gtag('config','G-Q7BVEYJQ6X',{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false,user_properties:{game_id:'wing_lok_cinema'}});
 window.__wlT0=Date.now();window.__wlNightT0=null;window.__wlSent={};
-window.__wlEv=function(name,params){try{var p=Object.assign({game:'wing_lok_cinema',game_version:'v15.8'},params||{});gtag('event',name,p);(window.__wlLog=window.__wlLog||[]).push([name,p]);}catch(e){}};
+window.__wlEv=function(name,params){try{var p=Object.assign({game:'wing_lok_cinema',game_id:'wing_lok_cinema',game_version:'v15.8'},params||{},{game_id:'wing_lok_cinema'});gtag('event',name,p);(window.__wlLog=window.__wlLog||[]).push([name,p]);}catch(e){}};
 window.__wlDur=function(){return Math.round((Date.now()-window.__wlT0)/1000);};
 setInterval(function(){if(document.visibilityState==='visible'&&window.__wlStarted)__wlEv('play_heartbeat',{duration_seconds:__wlDur(),duration_minutes:Math.round(__wlDur()/6)/10,night_number:window.__wlNight||0});},60000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&window.__wlStarted&&!window.__wlSent.end){window.__wlSent.end=1;__wlEv('play_duration',{duration_seconds:__wlDur(),duration_minutes:Math.round(__wlDur()/6)/10,night_number:window.__wlNight||0});}});
