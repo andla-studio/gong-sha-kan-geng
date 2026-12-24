@@ -2539,6 +2539,147 @@ document.addEventListener("submit", function(e){
 }, true);
 })();
 </script>
+<style id="hk-next-css">
+.hknext-card{position:fixed;left:50%;transform:translate(-50%,18px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:200;width:min(430px,calc(100vw - 28px));background:rgba(26,26,29,.78);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);color:var(--label,#fff);opacity:0;transition:opacity .28s ease,transform .28s ease}
+.hknext-card.show{opacity:1;transform:translate(-50%,0)}
+.hknext-top{display:flex;gap:12px;align-items:center}
+.hknext-thumb{width:46px;height:64px;border-radius:10px;overflow:hidden;flex:none;background:var(--group2,#2c2c2e);display:block}
+.hknext-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.hknext-meta{flex:1;min-width:0}
+.hknext-label{display:block;color:var(--accent,#ff2d55);font-size:12px;font-weight:700;letter-spacing:.04em}
+.hknext-title{display:block;font-size:15.5px;font-weight:600;line-height:1.35;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hknext-sub{display:block;color:var(--secondary,#a7a7ad);font-size:12.5px;margin-top:2px}
+.hknext-ring{flex:none;position:relative;width:46px;height:46px;display:block}
+.hknext-ring svg{transform:rotate(-90deg);display:block}
+.hknext-num{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:700}
+.hknext-bar{height:3px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:12px;overflow:hidden}
+.hknext-bar i{display:block;height:100%;background:var(--accent,#ff2d55);border-radius:99px;transition:width .1s linear}
+.hknext-btns{display:flex;gap:10px;margin-top:12px}
+.hknext-play{flex:1;background:#fff;color:#000;border:0;font:inherit;font-size:15px;font-weight:700;padding:11px 0;border-radius:999px;cursor:pointer;min-height:44px}
+.hknext-cancel{flex:0 0 96px;background:transparent;color:var(--label,#fff);border:1px solid rgba(255,255,255,.25);font:inherit;font-size:14.5px;font-weight:600;padding:11px 0;border-radius:999px;cursor:pointer;min-height:44px}
+</style>
+<script>
+/* ===== 下一集倒數自動播（Netflix 式）：原生 <video> 播完 → 5 秒倒數卡 → 經 hkPlayEp 開下一集 ===== */
+(function(){
+"use strict";
+var TOTAL = 5000, TICK = 100;
+var cd = null; /* {el, timer, nextIdx, nextEp, forIdx} */
+
+function hkUserNow(){ try{ return JSON.parse(localStorage.getItem("hkUser")||"null"); }catch(e){ return null; } }
+function hkSheetIsOpen(){ var o = document.getElementById("overlay"); return !!(o && o.classList.contains("open")); }
+function hkBlockingOverlay(){ return !!(document.querySelector(".hkgate-overlay") || document.querySelector(".hkdisc-overlay")); }
+
+/* 用系列分組邏輯搵下一集：回 {idx, ep, epNum, d, key}，冇下一集回 null */
+function hkFindNext(){
+  if(typeof current === "undefined" || current === null || typeof dramas === "undefined") return null;
+  if(!window.hkGroupOf) return null;
+  var d = dramas[current]; if(!d) return null;
+  var g = window.hkGroupOf(d); if(!g || !g.eps || g.eps.length < 2) return null;
+  var k = -1;
+  for(var i = 0; i < g.eps.length; i++){ if(g.eps[i].d === d){ k = i; break; } }
+  if(k < 0 || k >= g.eps.length - 1) return null;
+  var nx = g.eps[k + 1];
+  var idx = (nx.d._i != null) ? nx.d._i : dramas.indexOf(nx.d);
+  if(idx < 0) return null;
+  var epNum = nx.ep;
+  if(window.__hkParseEp){ var tp = window.__hkParseEp(nx.d.title).ep; if(tp > epNum) epNum = tp; }
+  return { idx: idx, ep: nx.ep, epNum: epNum, d: nx.d, key: g.key };
+}
+/* 同 hkGated 規則一致：未登入 + 目標集數 > 1 → 擋 */
+function hkNextIsGated(nx){ return !hkUserNow() && nx.epNum > 1; }
+
+function hkClearNextCd(){
+  if(!cd) return;
+  if(cd.timer) clearInterval(cd.timer);
+  if(cd.el && cd.el.parentNode) cd.el.parentNode.removeChild(cd.el);
+  cd = null;
+}
+window.hkClearNextCd = hkClearNextCd;
+
+function hkFinishNextCd(){
+  if(!cd) return;
+  var idx = cd.nextIdx, ep = cd.nextEp;
+  hkClearNextCd();
+  if(window.hkPlayEp) window.hkPlayEp(idx, ep);
+  else if(typeof window.openDrama === "function") window.openDrama(idx, true, ep);
+}
+
+function hkShowNextCd(nx){
+  hkClearNextCd();
+  var el = document.createElement("div");
+  el.className = "hknext-card";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-label", "下一集倒數");
+  var thumb = "";
+  try{ if(typeof posterImg === "function") thumb = posterImg(nx.d); }catch(e){}
+  var C = 2 * Math.PI * 20;
+  el.innerHTML =
+      '<div class="hknext-top">'
+    +   '<span class="hknext-thumb">' + thumb + '</span>'
+    +   '<span class="hknext-meta"><span class="hknext-label">下一集</span>'
+    +   '<span class="hknext-title">' + esc(nx.d.title) + '</span>'
+    +   '<span class="hknext-sub">第 ' + nx.ep + ' 集 · 即將播放</span></span>'
+    +   '<span class="hknext-ring"><svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="3.5"/><circle class="hknext-arc" cx="23" cy="23" r="20" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="0"/></svg><span class="hknext-num">5</span></span>'
+    + '</div>'
+    + '<div class="hknext-bar"><i style="width:100%"></i></div>'
+    + '<div class="hknext-btns"><button type="button" class="hknext-play">即刻播放</button><button type="button" class="hknext-cancel">取消</button></div>';
+  document.body.appendChild(el);
+  requestAnimationFrame(function(){ el.classList.add("show"); });
+  var arc = el.querySelector(".hknext-arc"), num = el.querySelector(".hknext-num"), bar = el.querySelector(".hknext-bar i");
+  var start = Date.now();
+  cd = { el: el, timer: null, nextIdx: nx.idx, nextEp: nx.ep, forIdx: (typeof current !== "undefined" ? current : null) };
+  el.querySelector(".hknext-play").addEventListener("click", hkFinishNextCd);
+  el.querySelector(".hknext-cancel").addEventListener("click", hkClearNextCd);
+  cd.timer = setInterval(function(){
+    if(!cd || cd.el !== el) return;
+    /* 看門狗：關咗頁／切咗集／閘或免責卡開咗 → 靜靜取消，唔好亂自動播 */
+    if(!hkSheetIsOpen() || (typeof current !== "undefined" && current !== cd.forIdx) || hkBlockingOverlay()){ hkClearNextCd(); return; }
+    var remain = TOTAL - (Date.now() - start);
+    if(remain <= 0){ hkFinishNextCd(); return; }
+    var frac = remain / TOTAL;
+    num.textContent = Math.ceil(remain / 1000);
+    arc.setAttribute("stroke-dashoffset", (C * (1 - frac)).toFixed(1));
+    bar.style.width = (frac * 100) + "%";
+  }, TICK);
+}
+
+/* 原生 video 播完（ended 唔冒泡，用 capture 喺 document 截） */
+document.addEventListener("ended", function(e){
+  var v = e.target;
+  if(!v || v.id !== "sheetVideo") return;
+  if(!hkSheetIsOpen()) return;
+  var nx = hkFindNext();
+  if(!nx) return; /* 最後一集／獨立劇：唔出倒數，維持現有播完狀態 */
+  if(hkNextIsGated(nx)){
+    /* 訪客下一集受閘：唔自動播、唔出倒數，行既有 pickEp 閘門包裝 → 彈登入提示，唔跳頁 */
+    if(typeof window.pickEp === "function") window.pickEp(nx.epNum);
+    return;
+  }
+  if(hkBlockingOverlay()) return;
+  hkShowNextCd(nx);
+}, true);
+
+/* 重播（再撳 play）→ 清走倒數 */
+document.addEventListener("play", function(e){
+  var v = e.target;
+  if(v && v.id === "sheetVideo") hkClearNextCd();
+}, true);
+
+/* 關頁／手動開另一套／手動選集 → 清走倒數（包住既有函數，唔改佢哋本體） */
+if(typeof window.closeDrama === "function"){
+  var hkOrigClose = window.closeDrama;
+  window.closeDrama = function(){ hkClearNextCd(); return hkOrigClose.apply(this, arguments); };
+}
+if(typeof window.openDrama === "function"){
+  var hkOrigOpen2 = window.openDrama;
+  window.openDrama = function(){ if(cd) hkClearNextCd(); return hkOrigOpen2.apply(this, arguments); };
+}
+if(typeof window.pickEp === "function"){
+  var hkOrigPick2 = window.pickEp;
+  window.pickEp = function(){ if(cd) hkClearNextCd(); return hkOrigPick2.apply(this, arguments); };
+}
+})();
+</script>
 
 </body>
 </html>
