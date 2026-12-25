@@ -1456,6 +1456,9 @@ function hkResolveDramaId(d){
   if(!d) return null;
   if(d.id) return d.id;
   for(var i=0;i<dramas.length;i++){ if(dramas[i].id && dramas[i].title===d.title) return dramas[i].id; }
+  var BV = {"永樂夜場": "builtin-winglok", "工廈看更前傳": "builtin-guard"};
+  if(d.title && BV[d.title]) return BV[d.title];
+  if(d.series && BV[d.series] && (!d.ep || d.ep===1)) return BV[d.series];
   return null;
 }
 function hkCommentItem(c){
