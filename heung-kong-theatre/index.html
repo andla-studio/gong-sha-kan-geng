@@ -2041,6 +2041,7 @@ window.__hkParseEp = hkParseEp;
 .hk-ep-meta{flex:1;min-width:0}
 .hk-ep-t{display:block;font-weight:600;font-size:15px;line-height:1.35}
 .hk-ep-s{display:block;color:var(--secondary);font-size:12.5px;margin-top:3px}
+.hk-ep-v{display:block;color:var(--secondary);font-size:12px;margin-top:2px}
 .hk-ep-now{flex:none;color:var(--accent);font-size:12px;font-weight:600}
 .hk-shine{animation:hkShineSweep 3.4s ease-in-out infinite}
 @keyframes hkShineSweep{0%,55%{transform:translateX(0) skewX(-18deg)}85%,100%{transform:translateX(110px) skewX(-18deg)}}
@@ -2289,7 +2290,7 @@ function hkSeriesSheet(){
     var ed = e.d, on = (ed === d);
     return '<button type="button" class="hk-ep-row' + (on ? " on" : "") + '" onclick="hkPlayEp(' + ed._i + ',' + e.ep + ')">'
       + '<span class="hk-ep-thumb">' + posterImg(ed) + '</span>'
-      + '<span class="hk-ep-meta"><span class="hk-ep-t">' + esc(ed.title) + '</span><span class="hk-ep-s">第 ' + e.ep + ' 集</span></span>'
+      + '<span class="hk-ep-meta"><span class="hk-ep-t">' + esc(ed.title) + '</span><span class="hk-ep-s">第 ' + e.ep + ' 集</span><span class=\"hk-ep-v\" data-hkv="' + ed._i + '">觀看 ' + (function(){ var v = ed.id ? String(ed.id) : ({"永樂夜場":"builtin-winglok","工廈看更前傳":"builtin-guard"})[ed.title]; var n = (v && window.hkViewsMap && typeof window.hkViewsMap[v]==="number") ? window.hkViewsMap[v] : (typeof ed.views==="number" ? ed.views : 0); return n; })() + ' 次</span></span></span>'
       + (on ? '<span class="hk-ep-now">播放中</span>' : '')
       + '</button>';
   }).join("");
@@ -2840,7 +2841,15 @@ if(typeof window.pickEp === "function"){
       sp.textContent = fmt(byKey[g.key]);
     });
   }
-  window.hkPaintViews = function(){ paintCards(); paintSheet(); };
+  function paintEpRows(){
+    if(typeof dramas === "undefined") return;
+    document.querySelectorAll(".hk-ep-v").forEach(function(sp){
+      var d = dramas[Number(sp.getAttribute("data-hkv"))]; if(!d) return;
+      var n = countOf(d); if(n === null) return;
+      sp.textContent = fmt(n);
+    });
+  }
+  window.hkPaintViews = function(){ paintCards(); paintSheet(); paintEpRows(); };
   function fetchViews(){
     fetch(API + "/views").then(function(r){ return r.json(); }).then(function(m){
       if(m && typeof m === "object"){ for(var k in m) window.hkViewsMap[k] = m[k]; }
