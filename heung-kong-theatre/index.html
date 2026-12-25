@@ -2864,32 +2864,44 @@ if(typeof window.pickEp === "function"){
   function todayStr(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
   window.hkCountView = function(d){
     var v = vidOf(d); if(!v) return;
-    var seen = {}; try{ seen = JSON.parse(localStorage.getItem("hkViewedDay")||"{}"); }catch(e){}
-    if(seen[v] === todayStr()) return;
-    seen[v] = todayStr();
-    try{ localStorage.setItem("hkViewedDay", JSON.stringify(seen)); }catch(e){}
     fetch(API + "/view", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id: v})})
       .then(function(r){ return r.json(); })
       .then(function(res){ if(res && typeof res.views === "number"){ window.hkViewsMap[v] = res.views; window.hkPaintViews(); } })
       .catch(function(){});
   };
   document.addEventListener("play", function(e){
-    if(e.target && e.target.id === "sheetVideo" && typeof current !== "undefined" && current !== null && typeof dramas !== "undefined"){
+    var el = e.target;
+    if(el && el.id === "sheetVideo" && typeof current !== "undefined" && current !== null && typeof dramas !== "undefined"){
+      var key = (el.currentSrc || el.src || "") + "|" + (window.__hkOpenNonce || 0);
+      if(el.dataset.hkCounted === key) return;
+      el.dataset.hkCounted = key;
       window.hkCountView(dramas[current]);
     }
   }, true);
+  document.addEventListener("ended", function(e){
+    if(e.target && e.target.id === "sheetVideo") delete e.target.dataset.hkCounted;
+  }, true);
+  var ytCountedKey = "";
+  function countYt(d){
+    var v = vidOf(d); if(!v) return;
+    var key = v + "|" + (window.__hkOpenNonce || 0);
+    if(ytCountedKey === key) return;
+    ytCountedKey = key;
+    window.hkCountView(d);
+  }
   var _openDrama = window.openDrama;
   if(typeof _openDrama === "function"){
     window.openDrama = function(i, autoplay, ep){
       _openDrama(i, autoplay, ep);
-      if(autoplay && typeof dramas !== "undefined" && dramas[i] && dramas[i].yt) window.hkCountView(dramas[i]);
+      if(autoplay && typeof dramas !== "undefined" && dramas[i] && dramas[i].yt) countYt(dramas[i]);
     };
   }
   var _rs = window.renderSheet;
   if(typeof _rs === "function"){
     window.renderSheet = function(autoplay){
       _rs(autoplay);
-      if(autoplay && typeof current !== "undefined" && current !== null && typeof dramas !== "undefined" && dramas[current] && dramas[current].yt) window.hkCountView(dramas[current]);
+      window.__hkOpenNonce = (window.__hkOpenNonce || 0) + 1;
+      if(autoplay && typeof current !== "undefined" && current !== null && typeof dramas !== "undefined" && dramas[current] && dramas[current].yt) countYt(dramas[current]);
       window.hkPaintViews();
     };
   }
