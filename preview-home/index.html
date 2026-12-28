@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AndLa Studio — 香港獨立遊戲 × AI 短劇</title>
+<meta name="description" content="AndLa Studio 係一間香港獨立工作室：整有香港味道嘅遊戲，亦經營 AI 短劇平台「香江劇場」。">
+<style>
+  :root{
+    --bg:#0b0908; --bg2:#14100c; --ink:#f4ecdc; --muted:#c9bb9d; --faint:#9a8c70;
+    --gold:#e8c98a; --amber:#d98a4b; --line:rgba(232,201,138,.16);
+    --glass:rgba(255,255,255,.045);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+
+  /* ---------- header ---------- */
+  header{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+    padding:12px 20px;background:rgba(11,9,8,.55);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+    border-bottom:1px solid rgba(255,255,255,.06)}
+  .brand{display:flex;align-items:center;gap:11px}
+  .brand .tile{width:36px;height:36px;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+  .brand .tile img{width:100%;height:100%;object-fit:cover}
+  .brand .name{font-weight:800;letter-spacing:.14em;font-size:15px}
+  .brand .name span{color:var(--gold)}
+  nav{display:flex;gap:22px;font-size:13.5px;color:var(--muted)}
+  nav a{padding:4px 0;border-bottom:1.5px solid transparent;transition:.25s}
+  nav a:hover{color:var(--ink);border-color:var(--gold)}
+  @media(max-width:560px){nav{gap:15px;font-size:12.5px}}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;padding:158px 22px 84px;text-align:center;overflow:hidden;
+    background:radial-gradient(110% 90% at 50% -10%,#3a2a16 0%,#1a130b 46%,var(--bg) 100%)}
+  .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:120px;background:linear-gradient(180deg,transparent,var(--bg))}
+  .hero .kicker{font-size:12px;letter-spacing:.5em;color:var(--amber);text-indent:.5em}
+  .hero h1{font-size:clamp(38px,8.5vw,68px);font-weight:900;line-height:1.22;letter-spacing:.02em;margin:22px auto 18px;max-width:820px}
+  .hero h1 em{font-style:normal;color:var(--gold)}
+  .hero p{color:var(--muted);font-size:clamp(15px,2.6vw,18px);line-height:1.75;max-width:620px;margin:0 auto}
+  .hero .cta{margin-top:34px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;z-index:2}
+  .btn{display:inline-block;padding:13px 30px;border-radius:999px;font-weight:700;font-size:15px;transition:.25s}
+  .btn.gold{background:var(--gold);color:#1a130a;box-shadow:0 8px 26px rgba(232,201,138,.28)}
+  .btn.gold:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(232,201,138,.38)}
+  .btn.ghost{border:1px solid rgba(244,236,220,.35);color:var(--ink);background:rgba(255,255,255,.03)}
+  .btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+  .hero .stats{margin:52px auto 0;display:flex;gap:0;justify-content:center;max-width:640px;position:relative;z-index:2}
+  .hero .stats div{flex:1;padding:0 8px}
+  .hero .stats div+div{border-left:1px solid var(--line)}
+  .hero .stats b{display:block;font-size:clamp(20px,4.5vw,27px);color:var(--gold);font-weight:800}
+  .hero .stats span{font-size:12px;color:var(--faint);letter-spacing:.12em}
+
+  /* ---------- sections ---------- */
+  section{padding:74px 22px;max-width:1060px;margin:0 auto}
+  .sec-head{margin-bottom:30px}
+  .sec-head .tag{font-size:11px;letter-spacing:.42em;color:var(--amber)}
+  .sec-head h2{font-size:clamp(27px,5.5vw,40px);font-weight:850;margin-top:10px}
+  .sec-head p{color:var(--muted);line-height:1.75;margin-top:10px;max-width:640px;font-size:15.5px}
+
+  /* flagship */
+  .flagship{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);
+    background:linear-gradient(150deg,rgba(88,44,54,.5),rgba(255,255,255,.03) 55%),var(--bg2);
+    padding:clamp(24px,5vw,44px)}
+  .flagship .tag{font-size:11px;letter-spacing:.42em;color:var(--amber)}
+  .flagship h3{font-size:clamp(30px,6vw,46px);font-weight:900;margin:12px 0 10px}
+  .flagship p{color:#ddd0b2;line-height:1.8;max-width:560px;font-size:15.5px}
+  .posters{display:flex;gap:14px;margin:28px 0 30px}
+  .posters figure{flex:1;border-radius:14px;overflow:hidden;position:relative;box-shadow:0 14px 34px rgba(0,0,0,.5);transition:.3s}
+  .posters figure:hover{transform:translateY(-5px)}
+  .posters img{width:100%;aspect-ratio:3/4;object-fit:cover}
+  .posters figcaption{position:absolute;inset:auto 0 0 0;padding:26px 12px 10px;font-size:12.5px;font-weight:700;
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.78))}
+  .posters figcaption small{display:block;font-weight:400;color:#cbbfa5;font-size:11px;margin-top:1px}
+
+  /* works */
+  .works{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:640px){.works{grid-template-columns:1fr}}
+  .card{border-radius:20px;overflow:hidden;background:var(--bg2);border:1px solid rgba(255,255,255,.07);transition:.3s}
+  .card:hover{transform:translateY(-4px);border-color:var(--line)}
+  .card .art{aspect-ratio:16/9;overflow:hidden}
+  .card .art img{width:100%;height:100%;object-fit:cover;transition:.5s}
+  .card:hover .art img{transform:scale(1.045)}
+  .card .body{padding:22px}
+  .card h3{font-size:21px;font-weight:800}
+  .card .genre{font-size:11.5px;color:var(--amber);letter-spacing:.18em;margin-top:5px}
+  .card p{color:var(--muted);font-size:14.5px;line-height:1.75;margin-top:10px}
+  .card .go{display:inline-block;margin-top:16px;color:var(--gold);font-weight:700;font-size:14.5px}
+  .card .go:hover{text-decoration:underline}
+
+  /* about */
+  .about{border-radius:22px;padding:clamp(26px,5vw,44px);background:var(--glass);border:1px solid rgba(255,255,255,.08);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .about h2{font-size:clamp(24px,5vw,34px);font-weight:850;margin-bottom:14px}
+  .about p{color:var(--muted);line-height:1.9;font-size:15.5px;max-width:720px}
+  .about p+p{margin-top:12px}
+  .about b{color:var(--ink)}
+
+  footer{border-top:1px solid rgba(255,255,255,.07);padding:34px 22px 44px;text-align:center;color:var(--faint);font-size:13px;line-height:2}
+  footer .mail{color:var(--gold);font-size:15px;font-weight:700}
+  footer .socials{display:flex;gap:20px;justify-content:center;margin:8px 0 4px;font-size:13.5px}
+  footer .socials a{color:var(--muted)}
+  footer .socials a:hover{color:var(--gold)}
+
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="#">
+    <span class="tile"><img src="logo.png" alt="AndLa Studio 標誌"></span>
+    <span class="name">ANDLA <span>STUDIO</span></span>
+  </a>
+  <nav>
+    <a href="#theatre">香江劇場</a>
+    <a href="#games">遊戲</a>
+    <a href="#about">關於</a>
+    <a href="#contact">聯絡</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="kicker">香港獨立工作室</div>
+  <h1>我哋整遊戲，<br>亦都整 <em>AI 短劇</em>。</h1>
+  <p>AndLa Studio 係一間嚟自香港嘅獨立工作室——一邊做有香港味道嘅遊戲，一邊經營一個俾所有人創作同欣賞 AI 短劇嘅平台。</p>
+  <div class="cta">
+    <a class="btn gold" href="/heung-kong-theatre/">入香江劇場睇劇</a>
+    <a class="btn ghost" href="#games">睇我哋嘅遊戲</a>
+  </div>
+  <div class="stats">
+    <div><b>1</b><span>AI 短劇平台</span></div>
+    <div><b>2</b><span>已上線遊戲</span></div>
+    <div><b>100%</b><span>免費遊玩</span></div>
+  </div>
+</div>
+
+<section id="theatre">
+  <div class="sec-head reveal">
+    <div class="tag">旗艦平台 · FLAGSHIP</div>
+    <h2>香江劇場</h2>
+  </div>
+  <div class="flagship reveal">
+    <div class="tag">AI 短劇平台</div>
+    <h3>AI 劇嘅 YouTube，<br>香港製造。</h3>
+    <p>香江劇場係我哋嘅旗艦平台：廣東話 AI 短劇免費任睇，創作者註冊之後即刻可以上載自己嘅作品，即上即公開——我哋相信，冇渠道唔代表冇才華。</p>
+    <div class="posters">
+      <figure><img src="poster-ep1.jpg" alt="工廈看更前傳封面"><figcaption>工廈看更前傳<small>懸疑 · 連載中</small></figcaption></figure>
+      <figure><img src="poster-ep2.jpg" alt="工廈看更前傳第二集封面"><figcaption>工廈看更前傳 EP2<small>懸疑 · 連載中</small></figcaption></figure>
+    </div>
+    <a class="btn gold" href="/heung-kong-theatre/">入去睇劇 →</a>
+  </div>
+</section>
+
+<section id="games">
+  <div class="sec-head reveal">
+    <div class="tag">我哋嘅遊戲 · GAMES</div>
+    <h2>已經上線，免費任玩</h2>
+    <p>兩隻都係香港題材：一隻係工廈夜更嘅抉擇，一隻係舊戲院嘅人鬼之分。</p>
+  </div>
+  <div class="works">
+    <article class="card reveal">
+      <div class="art"><img src="game-guard.webp" alt="工廈看更——保安室"></div>
+      <div class="body">
+        <h3>工廈看更</h3>
+        <div class="genre">抉擇敘事 · 香港工廈</div>
+        <p>你係永昌工業大廈嘅夜更看更。15 日、五章、7 個結局——邊個入得、邊個唔入得，全部由你決定；12B 嗰位住客，已經唔見咗好多日。</p>
+        <a class="go" href="/">開始玩 →</a>
+      </div>
+    </article>
+    <article class="card reveal">
+      <div class="art"><img src="game-cinema.webp" alt="永樂戲院——舊戲院售票處"></div>
+      <div class="body">
+        <h3>永樂戲院</h3>
+        <div class="genre">恐怖 · 舊港式戲院</div>
+        <p>八九十年代，一間舊戲院嘅夜場售票員。人場同鬼場，你要分得清——俾錯飛俾人，佢會嬲；俾錯飛俾鬼，就唔止嬲咁簡單。</p>
+        <a class="go" href="/wing-lok-cinema/">開始玩 →</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="about">
+  <div class="about reveal">
+    <h2>關於 AndLa Studio</h2>
+    <p>我哋係一間<b>香港獨立工作室</b>，用遊戲同 AI 短劇講香港故事：工廈、舊戲院、夜更看更——呢啲就嚟消失嘅城市風景，我哋想用作品留低佢。</p>
+    <p>由第一隻遊戲《工廈看更》開始，到而家嘅 AI 短劇平台「香江劇場」，我哋嘅作品<b>全部免費</b>。好嘅創作，應該俾更多人睇到——呢個係我哋做每一件作品嘅原因。</p>
+  </div>
+</section>
+
+<footer id="contact">
+  <div>合作、投稿同任何查詢，歡迎電郵</div>
+  <a class="mail" href="mailto:hello@andlastudio.com">hello@andlastudio.com</a>
+  <div class="socials">
+    <a href="https://www.instagram.com/andla.studio" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://www.threads.net/@andla.studio" target="_blank" rel="noopener">Threads</a>
+    <a href="https://www.youtube.com/@AndLaStudio" target="_blank" rel="noopener">YouTube</a>
+  </div>
+  <div>© 2026 AndLa Studio · 香港</div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
