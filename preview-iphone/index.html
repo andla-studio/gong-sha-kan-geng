@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>iPhone 風格主畫面 · AndLa 概念實機版</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,"SF Pro Text","Helvetica Neue","PingFang HK","PingFang TC",sans-serif;background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
+/* iOS 風格牆紙：多層柔光色塊 */
+.wp{position:fixed;inset:0;background:
+ radial-gradient(120% 90% at 85% -10%, rgba(255,170,90,.85), rgba(255,170,90,0) 55%),
+ radial-gradient(120% 100% at -10% 15%, rgba(255,90,140,.75), rgba(255,90,140,0) 55%),
+ radial-gradient(130% 110% at 110% 60%, rgba(90,120,255,.8), rgba(90,120,255,0) 60%),
+ radial-gradient(140% 120% at 20% 105%, rgba(60,200,220,.65), rgba(60,200,220,0) 55%),
+ linear-gradient(165deg,#3b4a8f,#6a3d99 55%,#1d2b53);
+}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px calc(env(safe-area-inset-bottom,0px) + 6px)}
+/* 狀態欄 */
+.statusbar{display:flex;align-items:flex-start;justify-content:space-between;height:34px;position:relative;z-index:5}
+.sb-time{font-size:15px;font-weight:600;letter-spacing:.02em;padding:4px 0 0 14px;min-width:76px}
+.sb-icons{display:flex;align-items:center;gap:6px;padding:6px 14px 0 0;min-width:76px;justify-content:flex-end}
+.island{position:absolute;left:50%;top:2px;transform:translateX(-50%);background:#000;border-radius:999px;height:30px;min-width:112px;max-width:62%;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;font-size:11.5px;white-space:nowrap;overflow:hidden;box-shadow:0 0 0 .5px rgba(255,255,255,.06)}
+.island .dot{width:7px;height:7px;border-radius:50%;background:#57e389;flex:none}
+.island .camdot{width:9px;height:9px;border-radius:50%;background:#10131c;box-shadow:inset 0 0 2px 1px #2c3e70;flex:none;margin-left:2px}
+/* 小工具 */
+.widgets{display:flex;gap:12px;margin-top:10px}
+.widget{flex:1;border-radius:22px;background:rgba(28,28,34,.42);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);padding:12px 14px;min-height:118px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.w-clock .wk{font-size:13px;color:#ff9f0a;font-weight:600}
+.w-clock .dt{font-size:15px;font-weight:600;margin-top:1px}
+.w-clock .tm{font-size:34px;font-weight:300;letter-spacing:.01em;line-height:1.1;margin-top:2px}
+.w-wx .city{font-size:15px;font-weight:600}
+.w-wx .tp{font-size:36px;font-weight:300;line-height:1.1}
+.w-wx .ds{font-size:12px;opacity:.9}
+.w-wx .hl{font-size:12px;opacity:.75;margin-top:2px}
+/* 圖示格 */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 10px;margin-top:22px;padding:0 4px}
+.app{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.app:active .icon{filter:brightness(.65);transform:scale(.92)}
+.icon{width:58px;height:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.22);transition:transform .08s,filter .08s;overflow:hidden;position:relative}
+.app span{font-size:11px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45);letter-spacing:.01em}
+.badge{position:absolute;top:-6px;right:-8px;background:#ff3b30;color:#fff;font-size:11px;font-weight:600;min-width:19px;height:19px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.icwrap{position:relative}
+/* 底部：搜尋膠囊＋頁點＋Dock */
+.dots{display:flex;gap:7px;justify-content:center;margin-top:auto;margin-bottom:8px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45)}
+.dots i.on{background:#fff}
+.searchpill{margin:0 auto 10px;background:rgba(30,30,36,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:5px 14px;font-size:12.5px;color:rgba(255,255,255,.92);display:flex;gap:5px;align-items:center;width:max-content}
+.dock{background:rgba(35,35,42,.42);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border-radius:26px;padding:10px 12px;display:flex;justify-content:space-around}
+.dock .icon{width:60px;height:60px;border-radius:15px}
+.homebar{width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.92);margin:8px auto 0}
+/* Muse 面板 */
+.panel{position:fixed;inset:0;background:rgba(8,8,14,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:flex-end;z-index:50}
+.panel.open{display:flex}
+.sheet{background:rgba(30,30,38,.92);width:100%;border-radius:26px 26px 0 0;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 22px);animation:up .28s cubic-bezier(.32,.9,.35,1)}
+@keyframes up{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+.sheet h2{font-size:19px;font-weight:700}
+.sheet .row{margin-top:10px;font-size:14.5px;line-height:1.65;color:rgba(255,255,255,.88)}
+.sheet .st{color:#57e389;font-weight:700}
+.sheet button{margin-top:16px;width:100%;background:#0a84ff;color:#fff;border:0;border-radius:13px;padding:13px;font-size:16px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:rgba(20,20,26,.92);color:#fff;font-size:13.5px;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="wp"></div>
+<div class="screen">
+  <div class="statusbar">
+    <div class="sb-time" id="sbTime">11:40</div>
+    <div class="island"><span class="dot" id="islandDot"></span><span id="islandText">Muse 待命</span><span class="camdot"></span></div>
+    <div class="sb-icons">
+      <svg width="18" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 12" fill="#fff"><path d="M8 9.6a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8zM8 5.4c1.7 0 3.3.67 4.5 1.86l-1.65 1.68A4.1 4.1 0 0 0 8 8.06c-1.07 0-2.1.32-2.85.88L3.5 7.26A6.34 6.34 0 0 1 8 5.4zM8 1c2.9 0 5.68 1.15 7.73 3.2L14.08 5.9A8.6 8.6 0 0 0 8 3.55c-2.28 0-4.47.84-6.08 2.35L.27 4.2A10.9 10.9 0 0 1 8 1z" transform="scale(0.95)"/></svg>
+      <svg width="27" height="12" viewBox="0 0 27 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3.5" fill="none" stroke="rgba(255,255,255,.45)"/><rect x="2" y="2" width="17" height="8" rx="2" fill="#fff"/><path d="M24.5 4v4a2.2 2.2 0 0 0 0-4z" fill="rgba(255,255,255,.5)"/></svg>
+    </div>
+  </div>
+
+  <div class="widgets">
+    <div class="widget w-clock">
+      <div class="wk" id="wkDay">星期二</div>
+      <div class="dt" id="wkDate">12月29日</div>
+      <div class="tm" id="wkTime">11:40</div>
+    </div>
+    <div class="widget w-wx">
+      <div class="city">天水圍</div>
+      <div class="tp" id="wxTemp">--°</div>
+      <div class="ds" id="wxDesc">載入天氣中…</div>
+      <div class="hl" id="wxHL">真數據 · Open-Meteo</div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="dots"><i class="on"></i><i></i></div>
+  <div class="searchpill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16 L22 22"/></svg>搜尋</div>
+  <div class="dock" id="dock"></div>
+  <div class="homebar"></div>
+</div>
+
+<div class="panel" id="musePanel">
+  <div class="sheet">
+    <h2>神犬柴犬 · Muse</h2>
+    <div class="row">狀態：<span class="st" id="msState">讀取中…</span></div>
+    <div class="row">任務：<span id="msTask">—</span></div>
+    <div class="row">詳情：<span id="msDetail">—</span></div>
+    <div class="row" style="color:rgba(255,255,255,.55);font-size:12.5px">數據嚟自我真係用緊嗰份狀態檔，同 Cube 讀嗰份一樣。</div>
+    <button id="msClose">好</button>
+  </div>
+</div>
+<div class="toast" id="toast">概念版：呢個掣未接功能</div>
+
+<script>
+const $=id=>document.getElementById(id);
+/* 時鐘 */
+const WK=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+function tick(){const d=new Date();const hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');
+ $('sbTime').textContent=hh+':'+mm;$('wkTime').textContent=hh+':'+mm;
+ $('wkDay').textContent=WK[d.getDay()];$('wkDate').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日';
+ const cal=$('calDate');if(cal)cal.textContent=d.getDate();const cw=$('calWk');if(cw)cw.textContent=WK[d.getDay()];
+ const ck=$('clockHands');if(ck){const s=d.getSeconds()*6,m=d.getMinutes()*6+s/60,h=(d.getHours()%12)*30+m/12;
+  ck.innerHTML='<line x1="30" y1="30" x2="30" y2="17" stroke="#fff" stroke-width="3.4" stroke-linecap="round" transform="rotate('+h+' 30 30)"/><line x1="30" y1="30" x2="30" y2="11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" transform="rotate('+m+' 30 30)"/><line x1="30" y1="30" x2="30" y2="9" stroke="#ff9f0a" stroke-width="1.4" stroke-linecap="round" transform="rotate('+s+' 30 30)"/><circle cx="30" cy="30" r="2.2" fill="#ff9f0a"/>';}}
+setInterval(tick,1000);
+/* 天氣：Open-Meteo 真數據（天水圍） */
+const WDESC={0:'晴朗',1:'大致晴朗',2:'多雲',3:'陰天',45:'有霧',48:'有霧',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',61:'有雨',63:'有雨',65:'大雨',71:'有雪',73:'有雪',75:'大雪',80:'驟雨',81:'驟雨',82:'暴雨',95:'雷暴',96:'雷暴',99:'雷暴'};
+fetch('https://api.open-meteo.com/v1/forecast?latitude=22.46&longitude=114.00&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FHong_Kong')
+ .then(r=>r.json()).then(j=>{const c=j.current;$('wxTemp').textContent=Math.round(c.temperature_2m)+'°';
+  $('wxDesc').textContent=WDESC[c.weather_code]||'';$('wxHL').textContent='最高 '+Math.round(j.daily.temperature_2m_max[0])+'° 最低 '+Math.round(j.daily.temperature_2m_min[0])+'°';})
+ .catch(()=>{$('wxDesc').textContent='暫時攞唔到';});
+/* Muse 狀態：同 Cube 讀同一份檔 */
+function loadMuse(){fetch('https://raw.githubusercontent.com/andla-studio/gong-sha-kan-geng/main/muse-status.json?t='+Date.now())
+ .then(r=>r.json()).then(j=>{const st=j.status||j.state||'—';const task=j.task||'—';const det=j.detail||'—';
+  $('islandText').textContent='Muse · '+st;$('msState').textContent=st;$('msTask').textContent=task;$('msDetail').textContent=det;})
+ .catch(()=>{$('islandText').textContent='Muse · 未連線';$('msState').textContent='讀取失敗';});}
+loadMuse();setInterval(loadMuse,30000);
+/* 圖示 */
+function svgIcon(inner,bg){return '<div class="icon" style="background:'+bg+'"><svg width="60" height="60" viewBox="0 0 60 60">'+inner+'</svg></div>'}
+const PHONE='<path d="M20.5 12c1-1.6 3-1.7 4.2-.3l3.4 3.9c1 1.2.9 2.9-.2 4l-2 2.2c1.6 3.3 4.2 5.9 7.5 7.5l2.2-2c1.1-1.1 2.8-1.2 4-.2l3.9 3.4c1.4 1.2 1.3 3.2-.3 4.2C36 50.4 9.6 24 20.5 12z" fill="#fff" transform="translate(3,3) scale(0.92)"/>';
+const MSG='<path d="M30 13c-10.5 0-19 6.9-19 15.4 0 4.9 2.8 9.2 7.1 12-.4 2.3-1.7 5-3.4 6.6 3.4-.3 7.2-2 9.5-3.6 1.8.5 3.8.8 5.8.8 10.5 0 19-6.9 19-15.4S40.5 13 30 13z" fill="#fff"/>';
+const MAIL='<rect x="11" y="18" width="38" height="26" rx="4" fill="#fff"/><path d="M12 20l18 13L48 20" stroke="#2f7cf6" stroke-width="3" fill="none"/>';
+const SAFARI='<circle cx="30" cy="30" r="19" fill="#fff"/><path d="M39 21l-4.5 13.5L21 39l4.5-13.5z" fill="#e23b3b"/><path d="M39 21l-4.5 13.5L30 30z" fill="#f2f2f2" opacity=".55"/><circle cx="30" cy="30" r="1.8" fill="#333"/>';
+const PHOTOS='<g transform="translate(30,30)"><ellipse rx="6.5" ry="13" fill="#f7b731" opacity=".75" transform="rotate(0) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#fc5c65" opacity=".7" transform="rotate(45) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#a55eea" opacity=".7" transform="rotate(90) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#4b7bec" opacity=".7" transform="rotate(135) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#2bcbba" opacity=".7" transform="rotate(180) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#20bf6b" opacity=".7" transform="rotate(225) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#fed330" opacity=".7" transform="rotate(270) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#fd9644" opacity=".7" transform="rotate(315) translate(0,-8)"/></g>';
+const CAM='<rect x="10" y="20" width="40" height="26" rx="6" fill="#e9e9ee"/><rect x="24" y="15" width="12" height="6" rx="2" fill="#e9e9ee"/><circle cx="30" cy="33" r="8.5" fill="#3a3a42"/><circle cx="30" cy="33" r="5" fill="#5a7bbf"/><circle cx="42" cy="25" r="1.8" fill="#8e8e96"/>';
+const MUSIC='<circle cx="22" cy="41" r="6.5" fill="#fc3c44"/><path d="M28.5 41V20l17-3.4V36" stroke="#fc3c44" stroke-width="3.4" fill="none"/><circle cx="39" cy="36" r="6.5" fill="#fc3c44"/>';
+const MAPS='<path d="M30 49s-14.5-11.6-14.5-21A14.5 14.5 0 0 1 30 13.5 14.5 14.5 0 0 1 44.5 28C44.5 37.4 30 49 30 49z" fill="#fff"/><circle cx="30" cy="28" r="6" fill="#34c759"/>';
+const NOTES='<rect x="14" y="12" width="32" height="38" rx="4" fill="#fff"/><rect x="14" y="12" width="32" height="10" rx="4" fill="#ffd60a"/><path d="M19 30h22M19 37h22M19 44h14" stroke="#c7c7cc" stroke-width="2.4"/>';
+const STORE='<path d="M21 40l4.3-8.6L30 22l4.7 9.4L39 40h-4.4l-2-4H27.4l-2 4z" fill="#fff"/><path d="M24.5 33h11" stroke="#fff" stroke-width="2.6"/>';
+const GEAR='<circle cx="30" cy="30" r="8" fill="#8e8e96"/><g stroke="#8e8e96" stroke-width="5.4" stroke-linecap="round"><path d="M30 13v6M30 41v6M13 30h6M41 30h6M18 18l4.2 4.2M37.8 37.8L42 42M42 18l-4.2 4.2M22.2 37.8L18 42"/></g><circle cx="30" cy="30" r="4" fill="#d9d9de"/>';
+const CLOCK='<circle cx="30" cy="30" r="19" fill="#111"/><circle cx="30" cy="30" r="19" fill="none" stroke="#2c2c30" stroke-width="1.4"/><g id="clockHands"></g>';
+const CAL='<rect x="11" y="11" width="38" height="38" rx="9" fill="#fff"/><text id="calWk" x="30" y="26" text-anchor="middle" font-size="9.5" fill="#ff3b30" font-weight="600">星期二</text><text id="calDate" x="30" y="45" text-anchor="middle" font-size="21" fill="#111" font-weight="300">29</text>';
+const MUSEI='<circle cx="30" cy="30" r="17" fill="rgba(255,255,255,.28)"/><text x="30" y="39" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">M</text>';
+const apps=[
+ ['電話',svgIcon(PHONE,'linear-gradient(160deg,#66e07a,#1ec824)'),''],
+ ['訊息',svgIcon(MSG,'linear-gradient(160deg,#66e07a,#1ec824)'),''],
+ ['Safari',svgIcon(SAFARI,'linear-gradient(160deg,#3fa9f5,#1668e8)'),''],
+ ['郵件',svgIcon(MAIL,'linear-gradient(160deg,#4aa3ff,#1559d6)'),''],
+ ['相片',svgIcon(PHOTOS,'#f4f4f8'),''],
+ ['相機',svgIcon(CAM,'linear-gradient(160deg,#f4f4f6,#c9c9d1)'),''],
+ ['時鐘',svgIcon(CLOCK,'#17171b'),''],
+ ['日曆','<div class="icon" style="background:#fff"><svg width="60" height="60" viewBox="0 0 60 60">'+CAL+'</svg></div>',''],
+ ['地圖',svgIcon(MAPS,'linear-gradient(160deg,#7ee787,#23b04b)'),''],
+ ['備忘錄',svgIcon(NOTES,'#f7f7fa'),''],
+ ['音樂',svgIcon(MUSIC,'linear-gradient(160deg,#fff,#f2f2f7)'),''],
+ ['App Store',svgIcon(STORE,'linear-gradient(160deg,#25c6fb,#1a63e0)'),''],
+ ['Muse',svgIcon(MUSEI,'linear-gradient(140deg,#ff9a62,#d6336c)'),'muse'],
+ ['設定',svgIcon(GEAR,'linear-gradient(160deg,#e8e8ec,#b9b9c2)'),''],
+ ['天氣','<div class="icon" style="background:linear-gradient(160deg,#3f8ef7,#2b5fd9)"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="24" cy="24" r="8" fill="#ffd60a"/><path d="M22 40a8 8 0 1 1 2-15.8A10 10 0 0 1 43 28a7 7 0 0 1-2 12z" fill="#fff"/></svg></div>',''],
+ ['檔案','<div class="icon" style="background:#f4f4f8"><svg width="60" height="60" viewBox="0 0 60 60"><path d="M11 20a3 3 0 0 1 3-3h9l4 5h22a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3z" fill="#54a8ff"/></svg></div>',''],
+];
+const grid=$('grid');
+apps.forEach(a=>{const d=document.createElement('div');d.className='app';d.innerHTML='<div class="icwrap">'+a[1]+'</div><span>'+a[0]+'</span>';
+ d.onclick=()=>{if(a[2]==='muse'){$('musePanel').classList.add('open');loadMuse();}else{const t=$('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1400);}};
+ grid.appendChild(d);});
+const dock=$('dock');
+[['電話',PHONE,'linear-gradient(160deg,#66e07a,#1ec824)'],['訊息',MSG,'linear-gradient(160deg,#66e07a,#1ec824)'],['Muse',MUSEI,'linear-gradient(140deg,#ff9a62,#d6336c)'],['Safari',SAFARI,'linear-gradient(160deg,#3fa9f5,#1668e8)']].forEach(a=>{
+ const d=document.createElement('div');d.className='app';d.innerHTML=svgIcon(a[1],a[2]);
+ d.onclick=()=>{if(a[0]==='Muse'){$('musePanel').classList.add('open');loadMuse();}else{const t=$('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1400);}};
+ dock.appendChild(d);});
+$('msClose').onclick=()=>$('musePanel').classList.remove('open');
+$('musePanel').addEventListener('click',e=>{if(e.target.id==='musePanel')$('musePanel').classList.remove('open');});
+tick();
+</script>
+</body>
+</html>
