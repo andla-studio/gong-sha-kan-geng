@@ -7,99 +7,108 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
-<title>iPhone 風格主畫面 · AndLa 概念實機版</title>
+<title>iPhone 風格主畫面 v2 · 照真機標準重砌</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{font-family:-apple-system,"SF Pro Text","Helvetica Neue","PingFang HK","PingFang TC",sans-serif;background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
-/* iOS 風格牆紙：多層柔光色塊 */
-.wp{position:fixed;inset:0;background:
- radial-gradient(120% 90% at 85% -10%, rgba(255,170,90,.85), rgba(255,170,90,0) 55%),
- radial-gradient(120% 100% at -10% 15%, rgba(255,90,140,.75), rgba(255,90,140,0) 55%),
- radial-gradient(130% 110% at 110% 60%, rgba(90,120,255,.8), rgba(90,120,255,0) 60%),
- radial-gradient(140% 120% at 20% 105%, rgba(60,200,220,.65), rgba(60,200,220,0) 55%),
- linear-gradient(165deg,#3b4a8f,#6a3d99 55%,#1d2b53);
-}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px calc(env(safe-area-inset-bottom,0px) + 6px)}
-/* 狀態欄 */
-.statusbar{display:flex;align-items:flex-start;justify-content:space-between;height:34px;position:relative;z-index:5}
-.sb-time{font-size:15px;font-weight:600;letter-spacing:.02em;padding:4px 0 0 14px;min-width:76px}
-.sb-icons{display:flex;align-items:center;gap:6px;padding:6px 14px 0 0;min-width:76px;justify-content:flex-end}
-.island{position:absolute;left:50%;top:2px;transform:translateX(-50%);background:#000;border-radius:999px;height:30px;min-width:112px;max-width:62%;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;font-size:11.5px;white-space:nowrap;overflow:hidden;box-shadow:0 0 0 .5px rgba(255,255,255,.06)}
-.island .dot{width:7px;height:7px;border-radius:50%;background:#57e389;flex:none}
-.island .camdot{width:9px;height:9px;border-radius:50%;background:#10131c;box-shadow:inset 0 0 2px 1px #2c3e70;flex:none;margin-left:2px}
-/* 小工具 */
-.widgets{display:flex;gap:12px;margin-top:10px}
-.widget{flex:1;border-radius:22px;background:rgba(28,28,34,.42);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);padding:12px 14px;min-height:118px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
-.w-clock .wk{font-size:13px;color:#ff9f0a;font-weight:600}
-.w-clock .dt{font-size:15px;font-weight:600;margin-top:1px}
-.w-clock .tm{font-size:34px;font-weight:300;letter-spacing:.01em;line-height:1.1;margin-top:2px}
-.w-wx .city{font-size:15px;font-weight:600}
-.w-wx .tp{font-size:36px;font-weight:300;line-height:1.1}
-.w-wx .ds{font-size:12px;opacity:.9}
-.w-wx .hl{font-size:12px;opacity:.75;margin-top:2px}
-/* 圖示格 */
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 10px;margin-top:22px;padding:0 4px}
-.app{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
-.app:active .icon{filter:brightness(.65);transform:scale(.92)}
-.icon{width:58px;height:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.22);transition:transform .08s,filter .08s;overflow:hidden;position:relative}
-.app span{font-size:11px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45);letter-spacing:.01em}
-.badge{position:absolute;top:-6px;right:-8px;background:#ff3b30;color:#fff;font-size:11px;font-weight:600;min-width:19px;height:19px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.icwrap{position:relative}
-/* 底部：搜尋膠囊＋頁點＋Dock */
-.dots{display:flex;gap:7px;justify-content:center;margin-top:auto;margin-bottom:8px}
-.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45)}
-.dots i.on{background:#fff}
-.searchpill{margin:0 auto 10px;background:rgba(30,30,36,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:5px 14px;font-size:12.5px;color:rgba(255,255,255,.92);display:flex;gap:5px;align-items:center;width:max-content}
-.dock{background:rgba(35,35,42,.42);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border-radius:26px;padding:10px 12px;display:flex;justify-content:space-around}
-.dock .icon{width:60px;height:60px;border-radius:15px}
-.homebar{width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.92);margin:8px auto 0}
-/* Muse 面板 */
+body{font-family:-apple-system,"SF Pro Text","Helvetica Neue","PingFang HK","PingFang TC",sans-serif;background:#241a12;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
+/* 牆紙：跟參考圖嘅暖色散景（啡／橙／橄欖綠） */
+.wp{position:fixed;inset:0;background:linear-gradient(170deg,#5a4028,#4a3220 40%,#3d3220 70%,#2e2a1c);overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(38px);opacity:.85}
+.b1{width:340px;height:340px;background:#a05a24;top:-90px;right:-70px}
+.b2{width:300px;height:300px;background:#6d7a2e;bottom:-80px;left:-90px;opacity:.7}
+.b3{width:260px;height:260px;background:#8f3b26;top:38%;right:-110px;opacity:.65}
+.b4{width:220px;height:220px;background:#c98a3d;top:30%;left:-100px;opacity:.55}
+.b5{width:200px;height:200px;background:#37503a;bottom:6%;right:8%;opacity:.6}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 17px calc(env(safe-area-inset-bottom,0px) + 8px)}
+/* 狀態欄（跟真機：左時間、右訊號＋5G＋電量數字膠囊） */
+.statusbar{display:flex;align-items:center;justify-content:space-between;height:26px;padding:0 8px 0 16px}
+.sb-time{font-size:15.5px;font-weight:600}
+.sb-right{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600}
+.battpill{background:rgba(255,255,255,.92);color:#111;border-radius:999px;font-size:12.5px;font-weight:700;padding:2.5px 8px;min-width:44px;text-align:center}
+/* 大 Widget 一對（跟真機版面） */
+.widgets{display:flex;gap:14px;margin-top:16px}
+.widget{flex:1;aspect-ratio:1/1.02;border-radius:26px;padding:14px;position:relative;box-shadow:0 6px 22px rgba(0,0,0,.28);overflow:hidden}
+.w-dark{background:linear-gradient(160deg,#22392e,#16241c);color:#fff}
+.w-light{background:linear-gradient(165deg,#f4f1e8,#e9e4d8);color:#1c1c1e}
+.stackdots{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px}
+.stackdots i{width:6px;height:6px;border-radius:50%;background:rgba(140,140,145,.4)}
+.stackdots i.on{background:rgba(120,120,125,.9)}
+.w-dark .stackdots i{background:rgba(255,255,255,.25)}.w-dark .stackdots i.on{background:rgba(255,255,255,.85)}
+.orb{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffd9a0,#ff7a59 48%,#c22e63 85%);box-shadow:0 0 22px rgba(255,110,80,.6);animation:pl 2.6s ease-in-out infinite}
+@keyframes pl{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.wname{font-size:12px;opacity:.75;margin-top:9px;letter-spacing:.06em}
+.wstatus{font-size:21px;font-weight:700;margin-top:1px}
+.wtask{font-size:12.5px;opacity:.85;margin-top:3px;line-height:1.45}
+.wupd{position:absolute;left:14px;bottom:11px;font-size:11px;opacity:.55}
+.wbig{font-size:56px;font-weight:300;line-height:1;text-align:right;margin-top:2px}
+.wbig small{font-size:19px;font-weight:400;color:#6d6d72;margin-left:2px}
+.wcity{font-size:16px;font-weight:600}
+.wdesc{font-size:13px;color:#55555c;margin-top:2px}
+.wfoot{position:absolute;left:14px;bottom:11px;font-size:12px;color:#6d6d72}
+/* 圖示格（iOS 26 玻璃質感：大圓角＋頂光澤＋柔影） */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:19px 8px;margin-top:24px;padding:0 2px}
+.app{display:flex;flex-direction:column;align-items:center;gap:4.5px;cursor:pointer;position:relative}
+.app:active .icon{filter:brightness(.62);transform:scale(.9)}
+.icon{width:60px;height:60px;border-radius:15.5px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.30),inset 0 1px 1px rgba(255,255,255,.35),inset 0 -8px 14px rgba(0,0,0,.08);transition:transform .08s,filter .08s;overflow:hidden;position:relative}
+.icon::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 46%);pointer-events:none}
+.app>span{font-size:11.5px;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.55)}
+.badge{position:absolute;top:-7px;right:2px;background:linear-gradient(180deg,#ff5a52,#f62b20);color:#fff;font-size:12.5px;font-weight:600;min-width:21px;height:21px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:3}
+.folder{background:rgba(52,44,40,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;grid-template-columns:repeat(3,1fr);gap:3.5px;padding:8px}
+.folder i{border-radius:4.5px;display:block;width:100%;aspect-ratio:1}
+/* 頁點膠囊＋Dock（iOS 26 毛玻璃） */
+.dotspill{margin:auto auto 10px;background:rgba(40,36,34,.38);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;padding:7px 13px;display:flex;gap:7px;width:max-content}
+.dotspill i{width:7.5px;height:7.5px;border-radius:50%;background:rgba(255,255,255,.45)}
+.dotspill i.on{background:#fff}
+.dock{background:rgba(46,40,38,.40);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-radius:30px;padding:11px 13px;display:flex;justify-content:space-around;box-shadow:inset 0 1px 1px rgba(255,255,255,.22),0 8px 26px rgba(0,0,0,.25)}
+.dock .icon{width:62px;height:62px;border-radius:16.5px}
+.dock .app{gap:0}
+/* Muse 面板＋提示 */
 .panel{position:fixed;inset:0;background:rgba(8,8,14,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:flex-end;z-index:50}
 .panel.open{display:flex}
-.sheet{background:rgba(30,30,38,.92);width:100%;border-radius:26px 26px 0 0;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 22px);animation:up .28s cubic-bezier(.32,.9,.35,1)}
+.sheet{background:rgba(30,30,38,.94);width:100%;border-radius:26px 26px 0 0;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 22px);animation:up .28s cubic-bezier(.32,.9,.35,1)}
 @keyframes up{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
 .sheet h2{font-size:19px;font-weight:700}
 .sheet .row{margin-top:10px;font-size:14.5px;line-height:1.65;color:rgba(255,255,255,.88)}
 .sheet .st{color:#57e389;font-weight:700}
 .sheet button{margin-top:16px;width:100%;background:#0a84ff;color:#fff;border:0;border-radius:13px;padding:13px;font-size:16px;font-weight:600}
-.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:rgba(20,20,26,.92);color:#fff;font-size:13.5px;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(20px);background:rgba(20,20,26,.92);color:#fff;font-size:13.5px;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
 <body>
-<div class="wp"></div>
+<div class="wp"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div><div class="blob b5"></div></div>
 <div class="screen">
   <div class="statusbar">
-    <div class="sb-time" id="sbTime">11:40</div>
-    <div class="island"><span class="dot" id="islandDot"></span><span id="islandText">Muse 待命</span><span class="camdot"></span></div>
-    <div class="sb-icons">
-      <svg width="18" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/></svg>
-      <svg width="16" height="11" viewBox="0 0 16 12" fill="#fff"><path d="M8 9.6a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8zM8 5.4c1.7 0 3.3.67 4.5 1.86l-1.65 1.68A4.1 4.1 0 0 0 8 8.06c-1.07 0-2.1.32-2.85.88L3.5 7.26A6.34 6.34 0 0 1 8 5.4zM8 1c2.9 0 5.68 1.15 7.73 3.2L14.08 5.9A8.6 8.6 0 0 0 8 3.55c-2.28 0-4.47.84-6.08 2.35L.27 4.2A10.9 10.9 0 0 1 8 1z" transform="scale(0.95)"/></svg>
-      <svg width="27" height="12" viewBox="0 0 27 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3.5" fill="none" stroke="rgba(255,255,255,.45)"/><rect x="2" y="2" width="17" height="8" rx="2" fill="#fff"/><path d="M24.5 4v4a2.2 2.2 0 0 0 0-4z" fill="rgba(255,255,255,.5)"/></svg>
+    <div class="sb-time" id="sbTime">11:46</div>
+    <div class="sb-right">
+      <svg width="18" height="11" viewBox="0 0 18 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+      <span>5G</span><span class="battpill" id="battPill">91</span>
     </div>
   </div>
 
   <div class="widgets">
-    <div class="widget w-clock">
-      <div class="wk" id="wkDay">星期二</div>
-      <div class="dt" id="wkDate">12月29日</div>
-      <div class="tm" id="wkTime">11:40</div>
+    <div class="widget w-dark" id="museWidget">
+      <div class="orb"></div>
+      <div class="wname">MUSE · 神犬柴犬</div>
+      <div class="wstatus" id="msStateW">讀取中…</div>
+      <div class="wtask" id="msTaskW">—</div>
+      <div class="wupd" id="msUpd">即時狀態 · 同 Cube 同一份檔</div>
+      <div class="stackdots"><i class="on"></i><i></i><i></i></div>
     </div>
-    <div class="widget w-wx">
-      <div class="city">天水圍</div>
-      <div class="tp" id="wxTemp">--°</div>
-      <div class="ds" id="wxDesc">載入天氣中…</div>
-      <div class="hl" id="wxHL">真數據 · Open-Meteo</div>
+    <div class="widget w-light">
+      <div class="wbig"><span id="wxTemp">--</span>°<small id="wxUnit">天水圍</small></div>
+      <div class="wdesc" id="wxDesc" style="margin-top:8px;font-size:14.5px;color:#3a3a3f;font-weight:600">載入天氣中…</div>
+      <div class="wdesc" id="wxHL">真數據 · Open-Meteo</div>
+      <div class="wfoot" id="wxTime">—</div>
+      <div class="stackdots"><i class="on"></i><i></i><i></i></div>
     </div>
   </div>
 
   <div class="grid" id="grid"></div>
 
-  <div class="dots"><i class="on"></i><i></i></div>
-  <div class="searchpill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16 L22 22"/></svg>搜尋</div>
+  <div class="dotspill"><i></i><i class="on"></i><i></i></div>
   <div class="dock" id="dock"></div>
-  <div class="homebar"></div>
 </div>
 
 <div class="panel" id="musePanel">
@@ -116,70 +125,77 @@ body{font-family:-apple-system,"SF Pro Text","Helvetica Neue","PingFang HK","Pin
 
 <script>
 const $=id=>document.getElementById(id);
-/* 時鐘 */
 const WK=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
 function tick(){const d=new Date();const hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');
- $('sbTime').textContent=hh+':'+mm;$('wkTime').textContent=hh+':'+mm;
- $('wkDay').textContent=WK[d.getDay()];$('wkDate').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日';
+ $('sbTime').textContent=hh+':'+mm;
  const cal=$('calDate');if(cal)cal.textContent=d.getDate();const cw=$('calWk');if(cw)cw.textContent=WK[d.getDay()];
  const ck=$('clockHands');if(ck){const s=d.getSeconds()*6,m=d.getMinutes()*6+s/60,h=(d.getHours()%12)*30+m/12;
-  ck.innerHTML='<line x1="30" y1="30" x2="30" y2="17" stroke="#fff" stroke-width="3.4" stroke-linecap="round" transform="rotate('+h+' 30 30)"/><line x1="30" y1="30" x2="30" y2="11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" transform="rotate('+m+' 30 30)"/><line x1="30" y1="30" x2="30" y2="9" stroke="#ff9f0a" stroke-width="1.4" stroke-linecap="round" transform="rotate('+s+' 30 30)"/><circle cx="30" cy="30" r="2.2" fill="#ff9f0a"/>';}}
+  ck.innerHTML='<line x1="30" y1="30" x2="30" y2="16" stroke="#111" stroke-width="3.6" stroke-linecap="round" transform="rotate('+h+' 30 30)"/><line x1="30" y1="30" x2="30" y2="10" stroke="#111" stroke-width="2.6" stroke-linecap="round" transform="rotate('+m+' 30 30)"/><line x1="30" y1="34" x2="30" y2="9" stroke="#ff9500" stroke-width="1.5" stroke-linecap="round" transform="rotate('+s+' 30 30)"/><circle cx="30" cy="30" r="2.3" fill="#ff9500" stroke="#fff" stroke-width="1"/>';}}
 setInterval(tick,1000);
-/* 天氣：Open-Meteo 真數據（天水圍） */
 const WDESC={0:'晴朗',1:'大致晴朗',2:'多雲',3:'陰天',45:'有霧',48:'有霧',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',61:'有雨',63:'有雨',65:'大雨',71:'有雪',73:'有雪',75:'大雪',80:'驟雨',81:'驟雨',82:'暴雨',95:'雷暴',96:'雷暴',99:'雷暴'};
 fetch('https://api.open-meteo.com/v1/forecast?latitude=22.46&longitude=114.00&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FHong_Kong')
- .then(r=>r.json()).then(j=>{const c=j.current;$('wxTemp').textContent=Math.round(c.temperature_2m)+'°';
-  $('wxDesc').textContent=WDESC[c.weather_code]||'';$('wxHL').textContent='最高 '+Math.round(j.daily.temperature_2m_max[0])+'° 最低 '+Math.round(j.daily.temperature_2m_min[0])+'°';})
- .catch(()=>{$('wxDesc').textContent='暫時攞唔到';});
-/* Muse 狀態：同 Cube 讀同一份檔 */
+ .then(r=>r.json()).then(j=>{const c=j.current;$('wxTemp').textContent=Math.round(c.temperature_2m);
+  $('wxDesc').textContent=(WDESC[c.weather_code]||'')+' · 濕度高';
+  $('wxHL').textContent='最高 '+Math.round(j.daily.temperature_2m_max[0])+'°  最低 '+Math.round(j.daily.temperature_2m_min[0])+'°';
+  $('wxTime').textContent='更新：'+new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'});})
+ .catch(()=>{$('wxDesc').textContent='暫時攞唔到天氣';});
 function loadMuse(){fetch('https://raw.githubusercontent.com/andla-studio/gong-sha-kan-geng/main/muse-status.json?t='+Date.now())
  .then(r=>r.json()).then(j=>{const st=j.status||j.state||'—';const task=j.task||'—';const det=j.detail||'—';
-  $('islandText').textContent='Muse · '+st;$('msState').textContent=st;$('msTask').textContent=task;$('msDetail').textContent=det;})
- .catch(()=>{$('islandText').textContent='Muse · 未連線';$('msState').textContent='讀取失敗';});}
+  $('msState').textContent=st;$('msTask').textContent=task;$('msDetail').textContent=det;
+  $('msStateW').textContent=st;$('msTaskW').textContent=task;})
+ .catch(()=>{$('msState').textContent='讀取失敗';$('msStateW').textContent='未連線';});}
 loadMuse();setInterval(loadMuse,30000);
-/* 圖示 */
+if(navigator.getBattery){navigator.getBattery().then(b=>{const f=()=>{$('battPill').textContent=Math.round(b.level*100)};f();b.onlevelchange=f;});}
 function svgIcon(inner,bg){return '<div class="icon" style="background:'+bg+'"><svg width="60" height="60" viewBox="0 0 60 60">'+inner+'</svg></div>'}
 const PHONE='<path d="M20.5 12c1-1.6 3-1.7 4.2-.3l3.4 3.9c1 1.2.9 2.9-.2 4l-2 2.2c1.6 3.3 4.2 5.9 7.5 7.5l2.2-2c1.1-1.1 2.8-1.2 4-.2l3.9 3.4c1.4 1.2 1.3 3.2-.3 4.2C36 50.4 9.6 24 20.5 12z" fill="#fff" transform="translate(3,3) scale(0.92)"/>';
 const MSG='<path d="M30 13c-10.5 0-19 6.9-19 15.4 0 4.9 2.8 9.2 7.1 12-.4 2.3-1.7 5-3.4 6.6 3.4-.3 7.2-2 9.5-3.6 1.8.5 3.8.8 5.8.8 10.5 0 19-6.9 19-15.4S40.5 13 30 13z" fill="#fff"/>';
-const MAIL='<rect x="11" y="18" width="38" height="26" rx="4" fill="#fff"/><path d="M12 20l18 13L48 20" stroke="#2f7cf6" stroke-width="3" fill="none"/>';
-const SAFARI='<circle cx="30" cy="30" r="19" fill="#fff"/><path d="M39 21l-4.5 13.5L21 39l4.5-13.5z" fill="#e23b3b"/><path d="M39 21l-4.5 13.5L30 30z" fill="#f2f2f2" opacity=".55"/><circle cx="30" cy="30" r="1.8" fill="#333"/>';
-const PHOTOS='<g transform="translate(30,30)"><ellipse rx="6.5" ry="13" fill="#f7b731" opacity=".75" transform="rotate(0) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#fc5c65" opacity=".7" transform="rotate(45) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#a55eea" opacity=".7" transform="rotate(90) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#4b7bec" opacity=".7" transform="rotate(135) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#2bcbba" opacity=".7" transform="rotate(180) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#20bf6b" opacity=".7" transform="rotate(225) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#fed330" opacity=".7" transform="rotate(270) translate(0,-8)"/><ellipse rx="6.5" ry="13" fill="#fd9644" opacity=".7" transform="rotate(315) translate(0,-8)"/></g>';
-const CAM='<rect x="10" y="20" width="40" height="26" rx="6" fill="#e9e9ee"/><rect x="24" y="15" width="12" height="6" rx="2" fill="#e9e9ee"/><circle cx="30" cy="33" r="8.5" fill="#3a3a42"/><circle cx="30" cy="33" r="5" fill="#5a7bbf"/><circle cx="42" cy="25" r="1.8" fill="#8e8e96"/>';
-const MUSIC='<circle cx="22" cy="41" r="6.5" fill="#fc3c44"/><path d="M28.5 41V20l17-3.4V36" stroke="#fc3c44" stroke-width="3.4" fill="none"/><circle cx="39" cy="36" r="6.5" fill="#fc3c44"/>';
-const MAPS='<path d="M30 49s-14.5-11.6-14.5-21A14.5 14.5 0 0 1 30 13.5 14.5 14.5 0 0 1 44.5 28C44.5 37.4 30 49 30 49z" fill="#fff"/><circle cx="30" cy="28" r="6" fill="#34c759"/>';
-const NOTES='<rect x="14" y="12" width="32" height="38" rx="4" fill="#fff"/><rect x="14" y="12" width="32" height="10" rx="4" fill="#ffd60a"/><path d="M19 30h22M19 37h22M19 44h14" stroke="#c7c7cc" stroke-width="2.4"/>';
+const CONTACT='<circle cx="30" cy="25" r="9" fill="#c9c9d1"/><path d="M14 47c1.8-7.4 8.4-11 16-11s14.2 3.6 16 11z" fill="#c9c9d1"/><rect x="49" y="11" width="4" height="38" rx="2" fill="#ff9500"/><rect x="53" y="11" width="0" height="0" fill="none"/>';
+const CONTACT2='<rect x="50" y="10" width="5" height="13" rx="2" fill="#0a84ff"/><rect x="50" y="24" width="5" height="13" rx="2" fill="#30d158"/><rect x="50" y="38" width="5" height="12" rx="2" fill="#ff9f0a"/>';
+const SHORTCUT='<path d="M14 14l16 10-16 10z" fill="#ff5e9c" opacity=".9"/><path d="M30 24l16 10-16 10z" fill="#b06ee8" opacity=".85" transform="translate(-4,8)"/><path d="M14 24l16 10v12L14 36z" fill="#7a5cff" opacity=".7"/>';
+const SHORTCUT2='<g><rect x="13" y="13" width="24" height="24" rx="7" fill="#e85d9e" transform="rotate(-8 25 25)"/><rect x="24" y="24" width="24" height="24" rx="7" fill="#8a5cf6" opacity=".88" transform="rotate(6 36 36)"/></g>';
+const GEAR='<g fill="#e9e9ee"><circle cx="30" cy="30" r="17.5"/><circle cx="30" cy="30" r="12" fill="#9a9aa2"/></g><g fill="#d9d9de"><path d="M30 8l2.6 6.4h-5.2zM30 52l-2.6-6.4h5.2zM8 30l6.4-2.6v5.2zM52 30l-6.4 2.6v-5.2zM14.5 14.5l6 3-3.7 3.7zM45.5 45.5l-6-3 3.7-3.7zM45.5 14.5l-3 6-3.7-3.7zM14.5 45.5l3-6 3.7 3.7z"/></g><circle cx="30" cy="30" r="6.4" fill="#c2c2c9"/><circle cx="30" cy="30" r="3" fill="#7d7d85"/>';
+const FILES='<path d="M12 22a4 4 0 0 1 4-4h9l4.5 5.4H44a4 4 0 0 1 4 4V24H12z" fill="#1c7ef2"/><path d="M10 25h40l-2.6 17.4A4 4 0 0 1 43.4 46H16.6a4 4 0 0 1-4-3.6z" fill="#54a9ff"/>';
+const WX='<circle cx="40" cy="22" r="9.5" fill="#ffd60a"/><path d="M21 42a9.5 9.5 0 1 1 2.2-18.7A11.5 11.5 0 0 1 45 27a8 8 0 0 1-3 15z" fill="#fff"/>';
 const STORE='<path d="M21 40l4.3-8.6L30 22l4.7 9.4L39 40h-4.4l-2-4H27.4l-2 4z" fill="#fff"/><path d="M24.5 33h11" stroke="#fff" stroke-width="2.6"/>';
-const GEAR='<circle cx="30" cy="30" r="8" fill="#8e8e96"/><g stroke="#8e8e96" stroke-width="5.4" stroke-linecap="round"><path d="M30 13v6M30 41v6M13 30h6M41 30h6M18 18l4.2 4.2M37.8 37.8L42 42M42 18l-4.2 4.2M22.2 37.8L18 42"/></g><circle cx="30" cy="30" r="4" fill="#d9d9de"/>';
-const CLOCK='<circle cx="30" cy="30" r="19" fill="#111"/><circle cx="30" cy="30" r="19" fill="none" stroke="#2c2c30" stroke-width="1.4"/><g id="clockHands"></g>';
-const CAL='<rect x="11" y="11" width="38" height="38" rx="9" fill="#fff"/><text id="calWk" x="30" y="26" text-anchor="middle" font-size="9.5" fill="#ff3b30" font-weight="600">星期二</text><text id="calDate" x="30" y="45" text-anchor="middle" font-size="21" fill="#111" font-weight="300">29</text>';
-const MUSEI='<circle cx="30" cy="30" r="17" fill="rgba(255,255,255,.28)"/><text x="30" y="39" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">M</text>';
+const GMAIL='<rect x="12" y="16" width="36" height="28" rx="4" fill="#fff"/><path d="M12 20l9 8v14h-9z" fill="#4285f4"/><path d="M48 20l-9 8v14h9z" fill="#34a853"/><path d="M12 18l18 15L48 18v-2H38L30 24l-8-8H12z" fill="#ea4335"/><path d="M21 28l9 7 9-7v16h-4V33l-5 4-5-4v11h-4z" fill="#fbbc04" opacity="0"/><path d="M21 28v16h4V33l5 4v-3z" fill="#fbbc04"/><path d="M39 28v16h-4V33l-5 4v-3z" fill="#fbbc04" opacity=".0"/>';
+const MAPS='<path d="M30 6a17 17 0 0 1 17 17c0 12-17 31-17 31S13 35 13 23A17 17 0 0 1 30 6z" fill="#fff"/><path d="M30 8a15 15 0 0 1 15 15c0 2-.6 4.4-1.6 6.8L30 23z" fill="#fbbc04" opacity=".0"/><circle cx="30" cy="23" r="7.5" fill="#ea4335"/><path d="M30 8a15 15 0 0 1 11 6L32 23a7.5 7.5 0 0 0-4-6.4A15 15 0 0 1 30 8z" fill="#4285f4" opacity=".85"/>';
+const HOME='<path d="M30 11l19 16h-5v19a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V27h-5z" fill="#ff9f0a"/><path d="M25 48V34a5 5 0 0 1 10 0v14z" fill="#ffd60a"/>';
+const WALLET='<rect x="10" y="14" width="40" height="34" rx="8" fill="#2c2c30"/><rect x="15" y="11" width="30" height="10" rx="4" fill="#0a84ff" transform="rotate(-4 30 16)"/><rect x="15" y="16" width="30" height="10" rx="4" fill="#ffd60a" transform="rotate(-2 30 21)"/><path d="M13 26h34a3 3 0 0 1 3 3v9a5 5 0 0 1-5 5H20c-4 0-7-2.6-7-6.4z" fill="#f2e8dd"/><path d="M13 28c8 3 20 3 30-1l-1 12c-9 3-20 3-29-1z" fill="#ff7a45" opacity=".85"/>';
+const CLOCK='<circle cx="30" cy="30" r="20" fill="#fff"/><g stroke="#111"><path d="M30 13v3.4M30 44v3.4M13 30h3.4M44 30h3.4M18 18l2.4 2.4M39.6 39.6L42 42M42 18l-2.4 2.4M20.4 39.6L18 42" stroke-width="1.7"/></g><g id="clockHands"></g>';
+const CAL='<text id="calWk" x="30" y="25" text-anchor="middle" font-size="9.5" fill="#ff3b30" font-weight="600">星期二</text><text id="calDate" x="30" y="46" text-anchor="middle" font-size="22" fill="#111" font-weight="300">29</text>';
+const MUSEI='<circle cx="30" cy="30" r="16.5" fill="rgba(255,255,255,.30)"/><text x="30" y="38.5" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">M</text>';
+const CAM='<rect x="10" y="20" width="40" height="26" rx="6" fill="#e9e9ee"/><rect x="24" y="15" width="12" height="6" rx="2" fill="#e9e9ee"/><circle cx="30" cy="33" r="8.5" fill="#3a3a42"/><circle cx="30" cy="33" r="5" fill="#5a7bbf"/><circle cx="42" cy="25" r="1.8" fill="#8e8e96"/>';
+const CHROME='<circle cx="30" cy="30" r="19" fill="#fff"/><path d="M30 11a19 19 0 0 1 16.4 9H30z" fill="#ea4335"/><path d="M13.6 20a19 19 0 0 0 4.6 24.4L30 30z" fill="#fbbc04" transform="rotate(0)"/><path d="M18.2 44.4A19 19 0 0 0 49 24.6L36.5 33z" fill="#34a853" opacity="0"/><circle cx="30" cy="30" r="8.6" fill="#4285f4" stroke="#fff" stroke-width="2.6"/><path d="M46.4 20H30l-11.8 24.4A19 19 0 0 0 49.6 27z" fill="#34a853" opacity=".92"/>';
+function folderIcon(colors,badge){let cells='';colors.forEach(c=>{cells+='<i style="background:'+c+'"></i>'});
+ return '<div class="icon folder">'+cells+'</div>'+(badge?'<div class="badge">'+badge+'</div>':'')}
 const apps=[
- ['電話',svgIcon(PHONE,'linear-gradient(160deg,#66e07a,#1ec824)'),''],
- ['訊息',svgIcon(MSG,'linear-gradient(160deg,#66e07a,#1ec824)'),''],
- ['Safari',svgIcon(SAFARI,'linear-gradient(160deg,#3fa9f5,#1668e8)'),''],
- ['郵件',svgIcon(MAIL,'linear-gradient(160deg,#4aa3ff,#1559d6)'),''],
- ['相片',svgIcon(PHOTOS,'#f4f4f8'),''],
- ['相機',svgIcon(CAM,'linear-gradient(160deg,#f4f4f6,#c9c9d1)'),''],
- ['時鐘',svgIcon(CLOCK,'#17171b'),''],
- ['日曆','<div class="icon" style="background:#fff"><svg width="60" height="60" viewBox="0 0 60 60">'+CAL+'</svg></div>',''],
- ['地圖',svgIcon(MAPS,'linear-gradient(160deg,#7ee787,#23b04b)'),''],
- ['備忘錄',svgIcon(NOTES,'#f7f7fa'),''],
- ['音樂',svgIcon(MUSIC,'linear-gradient(160deg,#fff,#f2f2f7)'),''],
- ['App Store',svgIcon(STORE,'linear-gradient(160deg,#25c6fb,#1a63e0)'),''],
- ['Muse',svgIcon(MUSEI,'linear-gradient(140deg,#ff9a62,#d6336c)'),'muse'],
- ['設定',svgIcon(GEAR,'linear-gradient(160deg,#e8e8ec,#b9b9c2)'),''],
- ['天氣','<div class="icon" style="background:linear-gradient(160deg,#3f8ef7,#2b5fd9)"><svg width="60" height="60" viewBox="0 0 60 60"><circle cx="24" cy="24" r="8" fill="#ffd60a"/><path d="M22 40a8 8 0 1 1 2-15.8A10 10 0 0 1 43 28a7 7 0 0 1-2 12z" fill="#fff"/></svg></div>',''],
- ['檔案','<div class="icon" style="background:#f4f4f8"><svg width="60" height="60" viewBox="0 0 60 60"><path d="M11 20a3 3 0 0 1 3-3h9l4 5h22a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3z" fill="#54a8ff"/></svg></div>',''],
+ ['檔案夾',folderIcon(['#4285f4','#34a853','#fbbc04','#ea4335','#a55eea','#2bcbba','#fd9644','#fc5c65','#4b7bec'],'4'),''],
+ ['通訊錄',svgIcon(CONTACT+CONTACT2,'linear-gradient(165deg,#f4f4f6,#d8d8de)'),''],
+ ['捷徑',svgIcon(SHORTCUT2,'linear-gradient(160deg,#5b2ee5,#3d1fb8)'),''],
+ ['設定',svgIcon(GEAR,'linear-gradient(165deg,#d7d7dc,#a7a7ae)'),''],
+ ['訊息',svgIcon(MSG,'linear-gradient(165deg,#67e282,#12c91f)'),'3'],
+ ['檔案',svgIcon(FILES,'linear-gradient(165deg,#fdfdfd,#e9e9ee)'),''],
+ ['天氣',svgIcon(WX,'linear-gradient(165deg,#3f8ef7,#2b5fd9)'),''],
+ ['App Store',svgIcon(STORE,'linear-gradient(165deg,#25c6fb,#1a63e0)'),''],
+ ['Gmail',svgIcon(GMAIL,'#ffffff'),''],
+ ['地圖',svgIcon(MAPS,'#ffffff'),''],
+ ['工具',folderIcon(['#ffd60a','#111111','#ff3b30','#30d158','#0a84ff','#5856d6','#ff9f0a','#64d2ff','#bf5af2'],''),''],
+ ['家居',svgIcon(HOME,'linear-gradient(165deg,#fff,#f2f2f7)'),''],
+ ['銀包',svgIcon(WALLET,'#17171b'),''],
+ ['時鐘',svgIcon(CLOCK,'#ffffff'),''],
+ ['遊戲',folderIcon(['#fc5c65','#4b7bec','#fed330','#20bf6b','#a55eea','#fd9644','#2bcbba','#e84393','#636e72'],'253'),''],
+ ['相機',svgIcon(CAM,'linear-gradient(165deg,#f4f4f6,#c9c9d1)'),''],
 ];
 const grid=$('grid');
-apps.forEach(a=>{const d=document.createElement('div');d.className='app';d.innerHTML='<div class="icwrap">'+a[1]+'</div><span>'+a[0]+'</span>';
- d.onclick=()=>{if(a[2]==='muse'){$('musePanel').classList.add('open');loadMuse();}else{const t=$('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1400);}};
+apps.forEach(a=>{const d=document.createElement('div');d.className='app';d.innerHTML=a[1]+(a[2]?'<div class="badge">'+a[2]+'</div>':'')+'<span>'+a[0]+'</span>';
+ d.onclick=()=>{const t=$('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1400);};
  grid.appendChild(d);});
 const dock=$('dock');
-[['電話',PHONE,'linear-gradient(160deg,#66e07a,#1ec824)'],['訊息',MSG,'linear-gradient(160deg,#66e07a,#1ec824)'],['Muse',MUSEI,'linear-gradient(140deg,#ff9a62,#d6336c)'],['Safari',SAFARI,'linear-gradient(160deg,#3fa9f5,#1668e8)']].forEach(a=>{
- const d=document.createElement('div');d.className='app';d.innerHTML=svgIcon(a[1],a[2]);
+[['電話',PHONE,'linear-gradient(165deg,#67e282,#12c91f)','7'],['Muse',MUSEI,'linear-gradient(140deg,#ff9a62,#d6336c)',''],['Safari',CHROME,'#ffffff',''],['訊息',MSG,'linear-gradient(165deg,#67e282,#12c91f)','']].forEach(a=>{
+ const d=document.createElement('div');d.className='app';d.innerHTML=svgIcon(a[1],a[2])+(a[3]?'<div class="badge">'+a[3]+'</div>':'');
  d.onclick=()=>{if(a[0]==='Muse'){$('musePanel').classList.add('open');loadMuse();}else{const t=$('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1400);}};
  dock.appendChild(d);});
+$('museWidget').onclick=()=>{$('musePanel').classList.add('open');loadMuse();};
 $('msClose').onclick=()=>$('musePanel').classList.remove('open');
 $('musePanel').addEventListener('click',e=>{if(e.target.id==='musePanel')$('musePanel').classList.remove('open');});
 tick();
