@@ -41,36 +41,30 @@
   h1{text-align:center;font-size:27px;font-weight:800;letter-spacing:.01em}
   .sub{text-align:center;color:var(--muted);font-size:14.5px;margin:9px 0 34px;line-height:1.65}
 
-  /* ---------- cards ---------- */
+  /* ---------- link rows ---------- */
   a.card{
-    display:block;position:relative;text-decoration:none;color:var(--ink);
-    border-radius:26px;overflow:hidden;margin-bottom:18px;
-    border:1px solid rgba(255,255,255,.18);
+    display:flex;align-items:center;gap:14px;
+    text-decoration:none;color:var(--ink);
+    padding:14px 16px;margin-bottom:14px;border-radius:22px;
+    background:linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,255,255,.05) 55%, rgba(255,255,255,.025));
+    backdrop-filter:blur(18px) saturate(1.7);
+    -webkit-backdrop-filter:blur(18px) saturate(1.7);
+    border:1px solid rgba(255,255,255,.19);
     box-shadow:
-      inset 0 1px 0 rgba(255,255,255,.22),
-      0 18px 40px rgba(0,0,0,.48);
+      inset 0 1px 0 rgba(255,255,255,.3),
+      inset 0 -1px 0 rgba(255,255,255,.05),
+      0 12px 30px rgba(0,0,0,.42);
     transition:transform .16s ease, box-shadow .16s ease;
   }
   a.card:active{transform:scale(.978)}
-  .card .ph{height:196px;position:relative}
-  .card .ph img{width:100%;height:100%;object-fit:cover;display:block}
-  .card .ph::after{
-    content:"";position:absolute;inset:0;
-    background:linear-gradient(180deg, rgba(10,8,6,0) 55%, rgba(10,8,6,.28) 100%);
-  }
-  .glass{
-    position:relative;margin-top:-46px;margin-left:12px;margin-right:12px;margin-bottom:12px;
-    padding:15px 17px 14px;border-radius:19px;
-    background:linear-gradient(135deg, rgba(255,255,255,.15), rgba(255,255,255,.05) 55%, rgba(255,255,255,.025));
-    backdrop-filter:blur(20px) saturate(1.8);
-    -webkit-backdrop-filter:blur(20px) saturate(1.8);
-    border:1px solid rgba(255,255,255,.2);
+  .ic{
+    flex:0 0 58px;width:58px;height:58px;border-radius:16px;overflow:hidden;
+    border:1px solid rgba(255,255,255,.26);
     box-shadow:
-      inset 0 1px 0 rgba(255,255,255,.32),
-      inset 0 -1px 0 rgba(255,255,255,.05),
-      0 10px 26px rgba(0,0,0,.35);
-    display:flex;align-items:center;gap:12px;
+      inset 0 1px 0 rgba(255,255,255,.35),
+      0 6px 16px rgba(0,0,0,.4);
   }
+  .ic img{width:100%;height:100%;object-fit:cover;display:block}
   .t{font-size:18.5px;font-weight:800;letter-spacing:.02em}
   .d{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
   .arr{
@@ -90,27 +84,21 @@
   <p class="sub">香港獨立工作室<br>遊戲 × AI 短劇，全部免費玩、免費睇</p>
 
   <a class="card" href="https://andlastudio.com/heung-kong-theatre/">
-    <div class="ph"><img src="card-theatre.webp" alt="香江劇場"></div>
-    <div class="glass">
-      <div><div class="t">香江劇場</div><div class="d">廣東話 AI 短劇平台｜免費睇，創作者可上載</div></div>
-      <div class="arr">›</div>
-    </div>
+    <div class="ic"><img src="icon-theatre.webp" alt="香江劇場"></div>
+    <div><div class="t">香江劇場</div><div class="d">廣東話 AI 短劇平台｜免費睇，創作者可上載</div></div>
+    <div class="arr">›</div>
   </a>
 
   <a class="card" href="https://andlastudio.com/wing-lok-cinema/">
-    <div class="ph"><img src="card-cinema.webp" alt="永樂戲院"></div>
-    <div class="glass">
-      <div><div class="t">永樂戲院</div><div class="d">恐怖遊戲｜八九十年代舊戲院夜場售票員</div></div>
-      <div class="arr">›</div>
-    </div>
+    <div class="ic"><img src="icon-cinema.webp" alt="永樂戲院"></div>
+    <div><div class="t">永樂戲院</div><div class="d">恐怖遊戲｜八九十年代舊戲院夜場售票員</div></div>
+    <div class="arr">›</div>
   </a>
 
   <a class="card" href="https://andlastudio.com/gong-sha-kan-geng/">
-    <div class="ph"><img src="card-guard.webp" alt="工廈看更"></div>
-    <div class="glass">
-      <div><div class="t">工廈看更</div><div class="d">免費試玩｜15 日 · 五章 · 7 個結局</div></div>
-      <div class="arr">›</div>
-    </div>
+    <div class="ic"><img src="icon-guard.png" alt="工廈看更"></div>
+    <div><div class="t">工廈看更</div><div class="d">免費試玩｜15 日 · 五章 · 7 個結局</div></div>
+    <div class="arr">›</div>
   </a>
 
   <p class="foot">AndLa Studio © 2026<br>多謝支持香港獨立創作</p>
